@@ -1,0 +1,268 @@
+---
+// Debug view for the tiger's skeletal rig: the stick skeleton only, to check the gait before
+// the ASCII pass. Not linked from the site.
+import Base from '../layouts/Base.astro';
+
+const sliders = [
+  { id: 'speed', label: 'Speed', min: 0.1, max: 2, step: 0.05, value: 0.6, unit: '×' },
+  { id: 'stride', label: 'Stride', min: 50, max: 110, step: 1, value: 80, unit: 'cm' },
+  { id: 'duty', label: 'Stance', min: 0.5, max: 0.75, step: 0.01, value: 0.6, unit: '' },
+  { id: 'crouch', label: 'Crouch', min: 0, max: 1, step: 0.05, value: 0.3, unit: '' },
+  { id: 'bob', label: 'Body bob', min: 0, max: 4, step: 0.1, value: 1.4, unit: 'cm' },
+  { id: 'headCounter', label: 'Head counter', min: 0, max: 2, step: 0.1, value: 1.4, unit: '' },
+  { id: 'liftFront', label: 'Front lift', min: 4, max: 22, step: 1, value: 13, unit: 'cm' },
+  { id: 'liftHind', label: 'Hind lift', min: 4, max: 22, step: 1, value: 10, unit: 'cm' },
+  { id: 'tailLag', label: 'Tail lag', min: 0, max: 0.2, step: 0.01, value: 0.07, unit: '' },
+];
+---
+
+<Base title="Rig debug" header={false}>
+  <div class="rig">
+    <canvas id="rig-canvas" aria-label="Tiger skeleton walk cycle"></canvas>
+    <div class="panel">
+      <div class="row">
+        <button id="play" type="button">Pause</button>
+        <label class="scrub">t <input id="t" type="range" min="0" max="1" step="0.001" value="0" /><output id="t-out">0.000</output></label>
+      </div>
+      <div class="sliders">
+        {sliders.map((s) => (
+          <label>
+            <span>{s.label}</span>
+            <input type="range" id={s.id} min={s.min} max={s.max} step={s.step} value={s.value} />
+            <output data-for={s.id} data-unit={s.unit}>{s.value}{s.unit}</output>
+          </label>
+        ))}
+      </div>
+      <div class="row toggles">
+        <label><input type="checkbox" id="treadmill" checked /> Treadmill (camera follows)</label>
+        <label><input type="checkbox" id="trails" checked /> Paw paths</label>
+        <label><input type="checkbox" id="joints" checked /> Joints</label>
+        <span id="slip" class="slip"></span>
+      </div>
+      <p class="hint">Space: play/pause · ←/→: step 1/100 cycle (paused). Near legs (R) dark, far legs (L) grey. Filled toe = planted. Footprint ticks on the ground should not move relative to the ground while planted.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .rig { padding: 16px var(--gutter) 32px; }
+  canvas { display: block; width: 100%; height: min(62vh, 640px); background: #fbfbf9; border: 1px solid var(--line); }
+  .panel { font: 13px/1.4 var(--font-mono); margin-top: 12px; display: grid; gap: 10px; }
+  .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .scrub { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 240px; }
+  .scrub input { flex: 1; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; }
+  .sliders label { display: grid; grid-template-columns: 100px 1fr 64px; gap: 8px; align-items: center; }
+  output { color: var(--muted); text-align: right; }
+  button { font: inherit; padding: 4px 12px; border: 1px solid var(--ink); background: none; cursor: pointer; }
+  .slip { color: var(--muted); }
+  .slip.bad { color: #c8352b; }
+  .hint { margin: 0; color: var(--muted); }
+</style>
+
+<script>
+  import { poseSkeleton, stanceBars, LEGS, DEFAULT_GAIT, type GaitParams, type Vec, type LegId } from '../lib/pond/skeleton';
+
+  const canvas = document.getElementById('rig-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const g: GaitParams = { ...DEFAULT_GAIT };
+  let speed = 0.6;
+  let playing = true;
+  let t = 0; // gait cycles elapsed
+  let last = performance.now();
+  const CYCLE = 1.6; // seconds per cycle at speed 1× (a slow, stalking walk)
+
+  // ---- slip check: while a toe is planted its world position must not change
+  const slip: Record<LegId, { x0: number; max: number; was: boolean }> = Object.fromEntries(
+    LEGS.map((l) => [l.id, { x0: 0, max: 0, was: false }]),
+  ) as never;
+  function resetSlip() {
+    for (const s of Object.values(slip)) { s.max = 0; s.was = false; }
+  }
+
+  // ---- controls
+  for (const out of document.querySelectorAll<HTMLOutputElement>('output[data-for]')) {
+    const input = $(out.dataset.for!);
+    const sync = () => {
+      const v = Number(input.value);
+      if (input.id === 'speed') speed = v;
+      else (g as unknown as Record<string, number>)[input.id] = v;
+      out.textContent = `${v}${out.dataset.unit}`;
+      resetSlip();
+    };
+    input.addEventListener('input', sync);
+    sync();
+  }
+  const playBtn = $('play') as unknown as HTMLButtonElement;
+  const setPlaying = (p: boolean) => {
+    playing = p;
+    playBtn.textContent = p ? 'Pause' : 'Play';
+  };
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  $('t').addEventListener('input', () => {
+    setPlaying(false);
+    t = Math.floor(t) + Number($('t').value);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === ' ') {
+      e.preventDefault();
+      setPlaying(!playing);
+    } else if (!playing && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      t += e.key === 'ArrowRight' ? 0.01 : -0.01;
+    }
+  });
+
+  // ---- drawing
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(canvas);
+
+  const INK = '#111', FAR = '#a3a39d', ACCENT = '#c8352b';
+
+  function frame(now: number) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (playing) t += (dt * speed) / CYCLE;
+    ($('t') as HTMLInputElement).value = String(t - Math.floor(t));
+    (document.getElementById('t-out') as HTMLOutputElement).textContent = (t - Math.floor(t)).toFixed(3);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    const diagramH = 70;
+    const scale = Math.min((H - diagramH - 40) / 150, W / 330); // cm → px
+    const groundY = H - diagramH - 24;
+    const bodyX = t * g.stride; // world position of the body
+    const treadmill = ($('treadmill') as HTMLInputElement).checked;
+    // fixed camera: the tiger walks across and wraps every 6 m (a whole number of ground ticks)
+    const camX = treadmill ? bodyX : bodyX - ((((bodyX % 600) + 600) % 600) - 300);
+    const originX = W / 2 - 60 * scale;
+    const X = (wx: number) => originX + (wx - camX) * scale;
+    const Y = (wy: number) => groundY - wy * scale;
+    const P = (v: Vec): [number, number] => [X(v[0] + bodyX), Y(v[1])];
+
+    // ground with ticks every 20 cm (they scroll in treadmill mode)
+    ctx.strokeStyle = '#c9c9c5';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 0.5);
+    ctx.lineTo(W, groundY + 0.5);
+    const first = Math.floor((camX - W / scale) / 20) * 20;
+    for (let x = first; x < camX + W / scale; x += 20) {
+      ctx.moveTo(X(x) + 0.5, groundY);
+      ctx.lineTo(X(x) + 0.5, groundY + 6);
+    }
+    ctx.stroke();
+
+    const pose = poseSkeleton(t, g);
+
+    // paw paths relative to the body over one cycle
+    if (($('trails') as HTMLInputElement).checked) {
+      const paths = LEGS.map(() => [] as [number, number][]);
+      for (let i = 0; i <= 80; i++) {
+        const tt = Math.floor(t) + i / 80;
+        poseSkeleton(tt, g).legs.forEach((l, k) => paths[k].push(P(l.joints[4])));
+      }
+      LEGS.forEach((l, k) => {
+        ctx.strokeStyle = l.near ? 'rgba(17,17,17,.25)' : 'rgba(163,163,157,.35)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        paths[k].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    }
+
+    const line = (pts: Vec[], color: string, w: number) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath();
+      pts.forEach((v, i) => {
+        const [x, y] = P(v);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+    };
+    const dots = (pts: Vec[], color: string, r: number) => {
+      if (!($('joints') as HTMLInputElement).checked) return;
+      ctx.fillStyle = color;
+      for (const v of pts) {
+        const [x, y] = P(v);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    const drawLeg = (l: (typeof pose.legs)[number]) => {
+      const c = l.near ? INK : FAR;
+      line(l.joints, c, l.near ? 3 : 2.5);
+      dots(l.joints.slice(1, 4), c, 3);
+      const [x, y] = P(l.joints[4]);
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 1.5;
+      if (l.stance) { ctx.fillStyle = c; ctx.fill(); } else ctx.stroke();
+      if (l.overreach > 0.05) {
+        ctx.fillStyle = ACCENT;
+        ctx.fillText(`${l.id} short ${l.overreach.toFixed(1)}cm`, x + 6, y - 8);
+      }
+      ctx.fillStyle = c;
+      ctx.font = '11px ui-monospace, monospace';
+    };
+
+    // far legs behind the body, near legs in front
+    pose.legs.filter((l) => !l.near).forEach(drawLeg);
+    line(pose.tail, INK, 2.5);
+    line(pose.spine, INK, 4);
+    line(pose.neck, INK, 3.5);
+    line([pose.head[2], pose.head[0], pose.head[1], pose.head[2]], INK, 2.5);
+    dots([...pose.spine, ...pose.neck.slice(1), ...pose.tail.slice(1)], INK, 2.5);
+    pose.legs.filter((l) => l.near).forEach(drawLeg);
+
+    // planted footprints + slip measurement
+    for (const l of pose.legs) {
+      const s = slip[l.id];
+      const wx = l.joints[4][0] + bodyX;
+      if (l.stance) {
+        if (!s.was) s.x0 = wx;
+        else if (playing) s.max = Math.max(s.max, Math.abs(wx - s.x0));
+        ctx.fillStyle = l.near ? INK : FAR;
+        ctx.fillRect(X(s.x0) - 4, groundY + 8, 8, 3);
+      }
+      s.was = l.stance;
+    }
+    const worst = Math.max(...Object.values(slip).map((s) => s.max));
+    const slipEl = document.getElementById('slip')!;
+    slipEl.textContent = `max paw slip while planted: ${worst.toFixed(2)} cm`;
+    slipEl.classList.toggle('bad', worst > 0.5);
+
+    // gait diagram: stance bars per leg, cursor at the current phase
+    const gx = 70, gw = W - gx - 20, gy = H - diagramH + 6, rowH = 14;
+    ctx.font = '11px ui-monospace, monospace';
+    stanceBars(g).forEach((b, i) => {
+      const y = gy + i * rowH;
+      const near = LEGS[i].near;
+      ctx.fillStyle = INK;
+      ctx.fillText(b.id + (near ? ' near' : ' far'), 0, y + 10);
+      ctx.fillStyle = near ? INK : FAR;
+      for (const [s, e] of b.end > 1 ? [[b.start, 1], [0, b.end - 1]] : [[b.start, b.end]]) ctx.fillRect(gx + s * gw, y + 2, (e - s) * gw, rowH - 5);
+    });
+    const ph = t - Math.floor(t);
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(gx + ph * gw - 1, gy - 2, 2, rowH * 4 + 2);
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+</script>
