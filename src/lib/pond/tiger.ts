@@ -1,5 +1,6 @@
 // Manasvi's ASCII tiger, exported from Figma (frame 84:255, 100×80 grid, 12px square cells).
-// Leading/trailing empty rows trimmed. Faces right; walks left → right.
+// Leading/trailing empty rows trimmed. Faces right. Used as the texture of the rigged tiger
+// (torso, neck and head) — see tigerAscii.ts.
 export const TIGER: string[] = [
   '                                                                                ??',
   '                                                                        ++ ;;; ;**  ,:',
@@ -52,29 +53,4 @@ export const TIGER: string[] = [
   '            **++++?*              ?%??**++;+;%S;**?%?           **          #S%????*;',
   '            **+;;;**                 ?**++;++%% ?*?                           %%%?**',
   '              .;;;+*                        +@',
-];
-
-// Row (in TIGER) of the water surface: everything below is under water.
-export const WATER_ROW = 46;
-
-// Leg skeleton, traced from the drawing (TIGER x, y): hip/shoulder → knee (the hock on hind
-// legs, the wrist on front legs) → paw. Pixels near each leg follow its two bones, so the
-// leg bends at the joint instead of shearing.
-// `reach` is where the paw sits, relative to the hip, in the middle of its stride: close to
-// where it's drawn, so the drawing bends as little as possible.
-// `phase`: lateral-sequence walk, like a big cat: hind-near → front-near → hind-far → front-far.
-export interface LegRig {
-  hip: [number, number];
-  knee: [number, number];
-  paw: [number, number];
-  front: boolean;
-  near: boolean;
-  reach: number;
-  phase: number;
-}
-export const LEGS: LegRig[] = [
-  { hip: [19, 33], knee: [13, 43], paw: [16, 50], front: false, near: false, reach: 0, phase: 0.5 },
-  { hip: [32, 33], knee: [34, 44], paw: [41, 48], front: false, near: true, reach: 6, phase: 0 },
-  { hip: [55, 33], knee: [53, 43], paw: [50, 48], front: true, near: false, reach: -1, phase: 0.75 },
-  { hip: [67, 32], knee: [74, 43], paw: [80, 48], front: true, near: true, reach: 8, phase: 0.25 },
 ];

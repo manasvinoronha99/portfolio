@@ -7,8 +7,8 @@
 //  - grid glyphs snap to cells (name, subtitle): crisp, and the name glitches by whole cells
 //  - free glyphs sit at fractional positions (water, ripples, lilies, tiger, rising letters): smooth motion
 
-import { TIGER } from './tiger';
-import { scaleTiger, foot, poseTiger, STANCE, HALF, type Art } from './rig';
+import { poseSkeleton, CYCLE_TIME, DEFAULT_GAIT, type TigerPose } from './skeleton';
+import { TigerRaster, BOX } from './tigerAscii';
 import { hash, ease, easeOut, clamp01, frac } from './math';
 import { makeLily, RAMP, type Glyph, type LilySpec } from './lily';
 import { PALETTES, type Layer, type Palette, type PaletteName } from './palettes';
@@ -52,7 +52,7 @@ interface Particle { sx: number; sy: number; t: Target; delay: number; dur: numb
 interface Band { r0: number; r1: number; shift: number }
 
 const BLOOM_TIME = 3.2; // lilies emerge over this long, then the tiger walks in
-const WALK_TIME = 12; // seconds to cross the pond: a slow, deliberate stalk
+const WATER_CM = 7; // the tiger wades: water this deep; lifted paws just clear it
 
 function rng(seed: number) {
   let a = seed | 0;
@@ -89,7 +89,9 @@ export class Pond {
   private visible = true;
   private fontsReady = false;
 
-  private art: Art = scaleTiger(1);
+  private raster: TigerRaster | null = null;
+  private walked = 0; // cm the tiger has walked
+  private cmToCell = 0.1; // screen cells per cm
   private lilies: Lily[] = [];
   private rings: Ring[] = [];
   private bloomAt = -100; // when the lilies started emerging
@@ -97,6 +99,7 @@ export class Pond {
   private tigerTop = 0;
   private tx = -1e4;
   private ts = 0.62; // tiger glyph spacing (fraction of a cell): a finer grid for more detail
+  private pose: TigerPose | null = null;
   private footPrev = [0, 0, 0, 0];
   private wakeFrom = Infinity; // left-most x the wake reached
 
@@ -208,12 +211,13 @@ export class Pond {
     this.occ = new Uint8Array(this.cols * this.rows);
     this.lilyOcc = new Uint8Array(this.cols * this.rows);
 
-    // tiger ≈ a third of the pond width (phones: 70%), drawn on its own finer grid
-    const W = Math.max(...TIGER.map((r) => r.length));
+    // tiger (rump → nose, ~190 cm) ≈ 30% of the pond width (phones: 62%), drawn on its own
+    // finer grid
     this.ts = this.cols < 100 ? 0.75 : 0.62;
-    this.art = scaleTiger(Math.min(1, (this.cols * (this.cols < 100 ? 0.7 : 0.33)) / this.ts / W));
+    this.cmToCell = (this.cols * (this.cols < 100 ? 0.62 : 0.3)) / 190;
+    this.raster = new TigerRaster(this.ts / this.cmToCell);
     this.waterRow = Math.round(this.rows * 0.64);
-    this.tigerTop = this.waterRow - this.art.water * this.ts;
+    this.tigerTop = this.waterRow - (BOX.y1 - WATER_CM) * this.cmToCell;
     this.layoutLilies();
     this.rings = this.rings.filter((r) => r.strength < 1);
     this.layoutName();
@@ -331,8 +335,9 @@ export class Pond {
   }
 
   private startWalk() {
-    this.tx = -this.art.w * this.ts - 3;
-    this.footPrev = this.art.legs.map(() => 0);
+    this.walked = 0;
+    this.tx = -182 * this.cmToCell - 2; // nose just off the left edge
+    this.footPrev = [0, 0, 0, 0];
     this.wakeFrom = Infinity;
     this.setState('walk');
   }
@@ -414,21 +419,23 @@ export class Pond {
     } else if (this.state === 'bloom') {
       if (st > BLOOM_TIME) this.startWalk();
     } else if (this.state === 'walk' || this.state === 'form') {
-      const speed = (this.cols + this.art.w * this.ts) / WALK_TIME;
-      this.tx += speed * dt;
-      const A = HALF * this.art.s;
-      this.art.legs.forEach((leg, i) => {
-        const p = frac(this.tx / this.ts / ((2 * A) / STANCE) + leg.phase);
+      // the body moves one stride per gait cycle, so planted paws stay put
+      const step = (dt * DEFAULT_GAIT.stride) / CYCLE_TIME;
+      this.walked += step;
+      this.tx += step * this.cmToCell;
+      this.pose = poseSkeleton(this.walked / DEFAULT_GAIT.stride);
+      this.pose.legs.forEach((leg, i) => {
+        const p = leg.phase;
         // a near-side paw touching down drops a ring
-        const fx = this.tx + (leg.hip[0] + leg.reach + A) * this.ts;
+        const fx = this.tx + leg.joints[4][0] * this.cmToCell;
         if (leg.near && p < this.footPrev[i] && fx > 0 && fx < this.cols) {
           this.wakeFrom = Math.min(this.wakeFrom, fx);
           this.rings.push({ x: fx, y: this.waterRow + 0.5, born: this.t, life: 4.5, speed: 2.6 + hash(i, this.t * 10) * 1.2, strength: 0.75 });
         }
         this.footPrev[i] = p;
       });
-      if (this.state === 'walk' && this.tx + this.art.w * this.ts * 0.55 > this.cols) this.startForm();
-      if (this.state === 'form' && this.t > this.formEnd && this.tx > this.cols) {
+      if (this.state === 'walk' && this.tx + 60 * this.cmToCell > this.cols) this.startForm();
+      if (this.state === 'form' && this.t > this.formEnd && this.tx + BOX.x0 * this.cmToCell > this.cols) {
         this.particles = [];
         this.setState('rest');
         this.burst(0.45, 4);
@@ -576,29 +583,34 @@ export class Pond {
   // The body moves as one rigid piece with a low, gentle bob (the head stays level, eyes on
   // the target); each leg is posed by IK from where its paw should be, and its characters
   // follow the two bones. Far-side legs sit behind the body and the near legs.
+  // The tiger: the posed skeleton rasterized to ASCII on its own finer grid, which moves with
+  // the body. Below the waterline it's dimmer, sparser and wobbles.
   private stampTiger() {
-    const { water } = this.art;
-    const t = this.t, ts = this.ts;
-    const { glyphs, paws } = poseTiger(this.art, this.tx / ts / ((2 * HALF * this.art.s) / STANCE), t);
-    for (const g of glyphs) {
-      const sx = this.tx + g.x * ts, sy = this.tigerTop + g.y * ts;
-      if (g.y >= water) {
-        if (hash(g.src.x, g.src.y, 17) < 0.3) continue;
-        const wob = Math.sin(t * 3 + g.src.y * 0.9) * 0.8;
-        this.put(sx + wob * ts, sy, RAMP[Math.max(1, RAMP.indexOf(g.ch) - 3)], L.under);
+    if (!this.raster || !this.pose) return;
+    const t = this.t, ts = this.ts, k = this.cmToCell;
+    const x0 = this.tx + BOX.x0 * k;
+    for (const g of this.raster.render(this.pose)) {
+      const sx = x0 + g.i * ts, sy = this.tigerTop + g.j * ts;
+      if (g.y < WATER_CM) {
+        if (hash(g.i, g.j, 17) < 0.3) continue;
+        const wob = Math.sin(t * 3 + g.j * 0.9) * 0.8;
+        this.put(sx + wob * ts, sy, g.far ? '.' : RAMP[Math.max(1, RAMP.indexOf(g.ch) - 3)], L.under);
       } else this.put(sx, sy, g.ch, g.far ? L.tfar : L.tiger);
     }
     // the water parts around each paw that's in it; a lifted paw drips
-    paws.forEach((q, i) => {
-      const cx = this.tx + q.x * ts;
-      if (q.lift < 0.35) {
+    const surface = this.tigerTop + (BOX.y1 - WATER_CM) * k;
+    this.pose.legs.forEach((l, i) => {
+      const toe = l.joints[4];
+      const cx = this.tx + toe[0] * k;
+      if (toe[1] < WATER_CM) {
         for (let j = -2; j <= 2; j++) {
           if (hash(j, i, Math.floor(t * 4)) < 0.3) continue;
-          this.put(cx + j * 0.9, this.waterRow + Math.sin(t * 4 + j + i) * 0.12, Math.abs(j) > 1 ? '-' : '~', L.ripple);
+          this.put(cx + j * 0.9, surface + Math.sin(t * 4 + j + i) * 0.12, Math.abs(j) > 1 ? '-' : '~', L.ripple);
         }
-      } else if (q.near) {
+      } else if (l.near) {
         const d = frac(t * 2.2 + i * 0.37);
-        this.put(cx, this.tigerTop + (q.y + 1) * ts + d * (water - q.y) * ts, d < 0.5 ? "'" : '.', L.ripple);
+        const py = this.tigerTop + (BOX.y1 - toe[1]) * k + 1;
+        this.put(cx, py + d * (surface - py), d < 0.5 ? "'" : '.', L.ripple);
       }
     });
   }

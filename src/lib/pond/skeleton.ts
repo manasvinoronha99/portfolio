@@ -26,16 +26,18 @@ export interface GaitParams {
   crouch: number; // 0 = upright walk, 1 = low stalk
 }
 
+// Tuned in the /rig debug view.
 export const DEFAULT_GAIT: GaitParams = {
-  stride: 80,
-  duty: 0.6,
-  liftFront: 13,
-  liftHind: 10,
-  bob: 1.4,
-  headCounter: 1.4,
-  tailLag: 0.07,
-  crouch: 0.3,
+  stride: 70,
+  duty: 0.56,
+  liftFront: 10,
+  liftHind: 9,
+  bob: 1.1,
+  headCounter: 1.2,
+  tailLag: 0.08,
+  crouch: 0.25,
 };
+export const CYCLE_TIME = 1.6 / 1.35; // seconds per gait cycle (the 1.35× speed picked in /rig)
 
 // Lateral-sequence walk: LH, LF, RH, RF, a quarter cycle apart. The tiger faces right, so we
 // see its right side: the R legs are near, the L legs far.
@@ -48,17 +50,17 @@ export const LEGS: { id: LegId; front: boolean; near: boolean; offset: number }[
 
 // rest skeleton
 const SACRUM: Vec = [0, 88];
-const SPINE_REST: Vec[] = [SACRUM, [32, 91], [64, 91], [96, 93]];
+export const SPINE_REST: Vec[] = [SACRUM, [32, 91], [64, 91], [96, 93]];
 const HIP_FROM_SACRUM: Vec = [3, -9];
 const SCAPULA: Vec = [6, -27]; // scapula top (at the withers) → shoulder joint
 const FRONT = { upper: 28, lower: 31, foot: 12, neutral: 4, touch: 5, lift: 25, fold: -85 }; // humerus, radius, metacarpus+paw; foot angles in degrees
 const HIND = { upper: 30, lower: 32, foot: 26, neutral: 12, touch: 15, lift: 30, fold: -12 }; // femur, tibia, metatarsus+paw
 const NECK_BASE: Vec = [6, -2]; // from the withers
-const ATLAS_REST: Vec = [128, 80];
-const NOSE: Vec = [31, -11]; // from the atlas
+export const ATLAS_REST: Vec = [126, 74]; // head carried low, below the line of the back
+export const NOSE: Vec = [31, -11]; // from the atlas
 const JAW: Vec = [10, -13];
 const TAIL_SEG = 17;
-const TAIL_REST = [200, 226, 250, 260, 242]; // segment directions, degrees (180 = straight back)
+const TAIL_REST = [196, 214, 232, 240, 222]; // segment directions, degrees (180 = straight back): low, tip curling out
 const TAIL_SWAY = [2, 3.5, 5, 7, 10]; // degrees
 
 const rad = (d: number) => (d * Math.PI) / 180;

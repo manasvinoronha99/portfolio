@@ -2,17 +2,18 @@
 // Debug view for the tiger's skeletal rig: the stick skeleton only, to check the gait before
 // the ASCII pass. Not linked from the site.
 import Base from '../layouts/Base.astro';
+import { DEFAULT_GAIT as G } from '../lib/pond/skeleton';
 
 const sliders = [
-  { id: 'speed', label: 'Speed', min: 0.1, max: 2, step: 0.05, value: 0.6, unit: '×' },
-  { id: 'stride', label: 'Stride', min: 50, max: 110, step: 1, value: 80, unit: 'cm' },
-  { id: 'duty', label: 'Stance', min: 0.5, max: 0.75, step: 0.01, value: 0.6, unit: '' },
-  { id: 'crouch', label: 'Crouch', min: 0, max: 1, step: 0.05, value: 0.3, unit: '' },
-  { id: 'bob', label: 'Body bob', min: 0, max: 4, step: 0.1, value: 1.4, unit: 'cm' },
-  { id: 'headCounter', label: 'Head counter', min: 0, max: 2, step: 0.1, value: 1.4, unit: '' },
-  { id: 'liftFront', label: 'Front lift', min: 4, max: 22, step: 1, value: 13, unit: 'cm' },
-  { id: 'liftHind', label: 'Hind lift', min: 4, max: 22, step: 1, value: 10, unit: 'cm' },
-  { id: 'tailLag', label: 'Tail lag', min: 0, max: 0.2, step: 0.01, value: 0.07, unit: '' },
+  { id: 'speed', label: 'Speed', min: 0.1, max: 2, step: 0.05, value: 1.35, unit: '×' },
+  { id: 'stride', label: 'Stride', min: 50, max: 110, step: 1, value: G.stride, unit: 'cm' },
+  { id: 'duty', label: 'Stance', min: 0.5, max: 0.75, step: 0.01, value: G.duty, unit: '' },
+  { id: 'crouch', label: 'Crouch', min: 0, max: 1, step: 0.05, value: G.crouch, unit: '' },
+  { id: 'bob', label: 'Body bob', min: 0, max: 4, step: 0.1, value: G.bob, unit: 'cm' },
+  { id: 'headCounter', label: 'Head counter', min: 0, max: 2, step: 0.1, value: G.headCounter, unit: '' },
+  { id: 'liftFront', label: 'Front lift', min: 4, max: 22, step: 1, value: G.liftFront, unit: 'cm' },
+  { id: 'liftHind', label: 'Hind lift', min: 4, max: 22, step: 1, value: G.liftHind, unit: 'cm' },
+  { id: 'tailLag', label: 'Tail lag', min: 0, max: 0.2, step: 0.01, value: G.tailLag, unit: '' },
 ];
 ---
 
@@ -67,7 +68,7 @@ const sliders = [
   const ctx = canvas.getContext('2d')!;
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
   const g: GaitParams = { ...DEFAULT_GAIT };
-  let speed = 0.6;
+  let speed = 1.35;
   let playing = true;
   let t = 0; // gait cycles elapsed
   let last = performance.now();
