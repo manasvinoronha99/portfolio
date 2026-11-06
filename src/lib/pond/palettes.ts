@@ -8,21 +8,38 @@ export interface Palette {
 }
 
 export const PALETTES = {
-  // A · Red pond
+  // A · Red pond — light glyphs on a saturated field (high contrast, like the cross-stitch ref)
   red: {
-    bg: '#D42A1F',
-    ink: '#0A0A0A',
+    bg: '#C42B1C',
+    ink: '#FFF1E6',
     layers: {
-      water: ['#0A0A0A', 0.28],
-      ripple: ['#0A0A0A', 0.85],
-      pad: ['#0A0A0A', 0.8],
-      flower: ['#0A0A0A', 1],
-      tiger: ['#0A0A0A', 1],
-      under: ['#0A0A0A', 0.45],
-      name: ['#0A0A0A', 1],
-      sub: ['#0A0A0A', 1],
-      ghostA: ['#F2F2EF', 0.95],
-      ghostB: ['#4A0804', 0.9],
+      water: ['#FFE3D6', 0.32],
+      ripple: ['#FFF1E6', 0.85],
+      pad: ['#FFE3D6', 0.8],
+      flower: ['#FFFFFF', 1],
+      tiger: ['#FFF4EC', 1],
+      under: ['#FFE3D6', 0.42],
+      name: ['#FFF8F2', 1],
+      sub: ['#FFF1E6', 1],
+      ghostA: ['#120302', 0.85],
+      ghostB: ['#FF9C86', 0.9],
+    },
+  },
+  // A2 · Ember — glowing coral glyphs on near-black maroon (like the lily ref)
+  ember: {
+    bg: '#1E0503',
+    ink: '#FF6A52',
+    layers: {
+      water: ['#FF5A42', 0.3],
+      ripple: ['#FF6A52', 0.85],
+      pad: ['#E8432E', 0.85],
+      flower: ['#FF8A72', 1],
+      tiger: ['#FF6A52', 1],
+      under: ['#FF5A42', 0.4],
+      name: ['#FF735C', 1],
+      sub: ['#FF6A52', 1],
+      ghostA: ['#FFE6DC', 0.9],
+      ghostB: ['#8A1A0C', 0.9],
     },
   },
   // B · Painted pond

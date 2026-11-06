@@ -58,10 +58,11 @@ export const TIGER: string[] = [
 export const HIP_ROW = 33;
 export const WATER_ROW = 42;
 
-// Column ranges of each leg (in TIGER), with a phase offset for the walk cycle.
-export const LEGS: { from: number; to: number; phase: number }[] = [
-  { from: 10, to: 25, phase: 0 }, // rear, far
-  { from: 26, to: 46, phase: Math.PI }, // rear, near
-  { from: 47, to: 61, phase: Math.PI + 0.6 }, // front, far
-  { from: 62, to: 92, phase: 0.6 }, // front, near
+// Column ranges of each leg (in TIGER) and where it sits in the walk cycle (0–1).
+// Lateral-sequence walk, like a big cat: rear-near → front-near → rear-far → front-far.
+export const LEGS: { from: number; to: number; phase: number; near: boolean }[] = [
+  { from: 10, to: 25, phase: 0.5, near: false }, // rear, far
+  { from: 26, to: 46, phase: 0, near: true }, // rear, near
+  { from: 47, to: 61, phase: 0.75, near: false }, // front, far
+  { from: 62, to: 92, phase: 0.25, near: true }, // front, near
 ];

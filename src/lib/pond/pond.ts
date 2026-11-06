@@ -1,11 +1,11 @@
 // The lily pond, drawn to <canvas> as characters on a square grid.
-// Sequence: loader drop → pond reveal → tiger wades left → right leaving ripples →
-// ripples fly into the bold ASCII name → rest (glitch bursts, cursor ripples).
+// Sequence: plain field → lilies bloom in → tiger wades left → right leaving a wake →
+// the wake rises into the bold ASCII name → rest (glitch bursts, cursor ripples).
 // Function ids (F1…F12) refer to "LP 00" in the Figma file.
 //
 // Two kinds of glyphs:
 //  - grid glyphs snap to cells (water, name, subtitle): crisp, and the name glitches by whole cells
-//  - free glyphs sit at fractional positions (ripples, lilies, tiger, flying letters): smooth motion
+//  - free glyphs sit at fractional positions (ripples, lilies, tiger, rising letters): smooth motion
 
 import { TIGER, HIP_ROW, WATER_ROW, LEGS } from './tiger';
 import { makeLily, RAMP, type Glyph } from './lily';
@@ -15,7 +15,7 @@ import { PALETTES, type Layer, type Palette, type PaletteName } from './palettes
 type DrawLayer = Layer | 'fpad' | 'fflower';
 const LAYERS: DrawLayer[] = ['water', 'ripple', 'pad', 'flower', 'under', 'tiger', 'fpad', 'fflower', 'ghostB', 'ghostA', 'name', 'sub'];
 const L = Object.fromEntries(LAYERS.map((l, i) => [l, i + 1])) as Record<DrawLayer, number>;
-// font weight + size (× cell) per layer; heavier glyphs keep the ink readable on saturated fields
+// font weight + size (× cell) per layer
 const FONT: Record<DrawLayer, [number, number]> = {
   water: [500, 0.9], ripple: [600, 0.95], pad: [600, 0.95], flower: [700, 1], under: [600, 1],
   tiger: [700, 1.05], fpad: [600, 0.95], fflower: [700, 1], ghostB: [800, 1.1], ghostA: [800, 1.1],
@@ -23,7 +23,7 @@ const FONT: Record<DrawLayer, [number, number]> = {
 };
 const OPAQUE = new Set([L.pad, L.flower, L.tiger, L.fpad, L.fflower]);
 
-type State = 'loading' | 'reveal' | 'walk' | 'form' | 'rest';
+type State = 'waiting' | 'bloom' | 'walk' | 'form' | 'rest';
 
 export interface PondOptions {
   palette?: PaletteName;
@@ -35,11 +35,14 @@ export interface PondOptions {
 }
 
 interface Ring { x: number; y: number; born: number; life: number; speed: number; strength: number }
-interface Lily { x: number; y: number; front: boolean; phase: number; glyphs: Glyph[] }
+interface Lily { x: number; y: number; front: boolean; phase: number; delay: number; glyphs: (Glyph & { at: number })[] }
 interface Target { c: number; r: number; ch: string }
 interface Particle { sx: number; sy: number; t: Target; delay: number; dur: number; arc: number }
 interface Band { r0: number; r1: number; shift: number }
-interface Art { rows: string[]; w: number; h: number; hip: number; water: number; legs: { from: number; to: number; phase: number }[]; stride: number }
+interface Art { rows: string[]; w: number; h: number; hip: number; water: number; legs: typeof LEGS }
+
+const BLOOM_TIME = 3.2; // lilies emerge over this long, then the tiger walks in
+const WALK_TIME = 9; // seconds to cross the pond
 
 function hash(a: number, b: number, c = 0): number {
   let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 1442695041)) | 0;
@@ -47,13 +50,15 @@ function hash(a: number, b: number, c = 0): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const frac = (x: number) => x - Math.floor(x);
 
-// Resample the tiger drawing to a new size, keeping its tones (average density of the covered
-// source cells) and its silhouette (coverage threshold).
+// Resample the tiger drawing, keeping its tones (average density of the covered source cells)
+// and its silhouette (coverage threshold).
 function scaleTiger(s: number): Art {
   const W = Math.max(...TIGER.map((r) => r.length)), H = TIGER.length;
-  if (s >= 0.999) return { rows: TIGER, w: W, h: H, hip: HIP_ROW, water: WATER_ROW, legs: LEGS, stride: 26 };
+  if (s >= 0.999) return { rows: TIGER, w: W, h: H, hip: HIP_ROW, water: WATER_ROW, legs: LEGS };
   const w = Math.round(W * s), h = Math.round(H * s);
   const rows: string[] = [];
   for (let y = 0; y < h; y++) {
@@ -81,9 +86,17 @@ function scaleTiger(s: number): Art {
     rows, w, h,
     hip: Math.round(HIP_ROW * s),
     water: Math.round(WATER_ROW * s),
-    legs: LEGS.map((l) => ({ from: Math.floor(l.from * s), to: Math.ceil(l.to * s), phase: l.phase })),
-    stride: 26 * s,
+    legs: LEGS.map((l) => ({ ...l, from: Math.floor(l.from * s), to: Math.ceil(l.to * s) })),
   };
+}
+
+// Walk cycle for one foot, p in [0,1): stance (planted, slides back relative to the body) for
+// 60% of the cycle, then a quick eased swing forward with a lift.
+const STANCE = 0.6;
+function foot(p: number): [number, number] {
+  if (p < STANCE) return [1 - (2 * p) / STANCE, 0];
+  const q = (p - STANCE) / (1 - STANCE);
+  return [-1 + 2 * ease(q), Math.sin(Math.PI * q)];
 }
 
 // Pond layout: x, y (0–1 of the grid), pad radius (fraction of cols), bloom, in front of the tiger.
@@ -115,7 +128,7 @@ export class Pond {
   private lays = new Uint8Array(0);
   private free: { x: number[]; y: number[]; ch: string[] }[] = LAYERS.map(() => ({ x: [], y: [], ch: [] }));
 
-  private state: State = 'loading';
+  private state: State = 'waiting';
   private t = 0;
   private stateAt = 0;
   private last = 0;
@@ -127,11 +140,13 @@ export class Pond {
   private art: Art = scaleTiger(1);
   private lilies: Lily[] = [];
   private rings: Ring[] = [];
+  private bloomAt = -100; // when the lilies started emerging
   private waterRow = 0;
   private tigerTop = 0;
-  private tx = 0;
-  private legSin = LEGS.map(() => 0);
-  private revealR = 1e9;
+  private tx = -1e4;
+  private half = 2; // half stride, in cells
+  private footPrev = LEGS.map(() => 0);
+  private wakeFrom = Infinity; // left-most x the wake reached
 
   private targets: Target[] = [];
   private nameBox = { r0: 0, r1: 0, c0: 0, c1: 0 };
@@ -181,7 +196,7 @@ export class Pond {
 
     this.loadFonts();
     if (!this.opts.intro || !this.opts.animate) this.toRest(false);
-    else this.setState('loading');
+    else this.setState('waiting');
     this.play();
   }
 
@@ -195,10 +210,7 @@ export class Pond {
     this.rings = [];
     this.particles = [];
     this.subStart = Infinity;
-    this.revealR = 1e9;
-    this.tx = -this.art.w - 2;
-    this.legSin = LEGS.map(() => 0);
-    this.setState('walk');
+    this.startWalk();
   }
 
   destroy() {
@@ -231,7 +243,7 @@ export class Pond {
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // ~144 columns on desktop; phones get a finer grid so the name keeps enough resolution
+    // ~140 columns on desktop; phones get a finer grid so the name keeps enough resolution
     this.cell = rect.width < 700 ? 6 : Math.max(8, Math.min(13, Math.round(rect.width / 140)));
     this.cols = Math.ceil(rect.width / this.cell);
     this.rows = Math.ceil(rect.height / this.cell);
@@ -241,20 +253,24 @@ export class Pond {
     this.grid = new Array(this.cols * this.rows).fill(' ');
     this.lays = new Uint8Array(this.cols * this.rows);
 
-    // tiger ≈ 40% of the pond width (phones: 75%)
+    // tiger ≈ a third of the pond width (phones: 70%)
     const W = Math.max(...TIGER.map((r) => r.length));
-    this.art = scaleTiger(Math.min(1, (this.cols * (this.cols < 100 ? 0.75 : 0.4)) / W));
+    this.art = scaleTiger(Math.min(1, (this.cols * (this.cols < 100 ? 0.7 : 0.33)) / W));
+    this.half = Math.max(1.2, this.art.w * 0.075);
     this.waterRow = Math.round(this.rows * 0.62);
     this.tigerTop = this.waterRow - this.art.water;
-    this.legSin = LEGS.map(() => 0);
 
-    this.lilies = LILY_LAYOUT.map(([fx, fy, fr, bloom, front], i) => ({
-      x: fx * this.cols,
-      y: fy * this.rows,
-      front,
-      phase: hash(i, 7) * Math.PI * 2,
-      glyphs: makeLily(Math.max(7, fr * Math.max(this.cols, 110)), bloom, i * 13 + 5),
-    }));
+    // lilies emerge in a loose order (back row first, roughly left to right)
+    this.lilies = LILY_LAYOUT.map(([fx, fy, fr, bloom, front], i) => {
+      const rx = Math.max(7, fr * Math.max(this.cols, 110));
+      const glyphs = makeLily(rx, bloom, i * 13 + 5).map((g) => {
+        // pads spread outward from the centre, then the bloom grows upward
+        const radial = Math.hypot(g.dx / rx, g.dy / (rx * 0.34));
+        const at = g.flower ? 0.45 + clamp01(-g.dy / (rx * 0.8)) * 0.6 : radial * 0.5;
+        return { ...g, at: at + hash(g.dx, g.dy, i) * 0.12 };
+      });
+      return { x: fx * this.cols, y: fy * this.rows, front, phase: hash(i, 7) * Math.PI * 2, delay: (front ? 0.9 : 0) + fx * 0.9 + hash(i, 3) * 0.5, glyphs };
+    });
     this.rings = this.rings.filter((r) => r.strength < 1);
     this.layoutName();
     if (!this.running) this.frame(performance.now());
@@ -278,7 +294,7 @@ export class Pond {
     fs = Math.min((fs * W * (this.cols < 100 ? 0.92 : 0.78)) / widest, (H * 0.36) / lines.length / 0.78);
     o.font = `900 ${fs}px "Inter Variable", sans-serif`;
     const lh = fs * 0.86;
-    const cy = H * 0.45;
+    const cy = H * 0.43;
     const top = cy - (lh * lines.length) / 2;
     o.fillStyle = '#000';
     lines.forEach((l, i) => o.fillText(l, W / 2, top + lh * (i + 1) - fs * 0.08));
@@ -312,10 +328,17 @@ export class Pond {
     this.opts.onState?.(s);
   }
 
+  private startWalk() {
+    this.tx = -this.art.w - 3;
+    this.footPrev = this.art.legs.map(() => 0);
+    this.wakeFrom = Infinity;
+    this.setState('walk');
+  }
+
   private toRest(burst: boolean) {
     this.particles = [];
     this.rings = [];
-    this.revealR = 1e9;
+    this.bloomAt = -100;
     this.tx = this.cols + 10;
     this.subStart = burst ? this.t : -10;
     this.formEnd = this.t;
@@ -325,25 +348,17 @@ export class Pond {
     if (!this.running) this.frame(performance.now());
   }
 
+  // The name rises out of the whole wake: sources spread along the trail from where the
+  // tiger entered to where it left, matched left → right to the letters above them.
   private startForm() {
-    // sources: points on the live ripples (the trail), sorted left → right
-    const src: [number, number][] = [];
-    for (const g of this.rings) {
-      const R = g.speed * (this.t - g.born);
-      const n = Math.max(6, Math.ceil(R * 3));
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2;
-        src.push([g.x + Math.cos(a) * R, g.y + Math.sin(a) * R * 0.36]);
-      }
-    }
-    if (!src.length) for (let i = 0; i < 200; i++) src.push([hash(i, 3) * this.cols, this.waterRow + (hash(i, 4) - 0.5) * 8]);
-    src.sort((a, b) => a[0] - b[0]);
-    const tg = [...this.targets].sort((a, b) => a.c - b.c);
+    const x0 = Math.max(0, Math.min(this.wakeFrom, this.cols * 0.05)), x1 = this.cols;
+    const tg = [...this.targets].sort((a, b) => a.c - b.c || a.r - b.r);
     const span = this.nameBox.c1 - this.nameBox.c0 || 1;
     this.particles = tg.map((t, i) => {
-      const j = Math.min(src.length - 1, Math.max(0, Math.floor((i / tg.length) * src.length + (hash(i, 5) - 0.5) * src.length * 0.15)));
-      const [sx, sy] = src[j];
-      return { sx, sy, t, delay: ((t.c - this.nameBox.c0) / span) * 0.6 + hash(i, 6) * 0.4, dur: 0.9 + hash(i, 8) * 0.6, arc: 2 + hash(i, 9) * 8 };
+      const u = (t.c - this.nameBox.c0) / span;
+      const sx = x0 + (x1 - x0) * clamp01(u + (hash(i, 5) - 0.5) * 0.08);
+      const sy = this.waterRow + 0.5 + (hash(i, 4) - 0.5) * 3;
+      return { sx, sy, t, delay: u * 0.5 + hash(i, 6) * 0.45, dur: 1.0 + hash(i, 8) * 0.5, arc: 1 + hash(i, 9) * 3 };
     });
     this.formStart = this.t;
     this.formEnd = this.t + this.particles.reduce((m, p) => Math.max(m, p.delay + p.dur), 0);
@@ -389,35 +404,28 @@ export class Pond {
 
   private update(dt: number) {
     const st = this.t - this.stateAt;
-    const maxR = Math.hypot(this.cols, this.rows / 0.55);
-    if (this.state === 'loading') {
-      if (this.fontsReady && st > 1.0) {
-        this.revealR = 0;
-        this.tx = -this.art.w - 2;
-        this.legSin = LEGS.map(() => 0);
-        this.setState('reveal');
+    if (this.state === 'waiting') {
+      if (this.fontsReady && st > 0.6) {
+        this.bloomAt = this.t;
+        this.setState('bloom');
       }
-    } else if (this.state === 'reveal') {
-      this.revealR = ease(clamp01(st / 1.3)) * maxR;
-      if (st > 1.3) {
-        this.revealR = 1e9;
-        this.setState('walk');
-      }
-    }
-    if ((this.state === 'reveal' && this.t - this.stateAt > 0.9) || this.state === 'walk' || this.state === 'form') {
-      const speed = (this.cols + this.art.w) / 8; // cross the screen in ~8 s
+    } else if (this.state === 'bloom') {
+      if (st > BLOOM_TIME) this.startWalk();
+    } else if (this.state === 'walk' || this.state === 'form') {
+      const speed = (this.cols + this.art.w) / WALK_TIME;
       this.tx += speed * dt;
-      const phase = (this.tx / this.art.stride) * Math.PI * 2;
+      const stride = (2 * this.half) / STANCE; // body travel per cycle, so planted feet don't slide
       this.art.legs.forEach((leg, i) => {
-        const s = Math.sin(phase + leg.phase);
-        // footfalls of the near-side legs drop rings (all four is too busy)
-        if (i % 2 === 1 && this.legSin[i] < 0 && s >= 0 && this.tx + leg.to > 0 && this.tx + leg.from < this.cols) {
-          const lx = this.tx + (leg.from + leg.to) / 2 + 1;
-          this.rings.push({ x: lx, y: this.waterRow + 0.5, born: this.t, life: 3.8, speed: 6 + hash(i, this.t * 10) * 3, strength: 0.95 });
+        const p = frac(this.tx / stride + leg.phase);
+        // a near-side foot touching down drops a ring
+        if (leg.near && p < this.footPrev[i] && this.tx + leg.to > 0 && this.tx + leg.from < this.cols) {
+          const fx = this.tx + (leg.from + leg.to) / 2 + this.half;
+          this.wakeFrom = Math.min(this.wakeFrom, fx);
+          this.rings.push({ x: fx, y: this.waterRow + 0.5, born: this.t, life: 5, speed: 5 + hash(i, this.t * 10) * 2.5, strength: 0.95 });
         }
-        this.legSin[i] = s;
+        this.footPrev[i] = p;
       });
-      if (this.state === 'walk' && this.tx + this.art.w * 0.4 > this.cols) this.startForm();
+      if (this.state === 'walk' && this.tx + this.art.w * 0.55 > this.cols) this.startForm();
       if (this.state === 'form' && this.t > this.formEnd && this.tx > this.cols) {
         this.particles = [];
         this.setState('rest');
@@ -431,20 +439,14 @@ export class Pond {
         this.nextBurst = this.t + 2.2 + Math.random() * 2.8;
       }
     }
-    this.rings = this.rings.filter((g) => this.t - g.born < g.life * (this.state === 'form' ? 0.85 : 1));
+    this.rings = this.rings.filter((g) => this.t - g.born < g.life);
   }
 
   // ---------- compose ----------
-  private revealed(x: number, y: number) {
-    if (this.revealR >= 1e8) return true;
-    const dx = x - this.cols / 2, dy = (y - this.rows / 2) / 0.55;
-    return dx * dx + dy * dy <= this.revealR * this.revealR;
-  }
-
   private set(c: number, r: number, ch: string, layer: number) {
     c = Math.round(c);
     r = Math.round(r);
-    if (c < 0 || r < 0 || c >= this.cols || r >= this.rows || ch === ' ' || !this.revealed(c, r)) return;
+    if (c < 0 || r < 0 || c >= this.cols || r >= this.rows || ch === ' ') return;
     const i = r * this.cols + c;
     this.grid[i] = ch;
     this.lays[i] = layer;
@@ -452,7 +454,7 @@ export class Pond {
 
   // free glyph at a fractional cell position; opaque layers knock out the water underneath
   private put(x: number, y: number, ch: string, layer: number) {
-    if (ch === ' ' || x < -1 || y < -1 || x > this.cols || y > this.rows || !this.revealed(x, y)) return;
+    if (ch === ' ' || x < -1 || y < -1 || x > this.cols || y > this.rows) return;
     const f = this.free[layer - 1];
     f.x.push(x);
     f.y.push(y);
@@ -469,14 +471,15 @@ export class Pond {
   private compose() {
     this.lays.fill(0);
     for (const f of this.free) f.x.length = f.y.length = f.ch.length = 0;
+    if (this.state === 'waiting') return; // plain field
     const t = this.t;
-    if (this.state === 'loading') return this.composeLoader();
+    const grown = clamp01((t - this.bloomAt) / 2.5); // water texture fades in with the lilies
 
     // water: sparse drifting strokes, denser toward the viewer
     for (let r = 0; r < this.rows; r++) {
       const depth = r / this.rows;
       const drift = Math.floor(t * (0.3 + hash(r, 1) * 0.5) * (r % 2 ? 1 : -1));
-      const dens = 0.02 + depth * 0.045;
+      const dens = (0.02 + depth * 0.045) * grown;
       for (let c = 0; c < this.cols; c++) {
         const h = hash(Math.floor((c + drift) / 3), r, 3);
         if (h < dens) this.set(c, r, h < dens * 0.35 ? '~' : h < dens * 0.7 ? '-' : '.', L.water);
@@ -486,35 +489,18 @@ export class Pond {
     for (const g of this.rings) {
       const age = t - g.born;
       const k = 1 - age / g.life;
-      const R = g.speed * age;
+      const R = g.speed * Math.pow(age, 0.8);
       this.ring(g.x, g.y, R, k * g.strength, g.born);
-      if (age > 0.35 && g.strength < 1) this.ring(g.x, g.y, R * 0.6, k * g.strength * 0.7, g.born + 1);
+      if (age > 0.4 && g.strength < 1) this.ring(g.x, g.y, R * 0.6, k * g.strength * 0.7, g.born + 1);
     }
-    if (this.state === 'reveal') this.ring(this.cols / 2, this.rows / 2, this.revealR, 1, 0, 0.55);
 
     for (const ly of this.lilies) if (!ly.front) this.stampLily(ly);
-    if (this.state === 'reveal' || this.state === 'walk' || this.state === 'form') this.stampTiger();
+    if (this.state === 'walk' || this.state === 'form') this.stampTiger();
     for (const ly of this.lilies) if (ly.front) this.stampLily(ly);
 
     if (this.state === 'form') this.composeParticles();
     if (this.state === 'rest' || (this.state === 'form' && t > this.formEnd)) this.composeName();
     this.composeSubtitle();
-  }
-
-  private composeLoader() {
-    const st = this.t - this.stateAt;
-    const cx = this.cols / 2, cy = this.rows / 2;
-    const fall = clamp01(st / 0.4);
-    if (fall < 1) {
-      this.put(cx, cy - (1 - ease(fall)) * 12, '.', L.ripple);
-      return;
-    }
-    const a = st - 0.4;
-    this.ring(cx, cy, 2 + a * 6, Math.max(0.25, 1 - a * 0.8), 0, 0.55);
-    this.put(cx, cy, 'o', L.ripple);
-    const p = this.fontsReady ? Math.min(1, a / 0.6) : Math.min(0.9, a / 2);
-    const bar = '[' + '|'.repeat(Math.round(p * 10)).padEnd(10, ' ') + '] ' + String(Math.round(p * 100)).padStart(3, ' ');
-    for (let i = 0; i < bar.length; i++) this.set(Math.round(cx) - 8 + i, Math.round(cy) + 7, bar[i], L.sub);
   }
 
   private ring(x: number, y: number, R: number, k: number, seed: number, ratio = 0.36) {
@@ -530,52 +516,79 @@ export class Pond {
   }
 
   private stampLily(ly: Lily) {
-    // gentle float: drift + bob, pads lag behind the bloom
     const t = this.t;
+    const age = t - this.bloomAt - ly.delay; // seconds since this lily started to emerge
+    if (age <= 0) return;
     const bx = Math.sin(t * 0.35 + ly.phase) * 0.45;
     const by = Math.sin(t * 0.8 + ly.phase) * 0.22;
     const pad = ly.front ? L.fpad : L.pad, flower = ly.front ? L.fflower : L.flower;
+    const tick = Math.floor(t * 18);
     for (const g of ly.glyphs) {
+      const local = age - g.at * 1.1;
+      if (local <= 0) continue;
+      // emerging glyphs flicker through the ramp for a moment, then settle; blooms rise into place
+      const ch = local < 0.18 ? RAMP[2 + Math.floor(hash(g.dx, g.dy, tick) * 6)] : g.ch;
+      const rise = g.flower ? (1 - easeOut(clamp01(local / 0.5))) * 1.2 : 0;
       const lift = g.flower ? by * 1.6 : by;
-      this.put(ly.x + g.dx + bx, ly.y + g.dy + lift, g.ch, g.flower ? flower : pad);
+      this.put(ly.x + g.dx + bx, ly.y + g.dy + lift + rise, ch, g.flower ? flower : pad);
     }
   }
 
   private stampTiger() {
-    const { rows, h, hip, water, legs } = this.art;
+    const { rows, w, h, hip, water, legs } = this.art;
     const t = this.t;
-    const phase = (this.tx / this.art.stride) * Math.PI * 2;
-    const bob = Math.sin(phase * 2) * 0.18;
-    const top = this.tigerTop + bob;
-    const swing = Math.max(1.2, this.art.w * 0.035);
+    const stride = (2 * this.half) / STANCE;
+    const cyc = this.tx / stride;
     const legAt = (c: number) => legs.find((l) => c >= l.from && c <= l.to);
+    // body roll: the hips rise with the rear-near stance, the shoulders with the front-near
+    const pr = frac(cyc + legs[1].phase), pf = frac(cyc + legs[3].phase);
+    const hipsY = -0.28 * Math.cos(2 * Math.PI * pr * 2);
+    const shouldersY = -0.28 * Math.cos(2 * Math.PI * pf * 2);
+    const headY = 0.35 * Math.sin(2 * Math.PI * pf + 0.8);
+    const lift = Math.max(0.6, h * 0.05);
     for (let r = 0; r < h; r++) {
       const row = rows[r];
       const under = r >= water;
-      const wob = under ? Math.sin(t * 3 + r * 0.9) * 0.7 : 0;
+      const wob = under ? Math.sin(t * 3 + r * 0.9) * 0.6 : 0;
       for (let c = 0; c < row.length; c++) {
         const ch = row[c];
         if (ch === ' ') continue;
-        let shift = 0;
+        const u = c / w;
+        let dx = 0;
+        let dy = hipsY * (1 - u) + shouldersY * u;
+        if (u > 0.8 && r < h * 0.5) dy += headY * ((u - 0.8) / 0.2);
+        if (u < 0.14 && r > h * 0.5) {
+          const k = 1 - u / 0.14; // tail sways, more at the tip
+          dy += Math.sin(t * 2.2 + c * 0.35) * 0.7 * k;
+          dx += Math.cos(t * 1.6) * 0.4 * k;
+        }
         if (r > hip) {
           const leg = legAt(c);
-          if (leg) shift = swing * Math.sin(phase + leg.phase) * ((r - hip) / (h - hip));
+          if (leg) {
+            const [fx, fy] = foot(frac(cyc + leg.phase));
+            const k = (r - hip) / (h - hip); // 0 at the hip, 1 at the paw
+            dx += fx * this.half * k;
+            dy -= fy * lift * k * k;
+          }
         }
         if (under) {
           if (hash(c, r, 17) < 0.3) continue;
-          this.put(this.tx + c + shift + wob, top + r, RAMP[Math.max(1, RAMP.indexOf(ch) - 3)], L.under);
+          this.put(this.tx + c + dx + wob, this.tigerTop + r + dy, RAMP[Math.max(1, RAMP.indexOf(ch) - 3)], L.under);
         } else {
-          this.put(this.tx + c + shift, top + r, ch, L.tiger);
+          this.put(this.tx + c + dx, this.tigerTop + r + dy, ch, L.tiger);
         }
       }
     }
-    // wake where the legs meet the water + a bow wave at the chest
+    // wake where each leg breaks the surface + a bow wave at the chest
     for (const leg of legs) {
-      const cx = this.tx + (leg.from + leg.to) / 2 + swing * Math.sin(phase + leg.phase) * ((water - hip) / (h - hip));
-      for (let k = -4; k <= 4; k++) if (hash(k, leg.from, 5) > 0.25) this.put(cx + k, this.waterRow + Math.sin(t * 6 + k) * 0.2, Math.abs(k) > 2 ? '-' : '~', L.ripple);
+      const [fx] = foot(frac(cyc + leg.phase));
+      const k = (water - hip) / (h - hip);
+      const cx = this.tx + (leg.from + leg.to) / 2 + fx * this.half * k;
+      for (let j = -3; j <= 3; j++) if (hash(j, leg.from, 5) > 0.25) this.put(cx + j, this.waterRow + Math.sin(t * 5 + j) * 0.15, Math.abs(j) > 1 ? '-' : '~', L.ripple);
     }
-    const bow = this.tx + legs[3].to + 1.5;
-    ['~', ')', '~', '-', '-'].forEach((ch, k) => this.put(bow + k, this.waterRow - (k === 1 ? 0.6 : 0), ch, L.ripple));
+    const front = legs[3];
+    const bow = this.tx + (front.from + front.to) / 2 + this.half + 2; // just ahead of the front paws
+    ['~', ')', '~', '-'].forEach((ch, k) => this.put(bow + k, this.waterRow - (k === 1 ? 0.6 : 0), ch, L.ripple));
   }
 
   private composeParticles() {
@@ -583,12 +596,15 @@ export class Pond {
     for (const p of this.particles) {
       const local = clamp01((t - this.formStart - p.delay) / p.dur);
       if (local <= 0) continue;
+      if (local >= 1) {
+        this.set(p.t.c, p.t.r, p.t.ch, L.name);
+        continue;
+      }
       const e = ease(local);
       const x = p.sx + (p.t.c - p.sx) * e;
       const y = p.sy + (p.t.r - p.sy) * e - Math.sin(Math.PI * e) * p.arc;
-      if (local >= 1) this.set(p.t.c, p.t.r, p.t.ch, L.name);
-      else if (local < 0.2) this.put(x, y, local < 0.1 ? '~' : '.', L.ripple);
-      else this.put(x, y, local > 0.85 ? p.t.ch : RAMP[4 + Math.floor(hash(p.t.c, p.t.r, Math.floor(t * 20)) * 8)], L.name);
+      if (local < 0.3) this.put(x, y, local < 0.15 ? '~' : '-', L.ripple);
+      else this.put(x, y, local < 0.6 && hash(p.t.c, p.t.r, Math.floor(t * 12)) < 0.4 ? RAMP[5 + Math.floor(hash(p.t.r, p.t.c) * 6)] : p.t.ch, L.name);
     }
   }
 
@@ -659,7 +675,7 @@ export class Pond {
   }
 
   private onPointerMove = (e: PointerEvent) => {
-    if (!this.opts.animate || this.state === 'loading' || this.state === 'reveal') return;
+    if (!this.opts.animate || this.state === 'waiting') return;
     const [c, r] = this.cellAt(e);
     if (this.t - this.lastCursor > 0.09) {
       this.lastCursor = this.t;
