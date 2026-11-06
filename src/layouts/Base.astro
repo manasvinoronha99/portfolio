@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title?: string;
+  active?: 'work' | 'play' | 'about' | 'resume';
+}
+const { title, active } = Astro.props;
+const fullTitle = title ? `${title} — Manasvi Noronha` : 'Manasvi Noronha — Interaction Design Portfolio';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <meta name="description" content="Interaction design portfolio of Manasvi Noronha." />
+  </head>
+  <body>
+    <Header active={active} />
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

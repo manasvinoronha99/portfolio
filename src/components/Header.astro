@@ -1,0 +1,56 @@
+---
+// The line nav: the line under the header fills 1/4 → 4/4 across Work → Play → About → Resume.
+interface Props {
+  active?: 'work' | 'play' | 'about' | 'resume';
+}
+const { active } = Astro.props;
+const items = [
+  { id: 'work', label: 'Work', href: '/#work' },
+  { id: 'play', label: 'Play', href: '/play' },
+  { id: 'about', label: 'About', href: '/about' },
+  { id: 'resume', label: 'Resume', href: '/resume' },
+] as const;
+const fill = active ? (items.findIndex((i) => i.id === active) + 1) / items.length : 0;
+---
+
+<header class="wrap header">
+  <a class="home" href="/">Manasvi Noronha</a>
+  <nav aria-label="Main">
+    {items.map((i) => (
+      <a href={i.href} aria-current={i.id === active ? 'page' : undefined}>{i.label}</a>
+    ))}
+  </nav>
+  <div class="line" style={`--fill:${fill}`} aria-hidden="true"></div>
+</header>
+
+<style>
+  .header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 64px;
+  }
+  .home { text-decoration: none; font-weight: 500; }
+  nav { display: flex; gap: 28px; }
+  nav a { text-decoration: none; font-size: 15px; }
+  nav a[aria-current='page'] { font-weight: 600; }
+  .line {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    height: 1px;
+    background: var(--line);
+  }
+  .line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -0.5px;
+    height: 2px;
+    width: calc(var(--fill) * 100%);
+    background: var(--ink);
+    transition: width 0.4s ease;
+  }
+</style>
