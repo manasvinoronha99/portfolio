@@ -1,0 +1,108 @@
+---
+// Landing hero: the ASCII lily pond (src/lib/pond). The canvas is decorative;
+// the name and links are real HTML for screen readers and search.
+import { PALETTES, type PaletteName } from '../lib/pond/palettes';
+
+interface Props {
+  palette?: PaletteName;
+}
+const { palette = 'red' } = Astro.props;
+const pal = PALETTES[palette];
+---
+
+<section class="pond" data-palette={palette} data-state="loading" style={`--pond-bg:${pal.bg};--pond-ink:${pal.ink}`}>
+  <canvas aria-hidden="true"></canvas>
+  <h1 class="sr-only">Manasvi Noronha — Interaction Design Portfolio</h1>
+  <button class="skip mono" type="button">skip →</button>
+  <button class="again mono" type="button" aria-label="Replay the tiger">↺ again</button>
+  <a class="cue" href="#work">Take a look at my work ↓</a>
+</section>
+
+<script>
+  import { Pond } from '../lib/pond/pond';
+  import { PALETTES, type PaletteName } from '../lib/pond/palettes';
+
+  const root = document.querySelector<HTMLElement>('.pond')!;
+  const canvas = root.querySelector('canvas')!;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+
+  // ?palette=red|painted|paper to preview the other colorways
+  const asked = params.get('palette') as PaletteName | null;
+  const palette: PaletteName = asked && asked in PALETTES ? asked : (root.dataset.palette as PaletteName);
+  root.style.setProperty('--pond-bg', PALETTES[palette].bg);
+  document.documentElement.style.setProperty('--pond-ink', PALETTES[palette].ink);
+
+  const pond = new Pond(canvas, {
+    palette,
+    animate: !reduced,
+    intro: !reduced,
+    onState: (s) => {
+      root.dataset.state = s;
+      document.documentElement.dataset.pond = s;
+    },
+  });
+
+  root.querySelector('.skip')!.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pond.skip();
+  });
+  root.querySelector('.again')!.addEventListener('click', () => pond.replay());
+</script>
+
+<style>
+  .pond {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    background: var(--pond-bg);
+    color: var(--pond-ink);
+    overflow: hidden;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  button {
+    position: absolute;
+    bottom: 28px;
+    right: var(--gutter);
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.4s ease;
+  }
+  .cue {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    transition: opacity 0.6s ease;
+  }
+  .skip { opacity: 0; pointer-events: none; }
+  .again, .cue { opacity: 0; pointer-events: none; }
+  .pond[data-state='walk'] .skip,
+  .pond[data-state='form'] .skip { opacity: 1; pointer-events: auto; }
+  .pond[data-state='rest'] .again,
+  .pond[data-state='rest'] .cue { opacity: 1; pointer-events: auto; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

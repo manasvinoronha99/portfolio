@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Pond from '../components/Pond.astro';
 
 const projects = [1, 2, 3, 4].map((n) => ({
   n,
@@ -9,13 +10,8 @@ const projects = [1, 2, 3, 4].map((n) => ({
 }));
 ---
 
-<Base>
-  <!-- Hero: the ASCII lily pond (src/lib/pond) will render here. -->
-  <section class="hero" aria-labelledby="name">
-    <h1 id="name" class="mono">Manasvi Noronha</h1>
-    <p class="mono sub">Interaction Design Portfolio</p>
-    <a class="cue" href="#work">Take a look at my work ↓</a>
-  </section>
+<Base headerOverlay>
+  <Pond palette="red" />
 
   <section id="work" class="wrap work">
     <div class="work-head">
@@ -39,24 +35,6 @@ const projects = [1, 2, 3, 4].map((n) => ({
 </Base>
 
 <style>
-  .hero {
-    min-height: calc(100svh - 64px);
-    display: grid;
-    place-content: center;
-    text-align: center;
-    position: relative;
-  }
-  h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 500; margin: 0; letter-spacing: -0.01em; }
-  .sub { margin: 12px 0 0; font-size: 18px; }
-  .cue {
-    position: absolute;
-    bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 15px;
-  }
   .work { padding-top: 64px; padding-bottom: 120px; }
   .work-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
   h2 { font-size: 40px; font-weight: 600; margin: 0; }
