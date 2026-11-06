@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pond from '../components/Pond.astro';
+import Header from '../components/Header.astro';
 
 const projects = [1, 2, 3, 4].map((n) => ({
   n,
@@ -10,8 +11,9 @@ const projects = [1, 2, 3, 4].map((n) => ({
 }));
 ---
 
-<Base headerOverlay>
+<Base header={false}>
   <Pond palette="red" />
+  <Header />
 
   <section id="work" class="wrap work">
     <div class="work-head">

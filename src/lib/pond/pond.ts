@@ -8,7 +8,7 @@
 //  - free glyphs sit at fractional positions (ripples, lilies, tiger, rising letters): smooth motion
 
 import { TIGER, HIP_ROW, WATER_ROW, LEGS } from './tiger';
-import { makeLily, RAMP, type Glyph } from './lily';
+import { makeLily, RAMP, type Glyph, type LilySpec } from './lily';
 import { PALETTES, type Layer, type Palette, type PaletteName } from './palettes';
 
 // Draw order. Front lilies get their own layers so they sit in front of the tiger.
@@ -36,6 +36,7 @@ export interface PondOptions {
 
 interface Ring { x: number; y: number; born: number; life: number; speed: number; strength: number }
 interface Lily { x: number; y: number; front: boolean; phase: number; delay: number; glyphs: (Glyph & { at: number })[] }
+type PlacedSpec = LilySpec & { x: number; y: number };
 interface Target { c: number; r: number; ch: string }
 interface Particle { sx: number; sy: number; t: Target; delay: number; dur: number; arc: number }
 interface Band { r0: number; r1: number; shift: number }
@@ -92,27 +93,23 @@ function scaleTiger(s: number): Art {
 
 // Walk cycle for one foot, p in [0,1): stance (planted, slides back relative to the body) for
 // 60% of the cycle, then a quick eased swing forward with a lift.
+// Returns [foot offset (-1…1), lift (0…1), knee fold (0…1)].
 const STANCE = 0.6;
-function foot(p: number): [number, number] {
-  if (p < STANCE) return [1 - (2 * p) / STANCE, 0];
+function foot(p: number): [number, number, number] {
+  if (p < STANCE) return [1 - (2 * p) / STANCE, 0, 0];
   const q = (p - STANCE) / (1 - STANCE);
-  return [-1 + 2 * ease(q), Math.sin(Math.PI * q)];
+  return [-1 + 2 * ease(q), Math.sin(Math.PI * q), Math.sin(Math.PI * Math.min(1, q * 1.25))];
 }
 
-// Pond layout: x, y (0–1 of the grid), pad radius (fraction of cols), bloom, in front of the tiger.
-const LILY_LAYOUT: [number, number, number, boolean, boolean][] = [
-  [0.1, 0.24, 0.075, true, false],
-  [0.32, 0.17, 0.05, false, false],
-  [0.55, 0.2, 0.07, true, false],
-  [0.8, 0.22, 0.08, true, false],
-  [0.97, 0.13, 0.045, false, false],
-  [0.035, 0.56, 0.06, false, false],
-  [0.97, 0.55, 0.065, true, false],
-  [0.13, 0.95, 0.13, true, true],
-  [0.42, 1.0, 0.08, false, true],
-  [0.64, 0.96, 0.11, true, true],
-  [0.9, 0.95, 0.13, true, true],
-];
+function rng(seed: number) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 export class Pond {
   private canvas: HTMLCanvasElement;
@@ -144,7 +141,8 @@ export class Pond {
   private waterRow = 0;
   private tigerTop = 0;
   private tx = -1e4;
-  private half = 2; // half stride, in cells
+  private half = 2; // half stride, in tiger cells
+  private ts = 0.62; // tiger glyph spacing (fraction of a cell): a finer grid for more detail
   private footPrev = LEGS.map(() => 0);
   private wakeFrom = Infinity; // left-most x the wake reached
 
@@ -253,27 +251,64 @@ export class Pond {
     this.grid = new Array(this.cols * this.rows).fill(' ');
     this.lays = new Uint8Array(this.cols * this.rows);
 
-    // tiger ≈ a third of the pond width (phones: 70%)
+    // tiger ≈ a third of the pond width (phones: 70%), drawn on its own finer grid
     const W = Math.max(...TIGER.map((r) => r.length));
-    this.art = scaleTiger(Math.min(1, (this.cols * (this.cols < 100 ? 0.7 : 0.33)) / W));
-    this.half = Math.max(1.2, this.art.w * 0.075);
-    this.waterRow = Math.round(this.rows * 0.62);
-    this.tigerTop = this.waterRow - this.art.water;
-
-    // lilies emerge in a loose order (back row first, roughly left to right)
-    this.lilies = LILY_LAYOUT.map(([fx, fy, fr, bloom, front], i) => {
-      const rx = Math.max(7, fr * Math.max(this.cols, 110));
-      const glyphs = makeLily(rx, bloom, i * 13 + 5).map((g) => {
-        // pads spread outward from the centre, then the bloom grows upward
-        const radial = Math.hypot(g.dx / rx, g.dy / (rx * 0.34));
-        const at = g.flower ? 0.45 + clamp01(-g.dy / (rx * 0.8)) * 0.6 : radial * 0.5;
-        return { ...g, at: at + hash(g.dx, g.dy, i) * 0.12 };
-      });
-      return { x: fx * this.cols, y: fy * this.rows, front, phase: hash(i, 7) * Math.PI * 2, delay: (front ? 0.9 : 0) + fx * 0.9 + hash(i, 3) * 0.5, glyphs };
-    });
+    this.ts = this.cols < 100 ? 0.75 : 0.62;
+    this.art = scaleTiger(Math.min(1, (this.cols * (this.cols < 100 ? 0.7 : 0.33)) / this.ts / W));
+    this.half = this.art.w * 0.15;
+    this.waterRow = Math.round(this.rows * 0.64);
+    this.tigerTop = this.waterRow - this.art.water * this.ts;
+    this.layoutLilies();
     this.rings = this.rings.filter((r) => r.strength < 1);
     this.layoutName();
     if (!this.running) this.frame(performance.now());
+  }
+
+  // Scatter pads, blooms and buds around the edges, keeping the centre clear for the name and
+  // the tiger's path. Bigger toward the bottom (closer to the viewer). Lilies lower on screen
+  // cover the ones behind them.
+  private layoutLilies() {
+    const r = rng(7);
+    const { cols, rows } = this;
+    const phone = cols < 100;
+    const unit = Math.max(cols, 110) / 140;
+    const clear = { x0: cols * 0.1, x1: cols * 0.9, y0: rows * 0.22, y1: rows * 0.74 };
+    const want = phone ? 12 : 24;
+    const specs: PlacedSpec[] = [];
+    for (let tries = 0; tries < 2000 && specs.length < want; tries++) {
+      const x = (r() * 1.1 - 0.05) * cols, y = (r() * 1.1 - 0.04) * rows;
+      const depth = clamp01(y / rows);
+      const rx = (6 + depth * 12) * unit * (0.7 + r() * 0.6) * (phone ? 0.8 : 1);
+      const aspect = 0.3 + r() * 0.14;
+      const ry = rx * aspect;
+      const roll = r();
+      const bloomOdds = rx > 11 ? 0.6 : 0.35; // big foreground lilies are mostly in flower
+      const kind: LilySpec['kind'] = roll < bloomOdds ? 'bloom' : roll < bloomOdds + 0.14 ? 'bud' : 'pad';
+      const top = y - ry - (kind === 'pad' ? 0 : rx * 0.75);
+      if (x + rx > clear.x0 && x - rx < clear.x1 && y + ry > clear.y0 && top < clear.y1) continue;
+      // neighbours may overlap a little (clusters), but not stack
+      if (specs.some((s) => ((s.x - x) / (s.rx + rx)) ** 2 + ((s.y - y) / (s.rx * s.aspect + ry)) ** 2 < 0.62)) continue;
+      specs.push({ x, y, rx, aspect, kind, seed: tries + 11 });
+    }
+    specs.sort((a, b) => a.y - b.y);
+
+    const built = specs.map((sp) => makeLily(sp));
+    const owner = new Map<number, number>();
+    built.forEach((gl, i) => {
+      for (const g of gl) owner.set(Math.round(specs[i].x + g.dx) * 4096 + Math.round(specs[i].y + g.dy), i);
+    });
+    const order = specs.map((_, i) => i).sort(() => r() - 0.5);
+    this.lilies = specs.map((sp, i) => {
+      const glyphs = built[i]
+        .filter((g) => owner.get(Math.round(sp.x + g.dx) * 4096 + Math.round(sp.y + g.dy)) === i)
+        .map((g) => {
+          // pads spread outward from the centre, then the bloom grows upward
+          const radial = Math.hypot(g.dx / sp.rx, g.dy / (sp.rx * sp.aspect));
+          const at = g.flower ? 0.45 + clamp01(-g.dy / (sp.rx * 0.8)) * 0.6 : radial * 0.5;
+          return { ...g, at: at + hash(g.dx, g.dy, i) * 0.12 };
+        });
+      return { x: sp.x, y: sp.y, front: sp.y > this.waterRow + 2, phase: r() * Math.PI * 2, delay: (order.indexOf(i) / specs.length) * 2.2, glyphs };
+    });
   }
 
   // Render the name with a heavy face offscreen and sample coverage per cell → bold ASCII letters.
@@ -294,7 +329,7 @@ export class Pond {
     fs = Math.min((fs * W * (this.cols < 100 ? 0.92 : 0.78)) / widest, (H * 0.36) / lines.length / 0.78);
     o.font = `900 ${fs}px "Inter Variable", sans-serif`;
     const lh = fs * 0.86;
-    const cy = H * 0.43;
+    const cy = H * 0.46; // name + subtitle sit in the middle of the pond
     const top = cy - (lh * lines.length) / 2;
     o.fillStyle = '#000';
     lines.forEach((l, i) => o.fillText(l, W / 2, top + lh * (i + 1) - fs * 0.08));
@@ -329,7 +364,7 @@ export class Pond {
   }
 
   private startWalk() {
-    this.tx = -this.art.w - 3;
+    this.tx = -this.art.w * this.ts - 3;
     this.footPrev = this.art.legs.map(() => 0);
     this.wakeFrom = Infinity;
     this.setState('walk');
@@ -412,20 +447,20 @@ export class Pond {
     } else if (this.state === 'bloom') {
       if (st > BLOOM_TIME) this.startWalk();
     } else if (this.state === 'walk' || this.state === 'form') {
-      const speed = (this.cols + this.art.w) / WALK_TIME;
+      const speed = (this.cols + this.art.w * this.ts) / WALK_TIME;
       this.tx += speed * dt;
-      const stride = (2 * this.half) / STANCE; // body travel per cycle, so planted feet don't slide
+      const stride = ((2 * this.half) / STANCE) * this.ts; // body travel per cycle, so planted feet don't slide
       this.art.legs.forEach((leg, i) => {
         const p = frac(this.tx / stride + leg.phase);
         // a near-side foot touching down drops a ring
-        if (leg.near && p < this.footPrev[i] && this.tx + leg.to > 0 && this.tx + leg.from < this.cols) {
-          const fx = this.tx + (leg.from + leg.to) / 2 + this.half;
+        if (leg.near && p < this.footPrev[i] && this.tx + leg.to * this.ts > 0 && this.tx + leg.from * this.ts < this.cols) {
+          const fx = this.tx + ((leg.from + leg.to) / 2 + this.half) * this.ts;
           this.wakeFrom = Math.min(this.wakeFrom, fx);
           this.rings.push({ x: fx, y: this.waterRow + 0.5, born: this.t, life: 5, speed: 5 + hash(i, this.t * 10) * 2.5, strength: 0.95 });
         }
         this.footPrev[i] = p;
       });
-      if (this.state === 'walk' && this.tx + this.art.w * 0.55 > this.cols) this.startForm();
+      if (this.state === 'walk' && this.tx + this.art.w * this.ts * 0.55 > this.cols) this.startForm();
       if (this.state === 'form' && this.t > this.formEnd && this.tx > this.cols) {
         this.particles = [];
         this.setState('rest');
@@ -536,20 +571,23 @@ export class Pond {
 
   private stampTiger() {
     const { rows, w, h, hip, water, legs } = this.art;
-    const t = this.t;
+    const t = this.t, ts = this.ts;
     const stride = (2 * this.half) / STANCE;
-    const cyc = this.tx / stride;
+    const cyc = this.tx / ts / stride;
     const legAt = (c: number) => legs.find((l) => c >= l.from && c <= l.to);
     // body roll: the hips rise with the rear-near stance, the shoulders with the front-near
     const pr = frac(cyc + legs[1].phase), pf = frac(cyc + legs[3].phase);
-    const hipsY = -0.28 * Math.cos(2 * Math.PI * pr * 2);
-    const shouldersY = -0.28 * Math.cos(2 * Math.PI * pf * 2);
-    const headY = 0.35 * Math.sin(2 * Math.PI * pf + 0.8);
-    const lift = Math.max(0.6, h * 0.05);
+    const roll = h * 0.012;
+    const hipsY = -roll * Math.cos(4 * Math.PI * pr);
+    const shouldersY = -roll * Math.cos(4 * Math.PI * pf);
+    const headY = h * 0.015 * Math.sin(2 * Math.PI * pf + 0.8);
+    const lift = h * 0.1;
+    const legLen = h - hip;
+    const at = (x: number, y: number): [number, number] => [this.tx + x * ts, this.tigerTop + y * ts];
     for (let r = 0; r < h; r++) {
       const row = rows[r];
       const under = r >= water;
-      const wob = under ? Math.sin(t * 3 + r * 0.9) * 0.6 : 0;
+      const wob = under ? Math.sin(t * 3 + r * 0.9) * 0.8 : 0;
       for (let c = 0; c < row.length; c++) {
         const ch = row[c];
         if (ch === ' ') continue;
@@ -559,35 +597,40 @@ export class Pond {
         if (u > 0.8 && r < h * 0.5) dy += headY * ((u - 0.8) / 0.2);
         if (u < 0.14 && r > h * 0.5) {
           const k = 1 - u / 0.14; // tail sways, more at the tip
-          dy += Math.sin(t * 2.2 + c * 0.35) * 0.7 * k;
-          dx += Math.cos(t * 1.6) * 0.4 * k;
+          dy += Math.sin(t * 2.2 + c * 0.35) * h * 0.02 * k;
+          dx += Math.cos(t * 1.6) * h * 0.012 * k;
         }
         if (r > hip) {
           const leg = legAt(c);
           if (leg) {
-            const [fx, fy] = foot(frac(cyc + leg.phase));
-            const k = (r - hip) / (h - hip); // 0 at the hip, 1 at the paw
-            dx += fx * this.half * k;
-            dy -= fy * lift * k * k;
+            // two-segment leg: the whole leg swings from the hip; below the knee it folds back
+            // during the swing (paw trails, then reaches forward) and lifts clear of the water
+            const [fx, fy, fold] = foot(frac(cyc + leg.phase));
+            const k = (r - hip) / legLen; // 0 at the hip, 1 at the paw
+            const below = Math.max(0, k - 0.45) / 0.55;
+            dx += fx * this.half * k - fold * this.half * 0.9 * below;
+            dy -= fy * lift * below * below + fold * lift * 0.35 * below;
           }
         }
         if (under) {
           if (hash(c, r, 17) < 0.3) continue;
-          this.put(this.tx + c + dx + wob, this.tigerTop + r + dy, RAMP[Math.max(1, RAMP.indexOf(ch) - 3)], L.under);
+          const [x, y] = at(c + dx + wob, r + dy);
+          this.put(x, y, RAMP[Math.max(1, RAMP.indexOf(ch) - 3)], L.under);
         } else {
-          this.put(this.tx + c + dx, this.tigerTop + r + dy, ch, L.tiger);
+          const [x, y] = at(c + dx, r + dy);
+          this.put(x, y, ch, L.tiger);
         }
       }
     }
     // wake where each leg breaks the surface + a bow wave at the chest
     for (const leg of legs) {
       const [fx] = foot(frac(cyc + leg.phase));
-      const k = (water - hip) / (h - hip);
-      const cx = this.tx + (leg.from + leg.to) / 2 + fx * this.half * k;
+      const k = (water - hip) / legLen;
+      const cx = this.tx + ((leg.from + leg.to) / 2 + fx * this.half * k) * ts;
       for (let j = -3; j <= 3; j++) if (hash(j, leg.from, 5) > 0.25) this.put(cx + j, this.waterRow + Math.sin(t * 5 + j) * 0.15, Math.abs(j) > 1 ? '-' : '~', L.ripple);
     }
     const front = legs[3];
-    const bow = this.tx + (front.from + front.to) / 2 + this.half + 2; // just ahead of the front paws
+    const bow = this.tx + ((front.from + front.to) / 2 + this.half) * ts + 2; // just ahead of the front paws
     ['~', ')', '~', '-'].forEach((ch, k) => this.put(bow + k, this.waterRow - (k === 1 ? 0.6 : 0), ch, L.ripple));
   }
 
@@ -655,9 +698,10 @@ export class Pond {
     for (let layer = 1; layer <= LAYERS.length; layer++) {
       const [color, alpha] = this.styles[layer];
       const [weight, size] = FONT[LAYERS[layer - 1]];
+      const scale = layer === L.tiger || layer === L.under ? this.ts : 1;
       ctx.fillStyle = color;
       ctx.globalAlpha = alpha;
-      ctx.font = `${weight} ${Math.round(cell * size)}px "Geist Mono Variable", ui-monospace, monospace`;
+      ctx.font = `${weight} ${(cell * size * scale).toFixed(1)}px "Geist Mono Variable", ui-monospace, monospace`;
       for (let i = 0; i < this.lays.length; i++) {
         if (this.lays[i] !== layer) continue;
         ctx.fillText(this.grid[i], (i % this.cols) * cell + half, ((i / this.cols) | 0) * cell + half + 0.5);

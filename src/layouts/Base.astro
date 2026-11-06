@@ -5,9 +5,9 @@ import Header from '../components/Header.astro';
 interface Props {
   title?: string;
   active?: 'work' | 'play' | 'about' | 'resume';
-  headerOverlay?: boolean;
+  header?: boolean; // the landing places its own header below the pond
 }
-const { title, active, headerOverlay = false } = Astro.props;
+const { title, active, header = true } = Astro.props;
 const fullTitle = title ? `${title} — Manasvi Noronha` : 'Manasvi Noronha — Interaction Design Portfolio';
 ---
 
@@ -20,7 +20,7 @@ const fullTitle = title ? `${title} — Manasvi Noronha` : 'Manasvi Noronha — 
     <meta name="description" content="Interaction design portfolio of Manasvi Noronha." />
   </head>
   <body>
-    <Header active={active} overlay={headerOverlay} />
+    {header && <Header active={active} />}
     <main>
       <slot />
     </main>

@@ -13,9 +13,7 @@ const pal = PALETTES[palette];
 <section class="pond" data-palette={palette} data-state="waiting" style={`--pond-bg:${pal.bg};--pond-ink:${pal.ink}`}>
   <canvas aria-hidden="true"></canvas>
   <h1 class="sr-only">Manasvi Noronha — Interaction Design Portfolio</h1>
-  <button class="skip mono" type="button">skip →</button>
-  <button class="again mono" type="button" aria-label="Replay the tiger">↺ again</button>
-  <a class="cue" href="#work">Take a look at my work ↓</a>
+  <a class="cue" href="#work" aria-label="Scroll to work">↓</a>
 </section>
 
 <script>
@@ -43,11 +41,6 @@ const pal = PALETTES[palette];
     },
   });
 
-  root.querySelector('.skip')!.addEventListener('click', (e) => {
-    e.stopPropagation();
-    pond.skip();
-  });
-  root.querySelector('.again')!.addEventListener('click', () => pond.replay());
 </script>
 
 <style>
@@ -67,35 +60,31 @@ const pal = PALETTES[palette];
     display: block;
     cursor: crosshair;
   }
-  button {
-    position: absolute;
-    bottom: 28px;
-    right: var(--gutter);
-    background: none;
-    border: 0;
-    padding: 4px 0;
-    color: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    transition: opacity 0.4s ease;
-  }
+  /* the only thing besides the name: a quiet scroll cue once the name has formed */
   .cue {
     position: absolute;
-    bottom: 28px;
+    bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
     text-decoration: none;
-    font-weight: 500;
-    font-size: 15px;
-    transition: opacity 0.6s ease;
+    font-size: 22px;
+    line-height: 1;
+    padding: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
   }
-  .skip { opacity: 0; pointer-events: none; }
-  .again, .cue { opacity: 0; pointer-events: none; }
-  .pond[data-state='bloom'] .skip,
-  .pond[data-state='walk'] .skip,
-  .pond[data-state='form'] .skip { opacity: 1; pointer-events: auto; }
-  .pond[data-state='rest'] .again,
-  .pond[data-state='rest'] .cue { opacity: 1; pointer-events: auto; }
+  .pond[data-state='rest'] .cue {
+    opacity: 1;
+    pointer-events: auto;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% { transform: translate(-50%, 6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pond[data-state='rest'] .cue { animation: none; }
+  }
 
   .sr-only {
     position: absolute;

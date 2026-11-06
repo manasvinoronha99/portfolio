@@ -1,11 +1,9 @@
 ---
 // The line nav: the line under the header fills 1/4 → 4/4 across Work → Play → About → Resume.
-// `overlay` floats the header over the pond hero and fades it in once the name has formed (F8).
 interface Props {
   active?: 'work' | 'play' | 'about' | 'resume';
-  overlay?: boolean;
 }
-const { active, overlay = false } = Astro.props;
+const { active } = Astro.props;
 const items = [
   { id: 'work', label: 'Work', href: '/#work' },
   { id: 'play', label: 'Play', href: '/play' },
@@ -15,7 +13,7 @@ const items = [
 const fill = active ? (items.findIndex((i) => i.id === active) + 1) / items.length : 0;
 ---
 
-<header class:list={['wrap', 'header', { overlay }]}>
+<header class="wrap header">
   <a class="home" href="/">Manasvi Noronha</a>
   <nav aria-label="Main">
     {items.map((i) => (
@@ -56,19 +54,4 @@ const fill = active ? (items.findIndex((i) => i.id === active) + 1) / items.leng
     transition: width 0.4s ease;
   }
 
-  .overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    color: var(--pond-ink, var(--ink));
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.8s ease;
-  }
-  .overlay .home { visibility: hidden; } /* the pond already says the name */
-  .overlay .line { background: currentColor; opacity: 0.35; transform: scaleX(0); transform-origin: left; transition: transform 1.2s ease; }
-  :global(html[data-pond='rest']) .overlay { opacity: 1; pointer-events: auto; }
-  :global(html[data-pond='rest']) .overlay .line { transform: scaleX(1); }
 </style>

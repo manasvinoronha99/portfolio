@@ -56,7 +56,7 @@ export const TIGER: string[] = [
 
 // Rows (in TIGER) where the four legs separate from the body, and the water surface.
 export const HIP_ROW = 33;
-export const WATER_ROW = 42;
+export const WATER_ROW = 46;
 
 // Column ranges of each leg (in TIGER) and where it sits in the walk cycle (0–1).
 // Lateral-sequence walk, like a big cat: rear-near → front-near → rear-far → front-far.
