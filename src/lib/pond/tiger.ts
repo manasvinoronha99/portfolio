@@ -54,15 +54,27 @@ export const TIGER: string[] = [
   '              .;;;+*                        +@',
 ];
 
-// Rows (in TIGER) where the four legs separate from the body, and the water surface.
-export const HIP_ROW = 33;
+// Row (in TIGER) of the water surface: everything below is under water.
 export const WATER_ROW = 46;
 
-// Column ranges of each leg (in TIGER) and where it sits in the walk cycle (0–1).
-// Lateral-sequence walk, like a big cat: rear-near → front-near → rear-far → front-far.
-export const LEGS: { from: number; to: number; phase: number; near: boolean }[] = [
-  { from: 10, to: 25, phase: 0.5, near: false }, // rear, far
-  { from: 26, to: 46, phase: 0, near: true }, // rear, near
-  { from: 47, to: 61, phase: 0.75, near: false }, // front, far
-  { from: 62, to: 92, phase: 0.25, near: true }, // front, near
+// Leg skeleton, traced from the drawing (TIGER x, y): hip/shoulder → knee (the hock on hind
+// legs, the wrist on front legs) → paw. Pixels near each leg follow its two bones, so the
+// leg bends at the joint instead of shearing.
+// `reach` is where the paw sits, relative to the hip, in the middle of its stride: close to
+// where it's drawn, so the drawing bends as little as possible.
+// `phase`: lateral-sequence walk, like a big cat: hind-near → front-near → hind-far → front-far.
+export interface LegRig {
+  hip: [number, number];
+  knee: [number, number];
+  paw: [number, number];
+  front: boolean;
+  near: boolean;
+  reach: number;
+  phase: number;
+}
+export const LEGS: LegRig[] = [
+  { hip: [19, 33], knee: [13, 43], paw: [16, 50], front: false, near: false, reach: 0, phase: 0.5 },
+  { hip: [32, 33], knee: [34, 44], paw: [41, 48], front: false, near: true, reach: 6, phase: 0 },
+  { hip: [55, 33], knee: [53, 43], paw: [50, 48], front: true, near: false, reach: -1, phase: 0.75 },
+  { hip: [67, 32], knee: [74, 43], paw: [80, 48], front: true, near: true, reach: 8, phase: 0.25 },
 ];
