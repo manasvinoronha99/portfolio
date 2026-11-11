@@ -87,7 +87,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
       calc(-1 * (var(--c) * (var(--tw) + var(--gap)) + var(--tw) / 2)),
       calc(-1 * (var(--r) * (var(--th) + var(--gap)) + var(--th) / 2))
     );
-    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1);
+    translate: var(--nx, 0px) var(--ny, 0px);
+    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1), translate 0.25s ease-out;
   }
   .plane li { display: contents; }
 
@@ -168,7 +169,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   const rows = Math.ceil(tiles.length / cols);
   const phone = matchMedia('(max-width: 860px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SLIDE = reduced ? 150 : 1100; // ms, matches the CSS transition
+  const SLIDE = reduced ? 150 : 800; // ms before the next move (the slide itself takes 1.1 s)
   let cur = Number(stage.dataset.start);
 
   const mark = (els: HTMLElement[], i: number) => els.forEach((el, k) => (k === i ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')));
@@ -211,19 +212,35 @@ const pad = (n: number) => String(n).padStart(2, '0');
     glide = requestAnimationFrame(tick);
   }
 
-  // One move per gesture. A gesture is a run of wheel events; it ends after a short quiet
-  // gap (trackpad momentum keeps firing events for a while, so this waits it out). A move
-  // also waits for the previous slide to finish.
-  let gestureUsed = false, quiet = 0, acc = 0;
+  // One move per gesture. After a swipe, a trackpad keeps sending ever-smaller "momentum"
+  // events for a second or two, and the next swipe often starts before they stop. So a new
+  // gesture is recognised by a pause OR by the deltas jumping back up (momentum only ever
+  // decays). Each gesture moves once, and not before the previous slide has mostly landed.
+  let gestureUsed = false, acc = 0, lastAbs = 0, lastT = 0;
   function take(d: number) {
-    clearTimeout(quiet);
-    quiet = window.setTimeout(() => { gestureUsed = false; acc = 0; }, 220);
-    if (gestureUsed || performance.now() < busyUntil) return false;
+    const now = performance.now(), a = Math.abs(d);
+    const fresh = now - lastT > 160 || (a > lastAbs * 1.6 && a > 6);
+    lastAbs = a;
+    lastT = now;
+    if (fresh) {
+      gestureUsed = false;
+      acc = 0;
+    }
+    if (gestureUsed || now < busyUntil) return false;
     acc += d;
     if (Math.abs(acc) < 30) return false;
     gestureUsed = true;
     acc = 0;
     return true;
+  }
+
+  // nothing further that way: a small bump so it doesn't feel stuck
+  let bumpT = 0;
+  function bump(dx: number, dy: number) {
+    stage.style.setProperty('--nx', `${dx * -18}px`);
+    stage.style.setProperty('--ny', `${dy * -18}px`);
+    clearTimeout(bumpT);
+    bumpT = window.setTimeout(() => { stage.style.setProperty('--nx', '0px'); stage.style.setProperty('--ny', '0px'); }, 160);
   }
   addEventListener('wheel', (e) => {
     if (phone.matches || e.ctrlKey) return; // ctrl+wheel = pinch zoom
@@ -240,8 +257,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     if (!inPlace()) return;
     e.preventDefault();
     if (!take(d)) return;
-    if (horiz) step(dir, 0);
-    else if (!step(0, dir) && dir < 0) glideTo(0); // up from the first row: back to the pond
+    if (horiz) step(dir, 0) || bump(dir, 0);
+    else if (step(0, dir)) return;
+    else if (dir < 0) glideTo(0); // up from the first row: back to the pond
+    else bump(0, dir);
   }, { passive: false });
 
   // a click on a faded tile brings it into the spotlight; on the spotlit one, opens it
@@ -270,6 +289,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     if (!inPlace() || e.metaKey || e.ctrlKey || e.altKey || performance.now() < busyUntil) return;
     const moves: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const m = moves[e.key];
-    if (m && step(m[0], m[1])) e.preventDefault();
+    if (!m) return;
+    e.preventDefault();
+    step(m[0], m[1]) || bump(m[0], m[1]);
   });
 </script>
