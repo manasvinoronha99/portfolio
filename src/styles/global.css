@@ -13,6 +13,7 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   --gutter: 48px;
+  --header-h: 64px;
   --max: 1440px;
 }
 
