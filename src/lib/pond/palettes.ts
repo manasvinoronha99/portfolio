@@ -8,7 +8,7 @@ export interface Palette {
 }
 
 export const PALETTES = {
-  // A · Red pond — light glyphs on a saturated field (high contrast, like the cross-stitch ref)
+  // A · Red pond: light glyphs on a saturated field (high contrast, like the cross-stitch ref)
   red: {
     bg: '#C42B1C',
     ink: '#FFF1E6',
@@ -25,7 +25,7 @@ export const PALETTES = {
       ghostB: ['#FF9C86', 0.9],
     },
   },
-  // A2 · Ember — glowing coral glyphs on near-black maroon (like the lily ref)
+  // A2 · Ember: glowing coral glyphs on near-black maroon (like the lily ref)
   ember: {
     bg: '#1E0503',
     ink: '#FF6A52',
