@@ -1,86 +1,277 @@
 ---
-// The Work section: a grid of cards, each a signature element from the project (not a
-// screenshot). Rows alternate wide/narrow tiles; the coming-soon pair sits shorter below.
-// Hovering a card dims the others so it comes forward.
+// The Work section as a spotlight: equal tiles laid out wider than the screen, one case study
+// centred and in focus, the rest faded back. The whole plane slides to bring another tile
+// into the spotlight:
+//   - scrolling the page moves between rows (the stage stays pinned while you do)
+//   - trackpad swipe / ← → / clicking a faded tile moves along a row
+//   - the map at the bottom jumps anywhere; clicking the spotlit tile opens the case study
+// Tiles show the project name for now (imagery comes later); the spotlit tile gets its
+// details as chips in the corner. On phones it's a plain stacked list.
 import { PROJECTS } from '../data/projects';
-import Tile from './work/Tile.astro';
 
-const live = PROJECTS.filter((p) => p.status === 'live');
-const soon = PROJECTS.filter((p) => p.status === 'soon');
-const span = (i: number) => (i % 4 === 0 || i % 4 === 3 ? 'wide' : 'narrow');
+const COLS = 3;
+// Miffy starts in the spotlight (top middle); coming-soon tiles flank the vehicle assistant
+const order = ['camera-ai', 'miffy', 'lookup', 'swarm', 'vehicle-assistant', 'zephyr'];
+const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
+const start = 1;
+const rows = Math.ceil(items.length / COLS);
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section id="work" class="wrap work" aria-labelledby="work-title">
-  <div class="head">
-    <h2 id="work-title">Selected Work</h2>
-    <span class="mono count">{String(live.length).padStart(2, '0')} projects · {String(soon.length).padStart(2, '0')} coming soon</span>
-  </div>
+<section id="work" class="work" aria-label="Selected work" style={`--rows:${rows}`}>
+  <div class="stage" data-cols={COLS} data-start={start} style={`--c:${start % COLS};--r:${Math.floor(start / COLS)}`}>
+    <ul class="plane" role="list">
+      {items.map((p, i) => {
+        const live = p.status === 'live';
+        const Tag = live ? 'a' : 'div';
+        return (
+          <li>
+            <Tag
+              class:list={['tile', { soon: !live }]}
+              href={live ? `/work/${p.slug}` : undefined}
+              tabindex={live ? undefined : 0}
+              data-i={i}
+              aria-current={i === start ? 'true' : undefined}
+              aria-label={live ? `${p.title} — open case study` : `${p.title} — coming soon`}
+            >
+              <span class="name">{p.title}</span>
+              <span class="chips">
+                <span class="chip">{live ? `${p.title}, ${p.kind}` : p.title}</span>
+                <span class="chip">{live ? p.year : 'Coming soon'}</span>
+              </span>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
 
-  <ul class="grid" role="list">
-    {live.map((p, i) => (
-      <li class:list={['cell', span(i)]}>
-        <a class="card" href={`/work/${p.slug}`}>
-          <div class="media"><Tile project={p} /></div>
-          <div class="caption">
-            <span class="title">{p.title}</span>
-            <span class="mono meta">{p.kind}{p.year && `, ${p.year}`}</span>
-          </div>
-        </a>
-      </li>
-    ))}
-    {soon.map((p) => (
-      <li class="cell half soon">
-        <div class="card" aria-disabled="true">
-          <div class="media"><Tile project={p} /></div>
-          <div class="caption">
-            <span class="title">{p.title}</span>
-            <span class="mono meta">Coming soon</span>
-          </div>
-        </div>
-      </li>
-    ))}
-  </ul>
+    <div class="hud mono">
+      <span>Selected Work</span>
+      <span class="count"><span class="cur">{pad(start + 1)}</span> / {pad(items.length)}</span>
+    </div>
+    <div class="map" role="group" aria-label="Jump to a project" style={`--cols:${COLS}`}>
+      {items.map((p, i) => (
+        <button type="button" data-i={i} aria-label={p.title} aria-current={i === start ? 'true' : undefined} />
+      ))}
+    </div>
+  </div>
 </section>
 
 <style>
-  .work { padding-top: 72px; padding-bottom: 120px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 24px; }
-  h2 { font-size: 15px; font-weight: 500; margin: 0; }
-  .count { color: var(--muted); font-size: 12px; }
-
-  .grid {
+  .work {
+    --tw: 40vw; /* tile width */
+    --th: calc(var(--tw) * 2 / 3);
+    --gap: 12px;
+    /* tall enough to scroll through every row while the stage is pinned */
+    height: calc(100svh + (var(--rows) - 1) * 70svh);
+    position: relative;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .plane {
     list-style: none;
     margin: 0;
     padding: 0;
+    position: absolute;
+    left: 50%;
+    top: 50%;
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 32px 16px;
+    grid-template-columns: repeat(3, var(--tw));
+    grid-auto-rows: var(--th);
+    gap: var(--gap);
+    /* centre the spotlit tile */
+    transform: translate(
+      calc(-1 * (var(--c) * (var(--tw) + var(--gap)) + var(--tw) / 2)),
+      calc(-1 * (var(--r) * (var(--th) + var(--gap)) + var(--th) / 2))
+    );
+    transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.2, 1);
   }
-  .wide { grid-column: span 7; }
-  .narrow { grid-column: span 5; }
-  .half { grid-column: span 6; }
-  .media { height: clamp(320px, 38vw, 580px); }
-  .soon .media { height: clamp(200px, 20vw, 300px); }
+  .plane li { display: contents; }
 
-  .card { display: block; text-decoration: none; color: inherit; outline: none; transition: opacity 0.35s ease; }
-  .card .media { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  a.card:hover .media, a.card:focus-visible .media { transform: scale(0.985); }
-  a.card:focus-visible .media { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
-  /* bring the hovered card forward */
-  .grid:has(a.card:hover) .card:not(:hover) { opacity: 0.4; }
+  .tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #e6e6e1;
+    color: var(--ink);
+    text-decoration: none;
+    opacity: 0.32;
+    scale: 0.97;
+    transition: opacity 0.6s ease, scale 0.8s cubic-bezier(0.22, 0.8, 0.2, 1);
+    cursor: pointer;
+    outline: none;
+  }
+  .tile[aria-current='true'] { opacity: 1; scale: 1; }
+  .tile:not([aria-current='true']):hover { opacity: 0.55; }
+  .tile:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
 
-  .caption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 12px; }
-  .title { font-size: 15px; font-weight: 500; }
-  .meta { font-size: 12px; color: var(--muted); text-align: right; }
-  .soon .title { color: var(--muted); }
+  /* stand-in for the imagery */
+  .name { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -0.01em; text-align: center; padding: 0 24px; }
+  .soon .name { color: var(--muted); }
 
+  .chips {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    opacity: 0;
+    translate: 0 6px;
+    transition: opacity 0.4s ease, translate 0.4s ease;
+  }
+  .tile[aria-current='true'] .chips { opacity: 1; translate: 0 0; transition-delay: 0.25s; }
+  .chip { background: #fafaf8; border-radius: 8px; padding: 8px 14px; font-size: 14px; line-height: 1.2; }
+
+  .hud {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: 24px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .map {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    translate: -50% 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 14px);
+    gap: 4px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(17, 17, 17, 0.88);
+  }
+  .map button { width: 14px; height: 9px; border: 0; padding: 0; border-radius: 2px; background: rgba(255, 255, 255, 0.28); cursor: pointer; }
+  .map button[aria-current='true'] { background: #fff; }
+
+  /* phones: a plain stacked list */
   @media (max-width: 860px) {
-    .wide, .narrow, .half { grid-column: 1 / -1; }
-    .media { height: auto; aspect-ratio: 4 / 3.4; }
-    .soon .media { aspect-ratio: 16 / 7; }
-    .grid { gap: 28px; }
+    .work { height: auto; padding: 48px var(--gutter) 80px; }
+    .stage { position: static; height: auto; overflow: visible; }
+    .plane { position: static; transform: none; grid-template-columns: 1fr; grid-auto-rows: auto; gap: 16px; }
+    .tile { aspect-ratio: 4 / 3; opacity: 1; scale: 1; }
+    .chips { opacity: 1; translate: 0 0; }
+    .hud { position: static; margin-bottom: 16px; }
+    .map { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card, .card .media { transition: none; }
+    .plane, .tile, .chips { transition: none; }
   }
 </style>
+
+<script>
+  const work = document.getElementById('work')!;
+  const stage = work.querySelector<HTMLElement>('.stage')!;
+  const tiles = [...stage.querySelectorAll<HTMLElement>('.tile')];
+  const dots = [...stage.querySelectorAll<HTMLButtonElement>('.map button')];
+  const countEl = stage.querySelector('.cur')!;
+  const cols = Number(stage.dataset.cols);
+  const rows = Math.ceil(tiles.length / cols);
+  const phone = matchMedia('(max-width: 860px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = Number(stage.dataset.start);
+
+  const mark = (els: HTMLElement[], i: number) => els.forEach((el, k) => (k === i ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')));
+
+  function spot(i: number) {
+    cur = Math.max(0, Math.min(tiles.length - 1, i));
+    stage.style.setProperty('--c', String(cur % cols));
+    stage.style.setProperty('--r', String(Math.floor(cur / cols)));
+    mark(tiles, cur);
+    mark(dots, cur);
+    countEl.textContent = String(cur + 1).padStart(2, '0');
+  }
+
+  // rows follow the page scroll while the stage is pinned
+  const rowSpan = () => (work.offsetHeight - innerHeight) / Math.max(1, rows - 1);
+  const rowTop = (r: number) => work.offsetTop + r * rowSpan() + 1;
+  function onScroll() {
+    if (phone.matches) return;
+    const r = Math.max(0, Math.min(rows - 1, Math.round((scrollY - work.offsetTop) / rowSpan())));
+    if (r !== Math.floor(cur / cols)) spot(r * cols + (cur % cols));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+
+  // go to a tile: change row by scrolling the page there, column directly
+  function go(i: number) {
+    if (i < 0 || i >= tiles.length) return;
+    const r = Math.floor(i / cols);
+    if (r !== Math.floor(cur / cols)) scrollTo({ top: rowTop(r), behavior: reduced ? 'auto' : 'smooth' });
+    spot(i);
+  }
+  const move = (dc: number) => {
+    const c = (cur % cols) + dc;
+    if (c >= 0 && c < cols) go(Math.floor(cur / cols) * cols + c);
+  };
+
+  // a click on a faded tile brings it into the spotlight; on the spotlit one, opens it
+  tiles.forEach((t, i) => {
+    t.addEventListener('click', (e) => {
+      if (phone.matches || i === cur) return;
+      e.preventDefault();
+      go(i);
+    });
+    // keyboard focus (Tab) moves the spotlight too; a mouse press shouldn't, or the click
+    // that follows would open the tile straight away
+    t.addEventListener('focus', () => !phone.matches && i !== cur && t.matches(':focus-visible') && go(i));
+  });
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+
+  const pinned = () => {
+    const r = stage.getBoundingClientRect();
+    return !phone.matches && r.top <= 1 && r.bottom >= innerHeight - 1;
+  };
+
+  // sideways trackpad swipes move along the row
+  let accX = 0, lockUntil = 0;
+  stage.addEventListener('wheel', (e) => {
+    if (phone.matches || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    if (performance.now() < lockUntil) return;
+    accX += e.deltaX;
+    if (Math.abs(accX) > 40) {
+      move(Math.sign(accX));
+      accX = 0;
+      lockUntil = performance.now() + 500; // let trackpad momentum die down
+    }
+  }, { passive: false });
+
+  // touch swipes on tablets
+  let sx = 0, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch' || phone.matches) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+  });
+
+  addEventListener('keydown', (e) => {
+    if (!pinned() || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault();
+      move(k === 'ArrowRight' ? 1 : -1);
+    } else if (k === 'ArrowUp' || k === 'ArrowDown') {
+      const i = cur + (k === 'ArrowDown' ? cols : -cols);
+      if (i >= 0 && i < tiles.length) {
+        e.preventDefault();
+        go(i);
+      }
+    } else if (k === 'Enter' && document.activeElement === document.body) {
+      tiles[cur].click();
+    }
+  });
+
+  onScroll();
+</script>

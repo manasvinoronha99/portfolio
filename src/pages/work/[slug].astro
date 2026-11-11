@@ -2,7 +2,6 @@
 // Case study template. Real copy from the project files where it exists; the rest is
 // [bracketed] placeholders to fill in.
 import Base from '../../layouts/Base.astro';
-import Tile from '../../components/work/Tile.astro';
 import { PROJECTS, type Project } from '../../data/projects';
 
 export function getStaticPaths() {
@@ -35,7 +34,7 @@ const placeholders = ['Problem', 'Research', 'Process', 'Solution', 'Outcome'].f
       <p class="summary">{p.summary}</p>
     </header>
 
-    <div class="hero"><Tile project={p} /></div>
+    <div class="hero" aria-hidden="true"><span>[hero image]</span></div>
 
     <dl class="facts">
       {facts.map(([k, v]) => (
@@ -71,7 +70,7 @@ const placeholders = ['Problem', 'Research', 'Process', 'Solution', 'Outcome'].f
   h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.05; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
   .kind { font-size: 12px; color: var(--muted); margin: 16px 0 24px; }
   .summary { font-size: 20px; line-height: 1.45; margin: 0; }
-  .hero { height: clamp(320px, 52vw, 720px); }
+  .hero { height: clamp(320px, 52vw, 720px); display: grid; place-items: center; border-radius: 14px; background: #e6e6e1; color: var(--muted); }
   .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 40px 0 72px; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   dt { font-size: 12px; color: var(--muted); }
   dd { margin: 4px 0 0; }

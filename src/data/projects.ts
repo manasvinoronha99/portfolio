@@ -2,15 +2,12 @@
 // Copy comes from Manasvi's own project files (Figma "Case Studies" page); anything not in
 // those files stays a [bracketed] placeholder.
 
-export type TileKind = 'orbs' | 'breath' | 'phones' | 'lens' | 'ascii';
-
 export interface Project {
   slug: string;
   title: string;
-  kind: string; // discipline / type, shown under the tile
+  kind: string; // discipline / type, shown in the tile's chips
   year: string;
   status: 'live' | 'soon';
-  tile: TileKind;
   summary: string;
   timeline?: string;
   sections?: { heading: string; body: string }[];
@@ -23,7 +20,6 @@ export const PROJECTS: Project[] = [
     kind: 'Voice Interface Concept',
     year: '[year]',
     status: 'live',
-    tile: 'orbs',
     summary:
       'An exploration of micro interactions between AI and humans that create an innovative, fluid UI for a future forward music discovery and streaming experience.',
   },
@@ -33,7 +29,6 @@ export const PROJECTS: Project[] = [
     kind: '[category]',
     year: '[year]',
     status: 'live',
-    tile: 'lens',
     summary:
       'Supporting users in taking film photos that align with their artistic vision and give them the most clear visuals once developing the film.',
     sections: [
@@ -53,7 +48,6 @@ export const PROJECTS: Project[] = [
     kind: 'UI/UX Design Concept',
     year: '2024',
     status: 'live',
-    tile: 'phones',
     timeline: 'October 2024 – December 2024',
     summary:
       'Designing a way to leverage existing technology and human habits and transform them to give more positive impacts on the health.',
@@ -78,9 +72,8 @@ export const PROJECTS: Project[] = [
     kind: 'Interaction Design 1',
     year: '2025',
     status: 'live',
-    tile: 'breath',
     summary: '[one-line summary]',
   },
-  { slug: 'swarm', title: 'SWARM', kind: 'Coming soon', year: '', status: 'soon', tile: 'ascii', summary: '' },
-  { slug: 'zephyr', title: 'Zephyr', kind: 'Coming soon', year: '', status: 'soon', tile: 'ascii', summary: '' },
+  { slug: 'swarm', title: 'SWARM', kind: 'Coming soon', year: '', status: 'soon', summary: '' },
+  { slug: 'zephyr', title: 'Zephyr', kind: 'Coming soon', year: '', status: 'soon', summary: '' },
 ];
