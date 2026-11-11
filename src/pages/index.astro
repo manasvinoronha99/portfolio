@@ -2,58 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Pond from '../components/Pond.astro';
 import Header from '../components/Header.astro';
-
-const projects = [1, 2, 3, 4].map((n) => ({
-  n,
-  title: `Project ${n}`,
-  meta: '[category] · [year]',
-  blurb: '[one-line description of the project]',
-}));
+import WorkGrid from '../components/WorkGrid.astro';
 ---
 
 <Base header={false}>
   <Pond palette="red" />
   <Header />
-
-  <section id="work" class="wrap work">
-    <div class="work-head">
-      <h2>Work</h2>
-      <span class="mono count">{projects.length} projects</span>
-    </div>
-    <ol class="rows">
-      {projects.map((p) => (
-        <li class="row">
-          <span class="mono idx">{String(p.n).padStart(2, '0')}</span>
-          <div class="text">
-            <h3>{p.title}</h3>
-            <p class="mono meta">{p.meta}</p>
-            <p>{p.blurb}</p>
-          </div>
-          <div class="thumb" aria-hidden="true"></div>
-        </li>
-      ))}
-    </ol>
-  </section>
+  <WorkGrid />
 </Base>
-
-<style>
-  .work { padding-top: 64px; padding-bottom: 120px; }
-  .work-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
-  h2 { font-size: 40px; font-weight: 600; margin: 0; }
-  .count, .idx, .meta { color: var(--muted); font-size: 13px; }
-  .rows { list-style: none; margin: 0; padding: 0; }
-  .row {
-    display: grid;
-    grid-template-columns: 72px 1fr minmax(0, 520px);
-    gap: 24px;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  h3 { font-size: 28px; font-weight: 600; margin: 0; }
-  .meta { margin: 8px 0 12px; }
-  .row p { margin-top: 0; }
-  .thumb { aspect-ratio: 520 / 240; background: var(--placeholder); }
-  @media (max-width: 720px) {
-    .row { grid-template-columns: 1fr; gap: 12px; }
-  }
-</style>

@@ -1,0 +1,91 @@
+---
+// Case study template. Real copy from the project files where it exists; the rest is
+// [bracketed] placeholders to fill in.
+import Base from '../../layouts/Base.astro';
+import Tile from '../../components/work/Tile.astro';
+import { PROJECTS, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  const live = PROJECTS.filter((p) => p.status === 'live');
+  return live.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: live[(i + 1) % live.length] } }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+const { project: p, next } = Astro.props;
+const facts = [
+  ['Role', '[role]'],
+  ['Timeline', p.timeline ?? '[timeline]'],
+  ['Team', '[team]'],
+  ['Tools', '[tools]'],
+];
+const sections = p.sections ?? [];
+const placeholders = ['Problem', 'Research', 'Process', 'Solution', 'Outcome'].filter((h) => !sections.some((s) => s.heading.startsWith(h)));
+---
+
+<Base title={p.title} active="work">
+  <article class="wrap cs">
+    <a class="back mono" href="/#work">← Work</a>
+
+    <header class="intro">
+      <h1>{p.title}</h1>
+      <p class="mono kind">{p.kind}{p.year && `, ${p.year}`}</p>
+      <p class="summary">{p.summary}</p>
+    </header>
+
+    <div class="hero"><Tile project={p} /></div>
+
+    <dl class="facts">
+      {facts.map(([k, v]) => (
+        <div><dt class="mono">{k}</dt><dd>{v}</dd></div>
+      ))}
+    </dl>
+
+    {sections.map((s) => (
+      <section class="block">
+        <h2>{s.heading}</h2>
+        <p>{s.body}</p>
+      </section>
+    ))}
+    {placeholders.map((h) => (
+      <section class="block">
+        <h2>{h}</h2>
+        <p class="todo">[{h.toLowerCase()} — to write]</p>
+        <div class="img" aria-hidden="true"></div>
+      </section>
+    ))}
+
+    <a class="next" href={`/work/${next.slug}`}>
+      <span class="mono">Next project</span>
+      <span class="next-title">{next.title} →</span>
+    </a>
+  </article>
+</Base>
+
+<style>
+  .cs { padding-top: 40px; padding-bottom: 120px; }
+  .back { font-size: 12px; color: var(--muted); text-decoration: none; }
+  .intro { max-width: 820px; padding: 48px 0 40px; }
+  h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.05; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+  .kind { font-size: 12px; color: var(--muted); margin: 16px 0 24px; }
+  .summary { font-size: 20px; line-height: 1.45; margin: 0; }
+  .hero { height: clamp(320px, 52vw, 720px); }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 40px 0 72px; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  dt { font-size: 12px; color: var(--muted); }
+  dd { margin: 4px 0 0; }
+  .block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; padding: 40px 0; border-top: 1px solid var(--line); }
+  .block h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .block p { margin: 0; max-width: 680px; font-size: 17px; }
+  .todo { color: var(--muted); }
+  .img { grid-column: 2; aspect-ratio: 16 / 9; background: var(--placeholder); border-radius: 12px; }
+  .next { display: flex; justify-content: space-between; align-items: baseline; padding: 40px 0 0; border-top: 1px solid var(--ink); text-decoration: none; }
+  .next .mono { font-size: 12px; color: var(--muted); }
+  .next-title { font-size: clamp(24px, 3vw, 40px); font-weight: 600; }
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: repeat(2, 1fr); }
+    .block { grid-template-columns: 1fr; }
+    .img { grid-column: 1; }
+  }
+</style>

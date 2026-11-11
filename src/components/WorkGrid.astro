@@ -1,0 +1,86 @@
+---
+// The Work section: a grid of cards, each a signature element from the project (not a
+// screenshot). Rows alternate wide/narrow tiles; the coming-soon pair sits shorter below.
+// Hovering a card dims the others so it comes forward.
+import { PROJECTS } from '../data/projects';
+import Tile from './work/Tile.astro';
+
+const live = PROJECTS.filter((p) => p.status === 'live');
+const soon = PROJECTS.filter((p) => p.status === 'soon');
+const span = (i: number) => (i % 4 === 0 || i % 4 === 3 ? 'wide' : 'narrow');
+---
+
+<section id="work" class="wrap work" aria-labelledby="work-title">
+  <div class="head">
+    <h2 id="work-title">Selected Work</h2>
+    <span class="mono count">{String(live.length).padStart(2, '0')} projects · {String(soon.length).padStart(2, '0')} coming soon</span>
+  </div>
+
+  <ul class="grid" role="list">
+    {live.map((p, i) => (
+      <li class:list={['cell', span(i)]}>
+        <a class="card" href={`/work/${p.slug}`}>
+          <div class="media"><Tile project={p} /></div>
+          <div class="caption">
+            <span class="title">{p.title}</span>
+            <span class="mono meta">{p.kind}{p.year && `, ${p.year}`}</span>
+          </div>
+        </a>
+      </li>
+    ))}
+    {soon.map((p) => (
+      <li class="cell half soon">
+        <div class="card" aria-disabled="true">
+          <div class="media"><Tile project={p} /></div>
+          <div class="caption">
+            <span class="title">{p.title}</span>
+            <span class="mono meta">Coming soon</span>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .work { padding-top: 72px; padding-bottom: 120px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 24px; }
+  h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .count { color: var(--muted); font-size: 12px; }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 32px 16px;
+  }
+  .wide { grid-column: span 7; }
+  .narrow { grid-column: span 5; }
+  .half { grid-column: span 6; }
+  .media { height: clamp(320px, 38vw, 580px); }
+  .soon .media { height: clamp(200px, 20vw, 300px); }
+
+  .card { display: block; text-decoration: none; color: inherit; outline: none; transition: opacity 0.35s ease; }
+  .card .media { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  a.card:hover .media, a.card:focus-visible .media { transform: scale(0.985); }
+  a.card:focus-visible .media { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+  /* bring the hovered card forward */
+  .grid:has(a.card:hover) .card:not(:hover) { opacity: 0.4; }
+
+  .caption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 12px; }
+  .title { font-size: 15px; font-weight: 500; }
+  .meta { font-size: 12px; color: var(--muted); text-align: right; }
+  .soon .title { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .wide, .narrow, .half { grid-column: 1 / -1; }
+    .media { height: auto; aspect-ratio: 4 / 3.4; }
+    .soon .media { aspect-ratio: 16 / 7; }
+    .grid { gap: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card .media { transition: none; }
+  }
+</style>
