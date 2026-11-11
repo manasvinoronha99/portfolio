@@ -1,16 +1,15 @@
 ---
-// A case study is read start to finish and left the way you came: there's no site nav, just a
-// "Work" button fixed in the corner that returns to the grid with this project in the
-// spotlight. Full-bleed hero, then the overview (title, key facts, problem/solution/outcome),
-// then the process sections in a centred column, broken up by full-bleed shots. A fixed
-// outline on the left lists every section and highlights the one you're reading, like a
-// document outline; it steps aside while a full-bleed image passes beside it.
-import Base from '../../layouts/Base.astro';
+// Generic case study page, built from the data in projects.ts inside the shared CaseLayout
+// (hero, Work button, outline). Projects with their own hand-built page (e.g. camera-ai.astro)
+// are skipped here.
+import CaseLayout from '../../components/CaseLayout.astro';
 import { PROJECTS, isSection, type Project, type Block } from '../../data/projects';
 
 export function getStaticPaths() {
-  const live = PROJECTS.filter((p) => p.status === 'live' && p.cs);
-  return live.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: live[(i + 1) % live.length] } }));
+  const live = PROJECTS.filter((p) => p.status === 'live');
+  return live
+    .map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: live[(i + 1) % live.length] } }))
+    .filter(({ props }) => props.project.cs);
 }
 
 interface Props {
@@ -28,19 +27,9 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
   b.items.length === 1 ? '16 / 9' : b.items.length === 2 ? '4 / 3' : b.items.length === 3 ? (b.tall ? '3 / 5' : '4 / 3') : '1 / 1';
 ---
 
-<Base title={p.title} header={false}>
-  <a class="back" href={`/?spot=${p.slug}#work`}>← Work</a>
-  <header class="hero" data-cover>
-    <div class="ph dark"><span class="mono">{cs.hero}</span></div>
-  </header>
+<CaseLayout project={p} next={next} sections={[{ id: 'overview', nav: 'Overview' }, ...sections]}>
+  <div slot="hero" class="ph dark hero-ph"><span class="mono">{cs.hero}</span></div>
 
-  <div class="cs">
-    <nav class="outline" aria-label="On this page">
-      <a href="#overview" data-for="overview" aria-current="true">Overview</a>
-      {sections.map((s) => <a href={`#${s.id}`} data-for={s.id}>{s.nav}</a>)}
-    </nav>
-
-    <article class="main">
       <section id="overview" class="sec intro">
         <h1>{p.title}</h1>
         <p class:list={['hook', tone(cs.hook)[1]]}>{tone(cs.hook)[0]}</p>
@@ -109,68 +98,15 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
         ),
       )}
 
-      <a class="next" href={`/work/${next.slug}`}>
-        <span class="mono">Next project</span>
-        <span class="next-title">{next.title} →</span>
-      </a>
-    </article>
-    <div class="spacer" aria-hidden="true"></div>
-  </div>
-</Base>
+</CaseLayout>
 
 <style>
-  :global(html) { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { :global(html) { scroll-behavior: auto; } }
-
   /* placeholders for imagery: label says where it comes from */
   .ph { display: grid; place-items: center; background: var(--placeholder); border-radius: 12px; padding: 24px; text-align: center; }
   .ph .mono { font-size: 12px; line-height: 1.5; color: var(--muted); max-width: 46ch; }
   .ph.dark { background: #2a2a28; }
   .ph.dark .mono { color: #b9b9b3; }
-
-  .hero { position: relative; height: 100svh; min-height: 520px; }
-  .hero .ph { height: 100%; border-radius: 0; }
-  .back {
-    position: fixed;
-    top: 24px;
-    left: 24px;
-    z-index: 30;
-    box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08), 0 4px 14px rgba(17, 17, 17, 0.08);
-    padding: 8px 14px;
-    border-radius: 8px;
-    background: #fafaf8;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .cs { display: flex; justify-content: center; gap: 32px; padding: 0 var(--gutter); }
-  .outline, .spacer { flex: 0 0 200px; }
-  .main { flex: 0 1 880px; min-width: 0; }
-
-  .outline {
-    position: sticky;
-    top: 96px;
-    align-self: flex-start;
-    display: flex;
-    flex-direction: column;
-    margin-top: 88px;
-    transition: opacity 0.3s ease;
-  }
-  .outline a {
-    position: relative;
-    padding: 5px 0 5px 14px;
-    font-size: 13px;
-    line-height: 1.35;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .outline a::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: transparent; transition: background 0.2s; }
-  .outline a:hover { color: var(--ink); }
-  .outline a[aria-current] { color: var(--ink); font-weight: 600; }
-  .outline a[aria-current]::before { background: var(--ink); }
-  .outline.is-hidden { opacity: 0; pointer-events: none; }
+  .hero-ph { height: 100%; border-radius: 0; }
 
   .sec { padding: 112px 0 0; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 28px; }
   .sec.intro { padding-top: 88px; }
@@ -214,13 +150,6 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
   .bleed { margin: 112px 0 0; width: 100vw; margin-left: calc(50% - 50vw); }
   .bleed .ph { height: min(90svh, 820px); border-radius: 0; }
 
-  .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 140px 0 120px; padding-top: 32px; border-top: 1px solid var(--ink); text-decoration: none; }
-  .next .mono { font-size: 12px; color: var(--muted); }
-  .next-title { font-size: clamp(24px, 3vw, 40px); font-weight: 500; text-align: right; }
-
-  @media (max-width: 1100px) {
-    .outline, .spacer { display: none; }
-  }
   @media (max-width: 720px) {
     .cards, .stats { grid-template-columns: 1fr; }
     .imgs { grid-template-columns: 1fr 1fr; }
@@ -228,30 +157,3 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
     .hook { font-size: 20px; }
   }
 </style>
-
-<script>
-  const outline = document.querySelector<HTMLElement>('.outline');
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline a')];
-  const secs = links.map((a) => document.getElementById(a.dataset.for!)!);
-  const covers = [...document.querySelectorAll<HTMLElement>('[data-cover]')];
-
-  let ticking = false;
-  function update() {
-    ticking = false;
-    // highlight the last section whose top has reached the middle of the window; at the
-    // very bottom of the page, the last one (short final sections never reach that line)
-    let cur = 0;
-    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.5) cur = i; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
-    links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    // step aside while a full-bleed image passes beside the outline
-    const besideOutline = covers.some((c) => {
-      const r = c.getBoundingClientRect();
-      return r.top < innerHeight * 0.8 && r.bottom > 120;
-    });
-    outline?.classList.toggle('is-hidden', besideOutline);
-  }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
-</script>

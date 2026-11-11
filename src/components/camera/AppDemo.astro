@@ -1,0 +1,259 @@
+---
+// The Camera AI chat assistant, rebuilt in code from the final Figma screens (WK12) and played
+// as a loop: the empty "Let's Shoot!" screen with the camera's hotspots → a question typed
+// into the input → the "half-pressing" conversation, where the top plate illustration slides
+// in and a red wire ties the question to the shutter button → a shared night photo and the
+// lens → back to the start. Designed at a fixed 1200 × 760 and scaled to fit, so the type and
+// spacing stay true to the design. Runs only while on screen; reduced motion shows one still.
+//   scene: which state to start in (and the only one shown when `still`)
+//   still: no loop, e.g. as an illustration elsewhere on the page
+import '@fontsource-variable/raleway';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/700.css';
+
+interface Props {
+  scene?: 'home' | 'chat' | 'media';
+  still?: boolean;
+  class?: string;
+}
+const { scene = 'home', still = false, class: cls } = Astro.props;
+const base = '/work/camera-ai';
+// hotspots on the front camera illustration (% of the image box)
+const spots = [[24, 2], [91, 3], [86, 26], [20, 41], [55, 62]];
+---
+
+<div class:list={['app-wrap', cls]} data-app data-scene={scene} data-still={still ? '' : undefined} aria-hidden="true">
+  <div class="app">
+    <svg class="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+
+    <section class="home">
+      <h3>Let’s Shoot!</h3>
+      <p>What would you like to know about your camera today?</p>
+      <div class="cam">
+        <img src={`${base}/camera-front.webp`} alt="" />
+        {spots.map(([x, y], i) => <i class="dot" style={`left:${x}%;top:${y}%;--d:${i * 0.35}s`} />)}
+      </div>
+    </section>
+
+    <section class="chat">
+      <h4 class="topic">“HALF-PRESSING” SHUTTER LOGISTICS</h4>
+      <div class="thread">
+        <div class="msg user" data-step="1">I keep hearing about “half-pressing” the shutter. Does that actually matter on the GSN, or is it just a habit from digital cameras?<i class="rdot" data-wire-from /></div>
+        <div class="msg bot" data-step="2"><i class="ldot" /><p data-stream>It matters quite a bit here. The half-press is where the GSN does its thinking: the CdS meter reads the scene, the aperture-priority system selects a shutter speed, and the slow/fast warning lights either confirm or flag the exposure.</p><p data-stream>Think of it as the camera drawing a breath before committing. If you skip straight to full-press, you’re skipping the negotiation.</p></div>
+        <div class="msg user" data-step="3">What do the slow and fast warning lights actually mean for my shot?<i class="rdot" /></div>
+        <div class="msg bot" data-step="4"><i class="ldot" /><p data-stream>Two lights, two warnings, both worth taking seriously. <b>SLOW</b> means the selected speed is below about 1/30s. <b>FAST</b> means the scene is too bright even at the lens’s minimum aperture.</p></div>
+      </div>
+      <div class="illo plate"><img src={`${base}/top-plate.webp`} alt="" /><i class="dot" data-wire-to style="left:52%;top:15%" /></div>
+      <svg class="wire"><path /></svg>
+    </section>
+
+    <section class="media">
+      <h4 class="topic">BREAKING DOWN ISO</h4>
+      <div class="thread">
+        <div class="msg user photo" data-step="1"><img src={`${base}/night-street.webp`} alt="" /><span>Shot this last night. The streetlights came out really bright and the figure is pretty sharp, but I’m not sure if I got lucky or if the settings were right. Can you break down what happened?</span><i class="rdot" data-wire-from /></div>
+        <div class="msg bot" data-step="2"><i class="ldot" /><p data-stream>You didn’t get lucky. You read the light well. At night with ISO 400, the GSN would’ve selected a speed somewhere in the 1/15 to 1/30s range to hold that ambient glow. The bloom on those streetlamps is the lens’s f/1.7 doing what it does best.</p></div>
+      </div>
+      <div class="illo lens"><img src={`${base}/lens.webp`} alt="" /><i class="dot" data-wire-to style="left:79%;top:47%" /></div>
+      <svg class="wire"><path /></svg>
+    </section>
+
+    <div class="input">
+      <span class="field"><span class="typed"></span><span class="ph">Ask a question...</span></span>
+      <span class="tools">
+        <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" /><circle cx="15" cy="9" r="2" /><path d="m5 18 5-6 4 4 2-2 3 4" /></svg>
+        <svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z" /><path d="M9 12h7M9 15h7M9 18h5" /></svg>
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2" /><path d="m16 11 5-3v8l-5-3" /></svg>
+      </span>
+      <span class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .app-wrap {
+    --navy: #2a356f;
+    --red: #ee1c26;
+    --paper: #f9f9f9;
+    --lilac: #a2a6d3;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1200 / 760;
+    overflow: hidden;
+  }
+  .app {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 760px;
+    transform-origin: 0 0;
+    scale: var(--k, 1);
+    background: var(--paper) radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px;
+    color: var(--navy);
+    font-family: 'Raleway Variable', sans-serif;
+    overflow: hidden;
+  }
+  .menu { position: absolute; left: 30px; top: 26px; width: 28px; height: 28px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; }
+
+  section { position: absolute; inset: 0; transition: opacity 0.7s ease; }
+  [data-scene='home'] .chat, [data-scene='home'] .media,
+  [data-scene='chat'] .home, [data-scene='chat'] .media,
+  [data-scene='media'] .home, [data-scene='media'] .chat { opacity: 0; pointer-events: none; }
+
+  /* home */
+  .home h3 { position: absolute; top: 44px; left: 0; right: 0; margin: 0; text-align: center; font-size: 46px; font-weight: 700; letter-spacing: -0.01em; }
+  .home p { position: absolute; top: 116px; left: 0; right: 0; margin: 0 auto; width: 300px; text-align: center; font-size: 16px; line-height: 1.25; }
+  .cam { position: absolute; left: 330px; top: 190px; width: 540px; }
+  .cam img { display: block; width: 100%; }
+  .dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--red); }
+  .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--red); animation: ping 2.4s ease-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes ping { 0% { scale: 1; opacity: 0.6; } 70%, 100% { scale: 2.8; opacity: 0; } }
+
+  /* conversation scenes */
+  .topic { position: absolute; left: 82px; top: 22px; margin: 0; font: 700 26px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.01em; }
+  .thread { position: absolute; left: 70px; top: 96px; width: 440px; display: flex; flex-direction: column; gap: 22px; }
+  .msg { position: relative; font-size: 13.5px; line-height: 1.32; opacity: 0; translate: 0 10px; transition: opacity 0.5s ease, translate 0.5s ease; }
+  .msg.on { opacity: 1; translate: 0 0; }
+  .msg.user { margin-left: 70px; padding: 12px 14px; border: 1px solid rgba(42, 53, 111, 0.22); border-radius: 4px; background: rgba(252, 253, 255, 0.85); }
+  .msg.bot { padding-left: 30px; }
+  .msg.bot p { margin: 0 0 10px; min-height: 1em; }
+  .rdot { position: absolute; right: -30px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); }
+  .ldot { position: absolute; left: 0; top: 1px; width: 15px; height: 15px; border-radius: 50%; background: var(--lilac); }
+  .msg.photo img { display: block; width: 100%; aspect-ratio: 700 / 460; object-fit: cover; margin-bottom: 10px; }
+  .msg.photo { margin-left: 30px; }
+
+  .illo { position: absolute; opacity: 0; translate: 80px 0; transition: opacity 0.9s ease, translate 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .illo img { display: block; width: 100%; }
+  .on-illo .illo { opacity: 1; translate: 0 0; }
+  .plate { left: 560px; top: 150px; width: 700px; }
+  .lens { left: 640px; top: 120px; width: 560px; }
+  .wire { position: absolute; inset: 0; width: 1200px; height: 760px; pointer-events: none; overflow: visible; }
+  .wire path { fill: none; stroke: var(--navy); stroke-width: 1.4; stroke-dasharray: var(--len, 2000); stroke-dashoffset: var(--len, 2000); transition: stroke-dashoffset 1.2s ease; }
+  .on-wire .wire path { stroke-dashoffset: 0; }
+
+  /* the input moves from the middle of the empty screen to the foot of the conversation */
+  .input { position: absolute; left: 390px; top: 560px; width: 420px; height: 98px; padding: 22px 26px 0; border: 1.5px solid var(--navy); border-radius: 6px; background: #fcfdff; transition: left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); box-sizing: border-box; }
+  [data-scene='chat'] .input, [data-scene='media'] .input { left: 70px; top: 630px; width: 440px; }
+  .field { display: block; height: 26px; border-bottom: 1px solid var(--navy); font: 400 15px/24px 'IBM Plex Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .typed { color: var(--navy); }
+  .typed:not(:empty) + .ph { display: none; }
+  .ph { color: #9ba0c4; }
+  .tools { display: flex; gap: 5px; margin-top: 7px; }
+  .tools svg { width: 14px; height: 14px; fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .send { position: absolute; right: 24px; bottom: 16px; width: 26px; height: 26px; display: grid; place-items: center; background: var(--navy); border-radius: 2px; transition: scale 0.15s; }
+  .send.press { scale: 0.82; }
+  .send svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot::after { animation: none; }
+  }
+</style>
+
+<script>
+  type Scene = 'home' | 'chat' | 'media';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-app]').forEach((root) => {
+    // scale the fixed 1200 × 760 design to the box it sits in
+    new ResizeObserver(([e]) => root.style.setProperty('--k', String(e.contentRect.width / 1200))).observe(root);
+    const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    let visible = false, wake: (() => void) | null = null;
+    // every wait also waits until the demo is on screen, so it never plays unseen
+    const wait = async (ms: number) => { await sleep(ms); while (!visible) await new Promise<void>((r) => (wake = r)); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && wake) { wake(); wake = null; } }, { threshold: 0.25 }).observe(root);
+
+    const sec = (s: Scene) => root.querySelector<HTMLElement>(`section.${s}`)!;
+    const typed = root.querySelector<HTMLElement>('.typed')!;
+    const send = root.querySelector<HTMLElement>('.send')!;
+    const fullText = new Map<HTMLElement, string>();
+    root.querySelectorAll<HTMLElement>('[data-stream]').forEach((p) => fullText.set(p, p.innerHTML));
+
+    // the wire runs from the question's red dot across and down to the dot on the drawing
+    function layWire(s: HTMLElement) {
+      const from = s.querySelector<HTMLElement>('[data-wire-from]'), to = s.querySelector<HTMLElement>('[data-wire-to]');
+      const path = s.querySelector<SVGPathElement>('.wire path');
+      if (!from || !to || !path) return;
+      const app = root.querySelector<HTMLElement>('.app')!.getBoundingClientRect();
+      const k = app.width / 1200;
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+      const x1 = (a.right - app.left) / k + 8, y1 = (a.top + a.height / 2 - app.top) / k;
+      const x2 = (b.left + b.width / 2 - app.left) / k, y2 = (b.top - app.top) / k - 4;
+      const top = Math.min(y1, y2) - 0;
+      path.setAttribute('d', `M ${x2} ${y2} V ${top} H ${x1}`);
+      const len = path.getTotalLength();
+      path.style.setProperty('--len', String(len));
+    }
+    const reset = (s: HTMLElement) => {
+      s.classList.remove('on-illo', 'on-wire');
+      s.querySelectorAll('.msg').forEach((m) => m.classList.remove('on'));
+      s.querySelectorAll<HTMLElement>('[data-stream]').forEach((p) => (p.innerHTML = ''));
+    };
+    const show = (s: HTMLElement, step: number) => s.querySelector(`[data-step="${step}"]`)?.classList.add('on');
+    async function stream(p: HTMLElement) {
+      const html = fullText.get(p) ?? '';
+      // reveal word by word, keeping inline tags intact
+      const parts = html.split(/(\s+)/);
+      let out = '';
+      for (const w of parts) { out += w; p.innerHTML = out; if (w.trim()) await wait(38); }
+    }
+    async function type(text: string) {
+      typed.textContent = '';
+      for (const ch of text) { typed.textContent += ch; await wait(32); }
+    }
+    async function ask(text: string) {
+      await type(text);
+      await wait(350);
+      send.classList.add('press'); await wait(160); send.classList.remove('press');
+      typed.textContent = '';
+    }
+    const setScene = (s: Scene) => (root.dataset.scene = s);
+
+    function stillFrame() {
+      const s = root.dataset.scene as Scene;
+      if (s === 'home') return;
+      const el = sec(s);
+      el.querySelectorAll('.msg').forEach((m) => m.classList.add('on'));
+      el.classList.add('on-illo');
+      requestAnimationFrame(() => { layWire(el); el.classList.add('on-wire'); });
+    }
+    if (root.hasAttribute('data-still') || reduced) return stillFrame();
+
+    (async function loop() {
+      for (;;) {
+        const chat = sec('chat'), media = sec('media');
+        reset(chat); reset(media); setScene('home');
+        await wait(2200);
+        await ask('Does half-pressing the shutter matter on the GSN?');
+        setScene('chat');
+        await wait(500);
+        show(chat, 1);
+        await wait(500);
+        chat.classList.add('on-illo');
+        await wait(700);
+        layWire(chat); chat.classList.add('on-wire');
+        await wait(900);
+        show(chat, 2);
+        for (const p of chat.querySelectorAll<HTMLElement>('[data-step="2"] [data-stream]')) await stream(p);
+        await wait(900);
+        show(chat, 3);
+        await wait(700);
+        show(chat, 4);
+        for (const p of chat.querySelectorAll<HTMLElement>('[data-step="4"] [data-stream]')) await stream(p);
+        await wait(2600);
+        await ask('Can you break down this photo?');
+        setScene('media');
+        await wait(500);
+        show(media, 1);
+        await wait(500);
+        media.classList.add('on-illo');
+        await wait(700);
+        layWire(media); media.classList.add('on-wire');
+        await wait(800);
+        show(media, 2);
+        for (const p of media.querySelectorAll<HTMLElement>('[data-stream]')) await stream(p);
+        await wait(3600);
+      }
+    })();
+  });
+</script>
