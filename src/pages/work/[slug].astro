@@ -1,11 +1,11 @@
 ---
-// A case study: full-bleed hero with a way back to the grid, then the overview (title, key
-// facts, problem/solution/outcome), then the process sections in a centred column, broken up
-// by full-bleed shots. A fixed outline on the left lists every section and highlights the one
-// you're reading, like a document outline. The header and outline step aside while a
-// full-bleed image passes under them.
+// A case study is read start to finish and left the way you came: there's no site nav, just a
+// "Work" button fixed in the corner that returns to the grid with this project in the
+// spotlight. Full-bleed hero, then the overview (title, key facts, problem/solution/outcome),
+// then the process sections in a centred column, broken up by full-bleed shots. A fixed
+// outline on the left lists every section and highlights the one you're reading, like a
+// document outline; it steps aside while a full-bleed image passes beside it.
 import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
 import { PROJECTS, isSection, type Project, type Block } from '../../data/projects';
 
 export function getStaticPaths() {
@@ -29,11 +29,10 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
 ---
 
 <Base title={p.title} header={false}>
+  <a class="back" href={`/?spot=${p.slug}#work`}>← Work</a>
   <header class="hero" data-cover>
-    <a class="back" href={`/?spot=${p.slug}#work`}>← Work</a>
     <div class="ph dark"><span class="mono">{cs.hero}</span></div>
   </header>
-  <Header active="work" />
 
   <div class="cs">
     <nav class="outline" aria-label="On this page">
@@ -132,10 +131,11 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
   .hero { position: relative; height: 100svh; min-height: 520px; }
   .hero .ph { height: 100%; border-radius: 0; }
   .back {
-    position: absolute;
+    position: fixed;
     top: 24px;
     left: 24px;
-    z-index: 2;
+    z-index: 30;
+    box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08), 0 4px 14px rgba(17, 17, 17, 0.08);
     padding: 8px 14px;
     border-radius: 8px;
     background: #fafaf8;
@@ -150,7 +150,7 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
 
   .outline {
     position: sticky;
-    top: calc(var(--header-h) + 88px);
+    top: 96px;
     align-self: flex-start;
     display: flex;
     flex-direction: column;
@@ -172,7 +172,7 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
   .outline a[aria-current]::before { background: var(--ink); }
   .outline.is-hidden { opacity: 0; pointer-events: none; }
 
-  .sec { padding: 112px 0 0; scroll-margin-top: calc(var(--header-h) + 24px); display: flex; flex-direction: column; gap: 28px; }
+  .sec { padding: 112px 0 0; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 28px; }
   .sec.intro { padding-top: 88px; }
   h1 { font-size: clamp(44px, 6vw, 72px); line-height: 1.04; letter-spacing: -0.02em; font-weight: 500; margin: 0; }
   .hook { font-size: 24px; line-height: 1.35; margin: 0; }
@@ -230,30 +230,25 @@ const ratio = (b: Extract<Block, { t: 'images' }>) =>
 </style>
 
 <script>
-  const header = document.querySelector<HTMLElement>('.site-header');
   const outline = document.querySelector<HTMLElement>('.outline');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline a')];
   const secs = links.map((a) => document.getElementById(a.dataset.for!)!);
   const covers = [...document.querySelectorAll<HTMLElement>('[data-cover]')];
-  const headerH = () => header?.offsetHeight ?? 64;
 
   let ticking = false;
   function update() {
     ticking = false;
-    const h = headerH();
-    // highlight the last section whose top has passed just below the header
+    // highlight the last section whose top has reached the middle of the window; at the
+    // very bottom of the page, the last one (short final sections never reach that line)
     let cur = 0;
-    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= h + 140) cur = i; });
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.5) cur = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    // step aside while a full-bleed image is under the header / beside the outline
-    const stuck = (header?.getBoundingClientRect().top ?? 1) <= 1; // only once it's pinned to the top
-    let underHeader = false, besideOutline = false;
-    for (const c of covers) {
+    // step aside while a full-bleed image passes beside the outline
+    const besideOutline = covers.some((c) => {
       const r = c.getBoundingClientRect();
-      if (stuck && r.top < h && r.bottom > h) underHeader = true;
-      if (r.top < innerHeight * 0.8 && r.bottom > h + 60) besideOutline = true;
-    }
-    header?.classList.toggle('is-hidden', underHeader);
+      return r.top < innerHeight * 0.8 && r.bottom > 120;
+    });
     outline?.classList.toggle('is-hidden', besideOutline);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });

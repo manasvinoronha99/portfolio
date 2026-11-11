@@ -121,14 +121,6 @@ export const PROJECTS: Project[] = [
             { t: 'video', label: 'Prototype video: a full conversation with voice and bubbles [to record]' },
           ],
         },
-        {
-          id: 'reflection', nav: 'Reflection',
-          heading: '[What I learned]',
-          body: [
-            '[Reflection: what worked, what you would test next, and what designing for voice taught you. Three short paragraphs.]',
-            '~Next, I would test the Voiceflow agent with listeners, handle interruptions (“actually, something more upbeat”), and design how Miffy says it isn’t sure.',
-          ],
-        },
       ],
     },
   },
@@ -237,14 +229,6 @@ export const PROJECTS: Project[] = [
             { t: 'images', items: ['Components: primary visual, chat box, discovery cards', 'Discovery card: “How do I get my film developed without losing the shadows?”'] },
           ],
         },
-        {
-          id: 'reflection', nav: 'Reflection',
-          heading: '[What I learned]',
-          body: [
-            '[Reflection: designing a brand-led AI agent, what the keyword process gave you, and what you would test next.]',
-            '~Next, I would test the assistant with people shooting their first roll, and let it read a photo’s EXIF and shot notes to explain what happened.',
-          ],
-        },
       ],
     },
   },
@@ -325,14 +309,6 @@ export const PROJECTS: Project[] = [
             { t: 'images', items: ['New Memories Shared: “Hermione has added to a memory collection with 3+ others”', 'Neil’s Coffee Shop: View all memories', 'View all memories inside: the note and photo album'], tall: true },
             { t: 'quote', text: '“Hi Guys!! I had so much fun during this visit to New York City, I was able to walk around all week and take photos in random places on the street…”' },
             { t: 'video', label: 'Prototype video: walking up to a pin and opening the AR memories [to record] (Frame 103)' },
-          ],
-        },
-        {
-          id: 'reflection', nav: 'Reflection',
-          heading: '[What I learned]',
-          body: [
-            '[Reflection: designing for healthier habits, AR as a reason to go outside, and what you would test with teens.]',
-            '~Next, I would run a usability test with five teens, add screen time insights, and design what happens when there are no pins nearby.',
           ],
         },
       ],
@@ -441,7 +417,6 @@ export const PROJECTS: Project[] = [
         {
           id: 'next', nav: 'Future work',
           heading: 'Where it goes next',
-          body: ['[Reflection: what you learned about designing for attention and emotion in the car.]'],
           blocks: [
             { t: 'cards', items: [{ k: 'Future', t: 'More intentional responses through physical cameras and sensors' }, { k: 'Future', t: 'Possibly integrating with mobile device for quicker integration' }] },
           ],
