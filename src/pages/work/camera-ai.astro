@@ -68,9 +68,9 @@ const ia = [
   { head: 'Photo Gallery', items: ['All Uploads', 'Filter by Roll/Date', 'Single Photo View', 'EXIF/Shot Notes', 'Ask About This Photo'] },
 ];
 const flips = [
-  { id: 1, label: 'Hotspot color', final: `${A}/screens/d-chat.webp` },
-  { id: 2, label: 'Where the greeting sits', final: `${A}/screens/d-home.webp` },
-  { id: 3, label: 'History panel color', final: `${A}/screens/d-history.webp` },
+  { id: 1, label: 'Hotspot color' },
+  { id: 2, label: 'Where the greeting sits' },
+  { id: 3, label: 'History panel color' },
 ];
 const recents = ['The weight of available light', 'Why does my shutter stick?', 'f/1.7 in low light', '“Half-Pressing” shutter logistics', 'Is this camera worth fixing?', '1/30s and holding still', 'Grain and what it hides', 'ISO 400: push or pull?'];
 const cards = [
@@ -80,12 +80,14 @@ const cards = [
   'How do I store undeveloped film?',
   'Should I scan or use a lab?',
 ];
+// "The chat, taken apart": each note sits level with the element it describes; the script
+// measures the rebuilt screen and draws a short straight leader to it
 const callouts = [
-  { k: 'Topic title', t: 'Every conversation gets a title, like a chapter in a field notebook.', side: 'l', at: [300, 71], y: 50 },
-  { k: 'Assistant', t: 'A quiet lilac dot, so the answer reads as guidance, not a second speaker.', side: 'l', at: [236, 160], y: 190 },
-  { k: 'Input', t: 'Ask with text, a link, a photo, a file or a video.', side: 'l', at: [240, 400], y: 390 },
-  { k: 'Red dot', t: 'Ties each question to the exact part of the camera it’s about.', side: 'r', at: [461, 110], y: 50 },
-  { k: 'Illustration', t: 'The part being discussed, drawn in the same navy line work as the camera.', side: 'r', at: [700, 300], y: 290 },
+  { k: 'Topic title', t: 'Every conversation gets a title, like a chapter in a field notebook.', side: 'l', target: '.chat .topic', fx: 0, fy: 0.5 },
+  { k: 'Assistant', t: 'A quiet lilac dot, so the answer reads as guidance, not a second speaker.', side: 'l', target: '.chat .msg.bot .ldot', fx: 0, fy: 0.5 },
+  { k: 'Input', t: 'Ask with text, a link, a photo, a file or a video.', side: 'l', target: '.input', fx: 0, fy: 0.5 },
+  { k: 'Red dot', t: 'Ties each question to the exact part of the camera it’s about.', side: 'r', target: '.chat [data-wire-to]', fx: 0.5, fy: 0.5 },
+  { k: 'Illustration', t: 'The part being discussed, drawn in the same navy line work as the camera.', side: 'r', target: '.chat .illo img', fx: 0.62, fy: 0.78 },
 ];
 ---
 
@@ -197,12 +199,12 @@ const callouts = [
   <section id="first-round" class="sec">
     <h2>From a dark spec sheet to a field notebook</h2>
     <div class="wipe" data-reveal>
-      <img src={`${A}/screens/d-home.webp`} alt="Final home screen" />
-      <div class="before"><img src={`${A}/explore/wk7-a.webp`} alt="First round home screen" /></div>
+      <AppDemo scene="home" still />
+      <div class="before"><img src={`${A}/explore/wk7-a-wide.webp`} alt="First round home screen" /></div>
       <span class="tag l">WK7</span><span class="tag r">WK12</span>
     </div>
     <div class="strip" data-reveal>
-      {['a', 'b', 'c'].map((n) => <img src={`${A}/explore/wk7-${n}.webp`} alt="" />)}
+      {['a', 'b', 'c'].map((n) => <img src={`${A}/explore/wk7-${n}-wide.webp`} alt="" />)}
     </div>
     <p class="cap">The first round put a photo of the camera on black, with a spec-sheet menu. The final redraws it as an illustration on paper.</p>
   </section>
@@ -211,7 +213,7 @@ const callouts = [
     <h2>Thirty variations, three decisions</h2>
     <div class="flips">
       {flips.map((f) => (
-        <figure class="flip" data-flip={f.id} data-final={f.final}>
+        <figure class="flip" data-flip={f.id}>
           <div class="frame"><img src={`${A}/explore/i${f.id}-0.webp`} alt="" /><span class="final-tag">Final</span></div>
           <figcaption><span>{f.label}</span><span class="count">1/10</span></figcaption>
         </figure>
@@ -221,18 +223,11 @@ const callouts = [
 
   <section id="anatomy" class="sec">
     <h2>The chat, taken apart</h2>
-    <figure class="pnl taken" data-reveal>
-      <img src={`${A}/screens/d-chat.webp`} alt="Final chat screen" />
-      <svg viewBox="0 0 1000 620" class="lines" aria-hidden="true">
-        {callouts.map((c, k) => (
-          <g style={`--i:${k}`}>
-            <circle cx={c.at[0]} cy={c.at[1]} r="5" />
-            <path d={c.side === 'l' ? `M${c.at[0]} ${c.at[1]} L190 ${c.y + 14}` : `M${c.at[0]} ${c.at[1]} L815 ${c.y + 14}`} />
-          </g>
-        ))}
-      </svg>
+    <figure class="pnl taken" data-reveal data-replay data-anatomy>
+      <div class="shot"><AppDemo scene="chat" still /></div>
+      <svg class="lines" aria-hidden="true" />
       {callouts.map((c, k) => (
-        <div class:list={['callout', c.side]} style={`top:${(c.y / 620) * 100}%;--i:${k}`}>
+        <div class:list={['callout', c.side]} data-target={c.target} data-fx={c.fx} data-fy={c.fy} style={`--i:${k}`}>
           <b>{c.k}</b><span class="draft">{c.t}</span>
         </div>
       ))}
@@ -246,7 +241,7 @@ const callouts = [
   <section id="flows" class="sec">
     <h2>History and discover</h2>
     <div class="pnl history" data-reveal data-history>
-      <img class="under" src={`${A}/screens/d-chat.webp`} alt="" />
+      <div class="under"><AppDemo scene="chat" still /></div>
       <aside>
         <svg viewBox="0 0 24 24" class="hm"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
         <b class="h">HISTORY</b>
@@ -278,7 +273,7 @@ const callouts = [
   <section id="screens" class="sec">
     <h2>Every screen size</h2>
     <div class="devices" data-reveal data-devices>
-      <div class="dev desktop"><span class="bar"><i /><i /><i /></span><div class="scr">{['d-home', 'd-chat', 'd-media', 'd-history', 'd-discover'].map((s) => <img src={`${A}/screens/${s}.webp`} alt="" />)}</div></div>
+      <div class="dev desktop"><span class="bar"><i /><i /><i /></span><div class="scr">{(['home', 'chat', 'media'] as const).map((sc) => <div class="state"><AppDemo scene={sc} still /></div>)}</div></div>
       <div class="dev tablet"><div class="scr">{['t-chat', 't-media'].map((s) => <img src={`${A}/screens/${s}.webp`} alt="" />)}</div></div>
       <div class="dev phone"><div class="scr"><img src={`${A}/screens/m-home.webp`} alt="" /></div></div>
     </div>
@@ -296,11 +291,14 @@ const callouts = [
       <div class="ty raleway"><span class="aa">Aa</span><b>Raleway</b>{[30, 20, 15, 10].map((s) => <span class="ramp" style={`font-size:${s}px`}>{s} pts · abcdefghijklmnopqrstuvwxyz</span>)}</div>
       <div class="ty plex"><span class="aa">Aa</span><b>IBM Plex Mono</b>{[30, 20, 15, 10].map((s) => <span class="ramp" style={`font-size:${s}px`}>{s} pts · abcdefghijklmnopqrstuvwxyz</span>)}</div>
     </div>
-    <div class="gridded" data-reveal>
-      <img src={`${A}/screens/d-home.webp`} alt="" />
-      <div class="cols4">{[0, 1, 2, 3].map(() => <i />)}</div>
-      <span class="spec">4 columns · 5 rows · margins 20px · gutter 20px</span>
-    </div>
+    <figure class="gridded" data-reveal>
+      <AppDemo scene="home" still />
+      <div class="grid-ov" aria-hidden="true">
+        <div class="gcols">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`} />)}</div>
+        <div class="grows">{[0, 1, 2, 3, 4].map((k) => <i style={`--k:${k}`} />)}</div>
+      </div>
+    </figure>
+    <p class="cap">4 columns · 5 rows · margins 20px · gutter 20px</p>
     <div class="icons" data-reveal>
       <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
       <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
@@ -410,8 +408,8 @@ const callouts = [
   .in .head, .in .col li { opacity: 1; translate: 0 0; }
 
   /* first round: wipe between WK7 and the final */
-  .wipe { position: relative; aspect-ratio: 1280 / 1080; border-radius: 14px; overflow: hidden; }
-  .wipe img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .wipe { position: relative; border-radius: 14px; overflow: hidden; }
+  .before img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .before { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); animation: wipe 7s ease-in-out infinite alternate; }
   .before::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: #fff; }
   @keyframes wipe { 0%, 15% { clip-path: inset(0 8% 0 0); } 85%, 100% { clip-path: inset(0 92% 0 0); } }
@@ -431,26 +429,26 @@ const callouts = [
   .flip.is-final .final-tag { opacity: 1; }
   .flip figcaption { display: flex; justify-content: space-between; font: 12px var(--font-mono); color: var(--muted); }
 
-  /* the chat, taken apart */
-  .taken { aspect-ratio: 1000 / 620; background: #ececea; }
-  .taken > img { position: absolute; left: 20%; top: 9.2%; width: 60%; border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); }
-  .taken .lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .taken .lines circle { fill: var(--red); opacity: 0; transition: opacity 0.3s ease calc(0.4s + var(--i) * 0.5s); }
-  .taken .lines path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 500; stroke-dashoffset: 500; transition: stroke-dashoffset 0.8s ease calc(0.5s + var(--i) * 0.5s); }
-  .in .lines circle { opacity: 1; }
-  .in .lines path { stroke-dashoffset: 0; }
-  .callout { position: absolute; width: 17%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.4; opacity: 0; transition: opacity 0.5s ease calc(0.9s + var(--i) * 0.5s); }
-  .callout.l { left: 2%; text-align: right; }
-  .callout.r { right: 2%; }
-  .callout b { font: 700 11px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
-  .in .callout { opacity: 1; }
+  /* the chat, taken apart: the screen in the middle, notes level with what they describe */
+  .taken { background: #ececea; padding: 56px 0; }
+  .shot { width: 60%; margin: 0 auto; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); }
+  .taken .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .taken .lines line { stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.6s ease calc(0.3s + var(--i) * 0.35s); }
+  .taken .lines circle { fill: #fff; stroke: var(--ink); stroke-width: 1.2; opacity: 0; transition: opacity 0.3s ease calc(0.8s + var(--i) * 0.35s); }
+  .taken.in .lines line { stroke-dashoffset: 0; }
+  .taken.in .lines circle { opacity: 1; }
+  .callout { position: absolute; width: 17%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.4; opacity: 0; translate: 0 6px; transition: opacity 0.5s ease, translate 0.5s ease; transition-delay: calc(0.2s + var(--i) * 0.35s); }
+  .callout.l { left: 2.5%; text-align: right; }
+  .callout.r { right: 2.5%; }
+  .callout b { font: 700 11px/18px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+  .taken.in .callout { opacity: 1; translate: 0 0; }
 
   .lens-moment { background: var(--paper); }
   .lens-moment .inner { max-width: 1440px; margin: 0 auto; }
 
   /* history panel slides in over the chat */
-  .history { aspect-ratio: 1280 / 760; background: #fff; }
-  .history .under { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0.35; }
+  .history { background: #fff; }
+  .history .under { opacity: 0.35; }
   .history aside { position: absolute; left: 0; top: 0; bottom: 0; width: 33%; padding: 3% 2.6%; display: flex; flex-direction: column; gap: 3.2%; background: var(--navy); color: #fff; font-family: 'Raleway Variable', sans-serif; translate: -100% 0; transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .history.open aside { translate: 0 0; }
   .hm { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
@@ -484,7 +482,9 @@ const callouts = [
   .tablet { width: 25%; }
   .phone { width: 12%; }
   .scr { position: relative; overflow: hidden; border-radius: 4px; background: #fff; }
-  .desktop .scr { aspect-ratio: 1280 / 1080; }
+  .desktop .scr { aspect-ratio: 1200 / 760; }
+  .scr .state { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
+  .scr .state.on { opacity: 1; }
   .tablet .scr { aspect-ratio: 800 / 1080; border-radius: 8px; }
   .phone .scr { aspect-ratio: 375 / 1080; border-radius: 14px; }
   .scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; }
@@ -503,15 +503,16 @@ const callouts = [
   .ty .ramp { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .raleway { font-family: 'Raleway Variable', sans-serif; }
   .plex { font-family: 'IBM Plex Mono', monospace; }
-  .gridded { position: relative; border-radius: 14px; overflow: hidden; }
-  .gridded img { display: block; width: 100%; }
-  .cols4 { position: absolute; inset: 0 1.6%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6%; }
-  .cols4 i { background: rgba(238, 28, 38, 0.12); border-left: 1px solid rgba(238, 28, 38, 0.4); border-right: 1px solid rgba(238, 28, 38, 0.4); scale: 1 0; transform-origin: top; animation: cols 6s ease-in-out infinite; }
-  .cols4 i:nth-child(2) { animation-delay: 0.1s; }
-  .cols4 i:nth-child(3) { animation-delay: 0.2s; }
-  .cols4 i:nth-child(4) { animation-delay: 0.3s; }
-  @keyframes cols { 0%, 10% { scale: 1 0; } 30%, 70% { scale: 1 1; } 90%, 100% { scale: 1 0; transform-origin: bottom; } }
-  .spec { position: absolute; left: 14px; bottom: 12px; padding: 5px 10px; border-radius: 6px; background: #fff; font: 12px var(--font-mono); }
+  .gridded { position: relative; margin: 0; border-radius: 14px; overflow: hidden; }
+  /* the layout grid in the design's own units: 20px margins and gutters on a 1200 × 760 screen */
+  .grid-ov { position: absolute; inset: calc(20 / 760 * 100%) calc(20 / 1200 * 100%); pointer-events: none; }
+  .gcols, .grows { position: absolute; inset: 0; display: grid; }
+  .gcols { grid-template-columns: repeat(4, 1fr); column-gap: calc(20 / 1160 * 100%); }
+  .grows { grid-template-rows: repeat(5, 1fr); row-gap: calc(20 / 720 * 100%); }
+  .gcols i { background: rgba(238, 28, 38, 0.1); box-shadow: inset 1px 0 rgba(238, 28, 38, 0.45), inset -1px 0 rgba(238, 28, 38, 0.45); transform-origin: top; animation: gcol 8s ease-in-out infinite; animation-delay: calc(var(--k) * 0.12s); }
+  .grows i { background: rgba(42, 53, 111, 0.08); box-shadow: inset 0 1px rgba(42, 53, 111, 0.4), inset 0 -1px rgba(42, 53, 111, 0.4); transform-origin: left; animation: grow 8s ease-in-out infinite; animation-delay: calc(var(--k) * 0.12s); }
+  @keyframes gcol { 0%, 4% { scale: 1 0; opacity: 1; } 18%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
+  @keyframes grow { 0%, 24% { scale: 0 1; opacity: 1; } 38%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
   .icons { display: flex; gap: 22px; align-items: center; padding: 24px; border-radius: 14px; background: #fff; }
   .icons svg { width: 30px; height: 30px; fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .sendi { width: 34px; height: 34px; display: grid; place-items: center; background: var(--navy); border-radius: 3px; }
@@ -532,7 +533,7 @@ const callouts = [
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
-    .reel .row, .track, .before, .dev, .cols4 i, .fade img, .pdot::after { animation: none; }
+    .reel .row, .track, .before, .dev, .gcols i, .grows i, .fade img, .pdot::after { animation: none; }
     .fade img:first-child { opacity: 1; }
   }
 </style>
@@ -546,7 +547,11 @@ const callouts = [
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (e.isIntersecting) { e.target.classList.add('in'); onScreen.add(e.target); }
-      else onScreen.delete(e.target);
+      else {
+        onScreen.delete(e.target);
+        // pieces marked data-replay play again every time they come back into view
+        if (e.target.hasAttribute('data-replay') && !reduced) e.target.classList.remove('in');
+      }
     }
   }, { threshold: 0.2 });
   document.querySelectorAll('[data-reveal], [data-flip]').forEach((el) => io.observe(el));
@@ -581,8 +586,9 @@ const callouts = [
   document.querySelectorAll<HTMLElement>('[data-flip]').forEach(async (fig, n) => {
     const id = fig.dataset.flip, img = fig.querySelector('img')!, count = fig.querySelector('.count')!;
     const frames = Array.from({ length: 10 }, (_, k) => `/work/camera-ai/explore/i${id}-${k}.webp`);
-    frames.forEach((f) => (new Image().src = f));
-    if (reduced) { img.src = fig.dataset.final!; fig.classList.add('is-final'); count.textContent = 'Final'; return; }
+    const final = `/work/camera-ai/explore/i${id}-final.webp`;
+    [...frames, final].forEach((f) => (new Image().src = f));
+    if (reduced) { img.src = final; fig.classList.add('is-final'); count.textContent = 'Final'; return; }
     await sleep(n * 300);
     for (;;) {
       for (let k = 0; k < 10; k++) {
@@ -592,7 +598,7 @@ const callouts = [
         count.textContent = `${k + 1}/10`;
         await sleep(520);
       }
-      img.src = fig.dataset.final!;
+      img.src = final;
       fig.classList.add('is-final');
       count.textContent = 'Final';
       await sleep(2800);
@@ -614,7 +620,7 @@ const callouts = [
 
   // devices: each screen steps through its states
   document.querySelectorAll<HTMLElement>('[data-devices]').forEach(async (box) => {
-    const scrs = [...box.querySelectorAll('.scr')].map((s) => [...s.querySelectorAll('img')]);
+    const scrs = [...box.querySelectorAll('.scr')].map((s) => [...s.querySelectorAll(':scope > img, :scope > .state')]);
     scrs.forEach((imgs) => imgs[0]?.classList.add('on'));
     if (reduced) return;
     let step = 0;
@@ -624,5 +630,39 @@ const callouts = [
       step++;
       scrs.forEach((imgs) => imgs.forEach((im, k) => im.classList.toggle('on', k === step % imgs.length)));
     }
+  });
+
+  // the chat, taken apart: line each note up with its element and draw a straight leader
+  document.querySelectorAll<HTMLElement>('[data-anatomy]').forEach((fig) => {
+    const svg = fig.querySelector('svg.lines')!;
+    const notes = [...fig.querySelectorAll<HTMLElement>('.callout')];
+    const NS = 'http://www.w3.org/2000/svg';
+    function lay() {
+      const F = fig.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${F.width} ${F.height}`);
+      svg.replaceChildren();
+      notes.forEach((n, i) => {
+        const t = fig.querySelector<HTMLElement>(n.dataset.target!);
+        if (!t) return;
+        const T = t.getBoundingClientRect();
+        const ax = T.left + T.width * Number(n.dataset.fx) - F.left;
+        const ay = T.top + T.height * Number(n.dataset.fy) - F.top;
+        n.style.top = `${ay - 9}px`; // the heading's line box is 18px tall
+        const N = n.getBoundingClientRect();
+        const x0 = n.classList.contains('l') ? N.right - F.left + 10 : N.left - F.left - 10;
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', String(x0)); line.setAttribute('y1', String(ay));
+        line.setAttribute('x2', String(ax)); line.setAttribute('y2', String(ay));
+        line.style.setProperty('--len', String(Math.abs(ax - x0)));
+        line.style.setProperty('--i', String(i));
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', String(ax)); dot.setAttribute('cy', String(ay)); dot.setAttribute('r', '4');
+        dot.style.setProperty('--i', String(i));
+        svg.append(line, dot);
+      });
+    }
+    // wait for the rebuilt screen to settle (fonts, scale) before measuring
+    document.fonts.ready.then(() => requestAnimationFrame(lay));
+    new ResizeObserver(() => requestAnimationFrame(lay)).observe(fig);
   });
 </script>
