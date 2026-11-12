@@ -3,9 +3,12 @@
 // The text is real HTML (the h1 holds the full line for screen readers and search);
 // the script only reveals it character by character. Snoopy types on a constant loop
 // so the page never sits still; reduced motion shows his still frame instead.
+import '@fontsource/libre-caslon-text/400.css';
+
+// \n marks the rag from the wireframe; on phones the lines wrap on their own
 const parts = [
   { text: 'Manasvi Noronha', cls: 'name' },
-  { text: ' is an aspiring HMI Designer at ArtCenter College of Design', cls: 'rest' },
+  { text: ' is an\naspiring HMI Designer at\nArtCenter College of Design', cls: 'rest' },
 ];
 ---
 
@@ -38,7 +41,7 @@ const parts = [
       return;
     }
     // keep the finished text for screen readers; type a visual copy over it
-    root.querySelector('.type')!.setAttribute('aria-label', spans.map((s) => s.dataset.text).join(''));
+    root.querySelector('.type')!.setAttribute('aria-label', spans.map((s) => s.dataset.text).join('').replace(/\n/g, ' '));
     spans.forEach((s) => (s.textContent = ''));
     root.dataset.state = 'typing';
     await sleep(500);
@@ -71,14 +74,14 @@ const parts = [
     position: absolute;
     left: 6.9vw;
     right: 6.9vw;
-    top: 30%;
+    top: 26%;
     margin: 0;
-    font-family: 'Groundnut', var(--font-sans);
     font-weight: 400;
-    line-height: 1.15;
+    line-height: 1.2;
+    white-space: pre-line;
   }
-  .name { font-size: clamp(36px, 4.5vw, 72px); }
-  .rest { font-size: clamp(22px, 2.7vw, 42px); }
+  .name { font-family: 'Groundnut', var(--font-sans); font-size: clamp(36px, 4.5vw, 72px); }
+  .rest { font-family: 'Libre Caslon Text', Georgia, serif; font-size: clamp(24px, 3.2vw, 50px); }
   .hero[data-state='typing'] .cur::after {
     content: '';
     display: inline-block;
@@ -136,7 +139,7 @@ const parts = [
   }
 
   @media (max-width: 640px) {
-    .type { left: var(--gutter); right: var(--gutter); top: 14%; }
+    .type { left: var(--gutter); right: var(--gutter); top: 14%; white-space: normal; }
     .snoopy { width: 62vw; right: 0; }
     .cue { display: none; } /* Snoopy fills the bottom on phones; scrolling is obvious there */
   }
