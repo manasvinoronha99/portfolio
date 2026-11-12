@@ -1,0 +1,161 @@
+---
+// Landing hero: Snoopy on his doghouse types out the intro, like the Peanuts specials.
+// The text is real HTML (the h1 holds the full line for screen readers and search);
+// the script only reveals it character by character. Snoopy swaps between a typing
+// loop and a still frame so his paws only move while letters appear.
+import '@fontsource/libre-caslon-text/400.css';
+
+const lines = [
+  { text: '“Hi, I’m Manasvi Noronha.', cls: 'name' },
+  { text: 'An aspiring HMI designer at ArtCenter College of Design.”', cls: 'intro' },
+];
+---
+
+<section class="hero" data-state="waiting">
+  <h1 class="sr-only">{lines.map((l) => l.text).join(' ')}</h1>
+  <p class="type" aria-hidden="true">
+    {lines.map((l) => <span class={l.cls} data-text={l.text}>{l.text}</span>)}
+  </p>
+  <div class="snoopy" data-typing="false" aria-hidden="true">
+    <img class="loop" src="/landing/snoopy-typing.webp" alt="" width="720" height="640" />
+    <img class="still" src="/landing/snoopy-idle.webp" alt="" width="720" height="640" />
+  </div>
+  <a class="cue" href="#work" aria-label="Scroll to work">↓</a>
+  <small class="credit">Snoopy © Peanuts Worldwide</small>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.hero')!;
+  const snoopy = root.querySelector<HTMLElement>('.snoopy')!;
+  const spans = [...root.querySelectorAll<HTMLElement>('.type span')];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  // a typist's rhythm: quick keys, a beat on spaces, longer stops at punctuation
+  const delay = (ch: string) =>
+    ch === ' ' ? 110 : '.,'.includes(ch) ? 380 : 55 + Math.random() * 90;
+
+  async function run() {
+    if (reduced) {
+      root.dataset.state = 'rest';
+      return;
+    }
+    spans.forEach((s) => (s.textContent = ''));
+    root.dataset.state = 'typing';
+    await sleep(700);
+    for (const span of spans) {
+      const text = span.dataset.text ?? '';
+      spans.forEach((s) => s.classList.toggle('cur', s === span));
+      for (const ch of text) {
+        snoopy.dataset.typing = 'true';
+        span.textContent += ch;
+        await sleep(delay(ch));
+        if (ch === '.') {
+          snoopy.dataset.typing = 'false';
+          await sleep(450);
+        }
+      }
+      snoopy.dataset.typing = 'false';
+      await sleep(500);
+    }
+    root.dataset.state = 'rest';
+  }
+  run();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    background: linear-gradient(#cdebf1, #b7e0e9);
+    color: #1d2b4a;
+    overflow: hidden;
+  }
+  .type {
+    position: absolute;
+    left: 8vw;
+    right: 8vw;
+    top: 24vh;
+    margin: 0;
+    font-family: 'Libre Caslon Text', Georgia, serif;
+    line-height: 1.25;
+  }
+  .type span { display: block; }
+  .name { font-size: clamp(32px, 4.6vw, 68px); }
+  .intro { font-size: clamp(18px, 2.3vw, 34px); margin-top: 0.4em; }
+  /* the caret rides on the line being typed */
+  .hero[data-state='typing'] .cur::after {
+    content: '';
+    display: inline-block;
+    width: 0.05em;
+    height: 0.9em;
+    margin-left: 0.04em;
+    vertical-align: -0.08em;
+    background: currentColor;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .snoopy {
+    position: absolute;
+    right: 6vw;
+    bottom: 0;
+    width: min(300px, 34vw);
+    aspect-ratio: 720 / 640;
+  }
+  .snoopy img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .snoopy[data-typing='true'] .still,
+  .snoopy[data-typing='false'] .loop { visibility: hidden; }
+
+  .cue {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+    padding: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .hero[data-state='rest'] .cue {
+    opacity: 1;
+    pointer-events: auto;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+
+  .credit {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 16px;
+    font-size: 11px;
+    opacity: 0.55;
+  }
+
+  @media (max-width: 640px) {
+    .type { top: 16vh; left: var(--gutter); right: var(--gutter); }
+    .snoopy { width: 52vw; right: var(--gutter); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero[data-state='rest'] .cue { animation: none; }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
