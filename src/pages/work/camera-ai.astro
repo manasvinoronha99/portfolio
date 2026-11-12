@@ -19,47 +19,32 @@ const A = '/work/camera-ai';
 
 const sections = [
   { id: 'overview', nav: 'Overview' },
-  { id: 'object', nav: 'The object' },
+  { id: 'why', nav: 'Why a Yashica' },
   { id: 'keywords', nav: 'Keywords' },
-  { id: 'voices', nav: 'Agent voices' },
-  { id: 'structure', nav: 'Structure' },
+  { id: 'directions', nav: 'Three directions' },
   { id: 'first-round', nav: 'First round' },
-  { id: 'explorations', nav: 'Explorations' },
-  { id: 'anatomy', nav: 'The chat, taken apart' },
-  { id: 'flows', nav: 'History and discover' },
+  { id: 'structure', nav: 'Structure' },
+  { id: 'chat', nav: 'The chat screen' },
   { id: 'screens', nav: 'Every screen size' },
   { id: 'system', nav: 'Design system' },
 ];
 
 const mood = Array.from({ length: 10 }, (_, k) => `${A}/mood/m${k + 1}.webp`);
-const voices = [
-  {
-    key: 'Atmosphere', scene: 'Fog in the park',
-    lines: [
-      ['u', 'There’s fog rolling through the park this morning. Everything looks soft.'],
-      ['a', 'Fog diffuses light. Softens contrast naturally. Drop your ISO to 100, it keeps the grain minimal so the mist reads clean.'],
-      ['u', 'The trees are barely visible in the distance.'],
-      ['a', 'That’s depth, use it by framing something close like a bench, a path, a figure. Let the trees fade into gray.'],
-    ],
-  },
-  {
-    key: 'Technical Precision', scene: 'Sunset at the beach',
-    lines: [
-      ['u', 'I want to take a photo of the sunset at the beach.'],
-      ['a', 'Sunset photography requires specific technical considerations. I recommend: aperture f/8 to f/11 for landscape depth, shutter speed 1/125 to 1/250s, and ISO 100 to 200 for minimal grain.'],
-      ['u', 'It’s really beautiful out here, the light is so warm.'],
-      ['a', 'The color temperature during golden hour measures approximately 3,500K, producing warm orange tones.'],
-    ],
-  },
-  {
-    key: 'Moody', scene: 'A diner, late at night',
-    lines: [
-      ['u', 'I’m in this old diner late at night. Fluorescent lights, empty booths.'],
-      ['a', 'Late night diners sit in that strange space. Not quite lonely, not quite comforting. Push your ISO to 800, maybe 1600.'],
-      ['u', 'There’s one person sitting alone in the corner booth.'],
-      ['a', 'Frame them small. Don’t fill the frame with their face. Show the empty space around them.'],
-    ],
-  },
+// the moodboard reel uses different images from the keyword cards above it: the rest of
+// Manasvi's keyword collages (c*) and public-domain / CC0 photos from Wikimedia Commons (w*)
+const reel = [
+  ...Array.from({ length: 8 }, (_, k) => `${A}/mood/c${k + 1}.webp`),
+  ...Array.from({ length: 9 }, (_, k) => `${A}/mood/w${k + 1}.webp`),
+];
+const reelRows = [reel.filter((_, k) => k % 2 === 0), reel.filter((_, k) => k % 2 === 1)];
+// Yashica brand research: ads, manuals and product shots from the "Object & brand" boards
+const brand = [1, 2, 6, 3, 5, 8, 4, 7, 10, 9, 11].map((k) => `${A}/brand/y${k}.webp`);
+
+// the three chat directions, each three screens: landing, the camera, a conversation
+const directions = [
+  { key: 'Technical Precision', scene: 'Sunset at the beach', id: 'tp' },
+  { key: 'Atmosphere', scene: 'Fog in the park', id: 'at' },
+  { key: 'Moody', scene: 'A diner, late at night', id: 'mo' },
 ];
 const ia = [
   { head: 'Chat Interface', items: ['User Message Input', 'Chatbot Response', 'Media Attachments', 'In-chat Editing?'] },
@@ -67,28 +52,38 @@ const ia = [
   { head: 'Chat History', items: ['Past Chats List', 'Resume Session', 'Back to Chat', 'New Chat'] },
   { head: 'Photo Gallery', items: ['All Uploads', 'Filter by Roll/Date', 'Single Photo View', 'EXIF/Shot Notes', 'Ask About This Photo'] },
 ];
-const flips = [
-  { id: 1, label: 'Hotspot color' },
-  { id: 2, label: 'Where the greeting sits' },
-  { id: 3, label: 'History panel color' },
-];
-const recents = ['The weight of available light', 'Why does my shutter stick?', 'f/1.7 in low light', '“Half-Pressing” shutter logistics', 'Is this camera worth fixing?', '1/30s and holding still', 'Grain and what it hides', 'ISO 400: push or pull?'];
-const cards = [
-  'How do I get my film developed without losing the shadows?',
-  'What should I tell the lab about this roll?',
-  'Can you look at this frame and tell me what went wrong?',
-  'How do I store undeveloped film?',
-  'Should I scan or use a lab?',
-];
-// "The chat, taken apart": each note sits level with the element it describes; the script
-// measures the rebuilt screen and draws a short straight leader to it
+// "The chat screen": each note sits level with the element it describes; the script
+// measures the rebuilt screen and draws a short leader from the note to the screen's edge
 const callouts = [
-  { k: 'Topic title', t: 'Every conversation gets a title, like a chapter in a field notebook.', side: 'l', target: '.chat .topic', fx: 0, fy: 0.5 },
-  { k: 'Assistant', t: 'A quiet lilac dot, so the answer reads as guidance, not a second speaker.', side: 'l', target: '.chat .msg.bot .ldot', fx: 0, fy: 0.5 },
-  { k: 'Input', t: 'Ask with text, a link, a photo, a file or a video.', side: 'l', target: '.input', fx: 0, fy: 0.5 },
-  { k: 'Red dot', t: 'Ties each question to the exact part of the camera it’s about.', side: 'r', target: '.chat [data-wire-to]', fx: 0.5, fy: 0.5 },
-  { k: 'Illustration', t: 'The part being discussed, drawn in the same navy line work as the camera.', side: 'r', target: '.chat .illo img', fx: 0.62, fy: 0.78 },
+  { k: 'Topic title', t: 'Every conversation gets a title, like a chapter in a field notebook.', side: 'l', target: '.chat .topic' },
+  { k: 'Assistant', t: 'A quiet lilac dot, so the answer reads as guidance, not a second speaker.', side: 'l', target: '.chat .msg.bot .ldot' },
+  { k: 'Input', t: 'Ask with text, a link, a photo, a file or a video.', side: 'l', target: '.input' },
+  { k: 'Red dot', t: 'Ties each question to the exact part of the camera it’s about.', side: 'r', target: '.chat [data-wire-to]' },
+  { k: 'Illustration', t: 'The part being discussed, drawn in the same navy line work as the camera.', side: 'r', target: '.chat .illo img' },
 ];
+// final screens from WK12, by size; each column of the wall scrolls one size
+const fin = {
+  d: ['25580', '25658', '25746', '25858', '25905'],
+  t: ['25558', '25627', '25719', '25802', '25955'],
+  m: ['25536', '25603', '25692', '25775', '25994'],
+};
+const wall: { kind: 'd' | 't' | 'm'; ids: string[] }[] = [
+  { kind: 'm', ids: fin.m },
+  { kind: 'd', ids: fin.d },
+  { kind: 't', ids: fin.t },
+  { kind: 'm', ids: [...fin.m.slice(2), ...fin.m.slice(0, 2)] },
+  { kind: 'd', ids: [...fin.d.slice(2), ...fin.d.slice(0, 2)] },
+  { kind: 't', ids: [...fin.t.slice(3), ...fin.t.slice(0, 3)] },
+];
+const icons = [
+  { n: 'Menu', d: '<path d="M3 6h18M3 12h18M3 18h18" />' },
+  { n: 'Link', d: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />' },
+  { n: 'Photo', d: '<rect x="3.5" y="3.5" width="17" height="17" rx="2" /><circle cx="15" cy="9" r="2" /><path d="m5 18 5-6 4 4 2-2 3 4" />' },
+  { n: 'File', d: '<path d="M6 3h8l5 5v13H6z" /><path d="M9 12h7M9 15h7M9 18h5" />' },
+  { n: 'Video', d: '<rect x="3" y="7" width="13" height="10" rx="2" /><path d="m16 11 5-3v8l-5-3" />' },
+  { n: 'Send', d: '<path d="M12 19V5M6 11l6-6 6 6" />', send: true },
+];
+const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'Background'], ['#FCFDFF', 'Surface']];
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
@@ -117,21 +112,17 @@ const callouts = [
     </ul>
   </section>
 
-  <section id="object" class="sec">
-    <h2>Yashica Electro 35 GSN</h2>
-    <figure class="pnl paper anatomy-cam" data-reveal>
-      <img class="cam-img" src={`${A}/camera-front.webp`} alt="Line illustration of the Yashica Electro 35 GSN" />
-      {[[396, 205], [664, 208], [644, 268], [380, 307], [520, 361]].map(([x, y], k) => (
-        <i class="pdot" style={`left:${x / 10}%;top:${y / 6}%;--d:${k * 0.3}s`} />
-      ))}
-      <svg viewBox="0 0 1000 600" class="leaders" aria-hidden="true">
-        <g style="--i:0"><text x="150" y="104">SHUTTER BUTTON</text><path d="M150 116 H396 V190" /></g>
-        <g style="--i:1"><text x="600" y="118">REWIND LEVER</text><path d="M600 130 H780 M664 130 V193" /></g>
-        <g style="--i:2"><text x="770" y="250">VIEWFINDER</text><path d="M770 262 H900 M770 262 H662" /></g>
-        <g style="--i:3"><text x="110" y="292">FLASH</text><path d="M110 304 H210 L364 306" /></g>
-      </svg>
-    </figure>
-    <p class="cap">The illustration that anchors every screen, redrawn in navy line work.</p>
+  <section id="why" class="sec">
+    <h2>Why a Yashica</h2>
+    <div class="why-text">
+      <p>Film photography has a steep learning curve with expensive consequences: every frame costs money to shoot and develop. You can’t see your results immediately, so learning from mistakes is slow and expensive.</p>
+      <p class="draft">Yashica sold the Electro 35 as the camera that “has brains,” the first electronic camera, with over three million made in its first ten years. An assistant felt like the natural next step for a brand built on guiding the photographer.</p>
+      <p class="todo">[Why this camera: how you came to it and what drew you to it. One or two lines.]</p>
+    </div>
+    <div class="brandwall" data-reveal>
+      {brand.map((b, k) => <img src={b} alt="" loading="lazy" style={`--k:${k}`} />)}
+    </div>
+    <p class="cap">Yashica ads, manuals and the Electro 35 line, from the brand research.</p>
   </section>
 
   <section id="keywords" class="sec">
@@ -155,29 +146,48 @@ const callouts = [
   </section>
 
   <figure class="bleed reel" data-cover aria-label="Keyword moodboard">
-    {[0, 1].map((r) => (
+    {reelRows.map((row, r) => (
       <div class:list={['row', { rev: r === 1 }]}>
-        {[...mood, ...mood].map((m, k) => <img src={m} alt="" style={`--h:${(k + r) % 3 === 0 ? 300 : 240}px`} />)}
+        {[...row, ...row].map((m, k) => <img src={m} alt="" loading="lazy" style={`--h:${(k + r) % 3 === 0 ? 300 : 240}px`} />)}
       </div>
     ))}
     <figcaption>Keyword moodboard</figcaption>
   </figure>
 
-  <section id="voices" class="sec">
-    <h2>Three voices for the same agent</h2>
-    <div class="voices" data-reveal data-voices>
-      {voices.map((v) => (
-        <div class="pnl paper voice">
-          <header><b>{v.key.toUpperCase()}</b><span>{v.scene}</span></header>
-          <div class="lines">
-            {v.lines.map(([who, text]) => (
-              <p class:list={['ln', who]}>{who === 'a' && <i />}{text}</p>
-            ))}
-          </div>
+  <section id="directions" class="sec">
+    <h2>Three directions for the chat</h2>
+  </section>
+  <div class="wide directions" data-cover data-reveal data-directions>
+    {directions.map((d) => (
+      <figure class="dir">
+        <figcaption><b>{d.key.toUpperCase()}</b><span>{d.scene}</span></figcaption>
+        <div class="screen">
+          {[1, 2, 3].map((n) => <img src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />)}
         </div>
-      ))}
+        <span class="steps">{[1, 2, 3].map(() => <i />)}</span>
+      </figure>
+    ))}
+  </div>
+  <p class="cap todo after-wide">[Which direction moved forward, and why. One line.]</p>
+
+  <section id="first-round" class="sec">
+    <h2>From a dark spec sheet to a field notebook</h2>
+    <div class="split" data-reveal data-split style="--x: 50%">
+      <AppDemo scene="home" still />
+      <div class="before"><img src={`${A}/explore/wk7-a-wide.webp`} alt="First round home screen" /></div>
+      <span class="handle" aria-hidden="true"><i>‹ ›</i></span>
+      <span class="tag l">WK7</span><span class="tag r">WK12</span>
     </div>
-    <p class="cap todo">[Which voice moved forward, and why. One line.]</p>
+    <div class="split-notes" data-side="r">
+      <div class="note l">
+        <b>WK7 · First round</b>
+        <p class="draft">A photo of the camera on black, inside a red circle and a dial of shutter speeds. The menu reads like a spec sheet: Overview, Details, Technical Insights, Firmware.</p>
+      </div>
+      <div class="note r">
+        <b>WK12 · Final</b>
+        <p class="draft">The camera redrawn in navy line work on dotted paper. One greeting, one question field, and red dots on the parts you can ask about.</p>
+      </div>
+    </div>
   </section>
 
   <section id="structure" class="sec">
@@ -196,38 +206,13 @@ const callouts = [
     </div>
   </section>
 
-  <section id="first-round" class="sec">
-    <h2>From a dark spec sheet to a field notebook</h2>
-    <div class="wipe" data-reveal>
-      <AppDemo scene="home" still />
-      <div class="before"><img src={`${A}/explore/wk7-a-wide.webp`} alt="First round home screen" /></div>
-      <span class="tag l">WK7</span><span class="tag r">WK12</span>
-    </div>
-    <div class="strip" data-reveal>
-      {['a', 'b', 'c'].map((n) => <img src={`${A}/explore/wk7-${n}-wide.webp`} alt="" />)}
-    </div>
-    <p class="cap">The first round put a photo of the camera on black, with a spec-sheet menu. The final redraws it as an illustration on paper.</p>
-  </section>
-
-  <section id="explorations" class="sec">
-    <h2>Thirty variations, three decisions</h2>
-    <div class="flips">
-      {flips.map((f) => (
-        <figure class="flip" data-flip={f.id}>
-          <div class="frame"><img src={`${A}/explore/i${f.id}-0.webp`} alt="" /><span class="final-tag">Final</span></div>
-          <figcaption><span>{f.label}</span><span class="count">1/10</span></figcaption>
-        </figure>
-      ))}
-    </div>
-  </section>
-
-  <section id="anatomy" class="sec">
-    <h2>The chat, taken apart</h2>
+  <section id="chat" class="sec">
+    <h2>The chat screen</h2>
     <figure class="pnl taken" data-reveal data-replay data-anatomy>
       <div class="shot"><AppDemo scene="chat" still /></div>
       <svg class="lines" aria-hidden="true" />
       {callouts.map((c, k) => (
-        <div class:list={['callout', c.side]} data-target={c.target} data-fx={c.fx} data-fy={c.fy} style={`--i:${k}`}>
+        <div class:list={['callout', c.side]} data-target={c.target} style={`--i:${k}`}>
           <b>{c.k}</b><span class="draft">{c.t}</span>
         </div>
       ))}
@@ -238,74 +223,55 @@ const callouts = [
     <div class="inner"><AppDemo scene="media" still /></div>
   </figure>
 
-  <section id="flows" class="sec">
-    <h2>History and discover</h2>
-    <div class="pnl history" data-reveal data-history>
-      <div class="under"><AppDemo scene="chat" still /></div>
-      <aside>
-        <svg viewBox="0 0 24 24" class="hm"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
-        <b class="h">HISTORY</b>
-        <span class="search">Search</span>
-        <span class="act">⊞ NEW CHAT</span>
-        <span class="act">◎ DISCOVER</span>
-        <span class="rule" />
-        <span class="lbl">RECENTS</span>
-        {recents.map((r, k) => <span class:list={['rc', { cur: k === 3 }]} style={`--k:${k}`}>{r}</span>)}
-      </aside>
-    </div>
-    <div class="pnl paper discover" data-reveal>
-      <b class="h">DISCOVER</b>
-      <span class="sub">Find out what other people are learning about their cameras!</span>
-      <div class="cards">
-        <div class="track">
-          {[...cards, ...cards].map((c, k) => (
-            <div class="card">
-              <span>{c}</span>
-              {k % cards.length === 0 && <small>Development choices shape your negatives as much as the exposure did. Learn how to brief your lab, or your chemistry, to protect the tonal range you shot for.</small>}
-              <em>→</em>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="screens" class="sec">
     <h2>Every screen size</h2>
-    <div class="devices" data-reveal data-devices>
-      <div class="dev desktop"><span class="bar"><i /><i /><i /></span><div class="scr">{(['home', 'chat', 'media'] as const).map((sc) => <div class="state"><AppDemo scene={sc} still /></div>)}</div></div>
-      <div class="dev tablet"><div class="scr">{['t-chat', 't-media'].map((s) => <img src={`${A}/screens/${s}.webp`} alt="" />)}</div></div>
-      <div class="dev phone"><div class="scr"><img src={`${A}/screens/m-home.webp`} alt="" /></div></div>
-    </div>
-    <p class="cap">Desktop, tablet and phone, from the same manuscript and column grid.</p>
   </section>
+  <figure class="bleed wall" data-cover aria-label="Final screens at desktop, tablet and phone sizes">
+    <div class="wall-in">
+      {wall.map((c, k) => (
+        <div class:list={['wcol', c.kind]} style={`--dur:${54 + k * 7}s`} data-dir={k % 2 ? 'down' : 'up'}>
+          <div class="wtrack">
+            {[...c.ids, ...c.ids].map((id) => <img src={`${A}/final/${c.kind}-${id}.webp`} alt="" loading="lazy" />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </figure>
 
   <section id="system" class="sec">
     <h2>Design system</h2>
-    <div class="swatches" data-reveal>
-      {[['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'Background'], ['#FCFDFF', 'Surface']].map(([h, n], k) => (
-        <div class="sw" style={`--c:${h};--k:${k}`}><i /><b>{n}</b><span>{h}</span></div>
+    <div class="bento" data-reveal>
+      <figure class="tile t-grid">
+        <div class="gridded">
+          <AppDemo scene="home" still />
+          <div class="grid-ov" aria-hidden="true">
+            <div class="gcols">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`} />)}</div>
+            <div class="grows">{[0, 1, 2, 3, 4].map((k) => <i style={`--k:${k}`} />)}</div>
+          </div>
+        </div>
+        <figcaption>4 columns · 5 rows · 20px margins and gutters</figcaption>
+      </figure>
+      {colors.map(([h, n], k) => (
+        <div class:list={['tile', 'sw', `t-c${k + 1}`]} style={`--c:${h};--k:${k}`} tabindex="0">
+          <span class="sw-info"><b>{n}</b><span>{h}</span></span>
+        </div>
       ))}
-    </div>
-    <div class="types" data-reveal>
-      <div class="ty raleway"><span class="aa">Aa</span><b>Raleway</b>{[30, 20, 15, 10].map((s) => <span class="ramp" style={`font-size:${s}px`}>{s} pts · abcdefghijklmnopqrstuvwxyz</span>)}</div>
-      <div class="ty plex"><span class="aa">Aa</span><b>IBM Plex Mono</b>{[30, 20, 15, 10].map((s) => <span class="ramp" style={`font-size:${s}px`}>{s} pts · abcdefghijklmnopqrstuvwxyz</span>)}</div>
-    </div>
-    <figure class="gridded" data-reveal>
-      <AppDemo scene="home" still />
-      <div class="grid-ov" aria-hidden="true">
-        <div class="gcols">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`} />)}</div>
-        <div class="grows">{[0, 1, 2, 3, 4].map((k) => <i style={`--k:${k}`} />)}</div>
+      <div class="tile ty raleway t-ral">
+        <div class="ty-name"><span class="aa">Aa</span><b>Raleway</b></div>
+        <div class="ramp">{[30, 20, 15, 10].map((s) => <span><em>{s}</em><span style={`font-size:${s}px`}>abcdefghijklmnopqrstuvwxyz</span></span>)}</div>
       </div>
-    </figure>
-    <p class="cap">4 columns · 5 rows · margins 20px · gutter 20px</p>
-    <div class="icons" data-reveal>
-      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
-      <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
-      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" /><circle cx="15" cy="9" r="2" /><path d="m5 18 5-6 4 4 2-2 3 4" /></svg>
-      <svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z" /><path d="M9 12h7M9 15h7M9 18h5" /></svg>
-      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2" /><path d="m16 11 5-3v8l-5-3" /></svg>
-      <span class="sendi"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg></span>
+      <div class="tile ty plex t-plex">
+        <div class="ty-name"><span class="aa">Aa</span><b>IBM Plex Mono</b></div>
+        <div class="ramp">{[30, 20, 15, 10].map((s) => <span><em>{s}</em><span style={`font-size:${s}px`}>abcdefghijklmnopqrstuvwxyz</span></span>)}</div>
+      </div>
+      {icons.map((ic, k) => (
+        <div class:list={['tile', 'icon', `t-i${k + 1}`]} tabindex="0">
+          {ic.send
+            ? <span class="sendi"><svg viewBox="0 0 24 24" set:html={ic.d} /></span>
+            : <svg viewBox="0 0 24 24" set:html={ic.d} />}
+          <span class="icon-name">{ic.n}</span>
+        </div>
+      ))}
     </div>
   </section>
 </CaseLayout>
@@ -338,23 +304,18 @@ const callouts = [
 
   /* the paper surface from the app */
   .pnl { position: relative; margin: 0; border-radius: 16px; overflow: hidden; }
-  .paper { background: var(--paper) radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
 
   /* reveal on scroll (classes added by the script below) */
   [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
   [data-reveal].in { opacity: 1; translate: 0 0; }
 
-  /* the object */
-  .anatomy-cam { aspect-ratio: 1000 / 600; }
-  .cam-img { position: absolute; left: 30%; top: 33.3%; width: 40%; }
-  .pdot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--red); }
-  .pdot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--red); animation: ping 2.4s ease-out infinite; animation-delay: var(--d); }
-  @keyframes ping { 0% { scale: 1; opacity: 0.6; } 70%, 100% { scale: 3; opacity: 0; } }
-  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .leaders text { font: 400 19px 'IBM Plex Mono', monospace; letter-spacing: 0.04em; fill: var(--navy); opacity: 0; transition: opacity 0.5s ease calc(0.4s + var(--i) * 0.45s); }
-  .leaders path { fill: none; stroke: var(--navy); stroke-width: 1.2; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.4s ease calc(0.3s + var(--i) * 0.45s); }
-  .in .leaders text { opacity: 1; }
-  .in .leaders path { stroke-dashoffset: 0; }
+  /* why a yashica: the brand research as a wall of ads */
+  .why-text { display: flex; flex-direction: column; gap: 14px; max-width: 64ch; }
+  .why-text p { margin: 0; font-size: 17px; line-height: 1.6; }
+  .brandwall { columns: 4 180px; column-gap: 12px; }
+  .brandwall img { display: block; width: 100%; margin: 0 0 12px; border-radius: 8px; break-inside: avoid; opacity: 0; translate: 0 16px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s ease; transition-delay: calc(var(--k) * 0.08s), calc(var(--k) * 0.08s), 0s; }
+  .brandwall.in img { opacity: 1; translate: 0 0; }
+  .brandwall img:hover { scale: 1.03; }
 
   /* keyword equation */
   .equation { display: grid; grid-template-columns: 1fr auto 1fr auto 1.15fr; align-items: stretch; gap: 14px; }
@@ -374,24 +335,46 @@ const callouts = [
   /* full-bleed: break out of the column */
   .bleed { width: 100vw; margin: 120px 0 0 calc(50% - 50vw); }
   .reel { background: #0d0d0d; padding: 56px 0 28px; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
-  .reel .row { display: flex; gap: 14px; width: max-content; animation: reel 60s linear infinite; align-items: center; }
-  .reel .row.rev { animation-direction: reverse; animation-duration: 70s; }
+  .reel .row { display: flex; gap: 14px; width: max-content; animation: reel 70s linear infinite; align-items: center; }
+  .reel .row.rev { animation-direction: reverse; animation-duration: 80s; }
   .reel img { height: var(--h); width: auto; border-radius: 6px; }
   @keyframes reel { to { translate: -50% 0; } }
   .reel figcaption { padding: 6px var(--gutter) 0; font: 12px var(--font-mono); color: #8e8e88; }
 
-  /* agent voices */
-  .voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .voice { min-height: 400px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; font-family: 'Raleway Variable', sans-serif; color: var(--navy); }
-  .voice header { display: flex; flex-direction: column; gap: 4px; }
-  .voice header b { font: 700 14px 'IBM Plex Mono', monospace; letter-spacing: 0.02em; }
-  .voice header span { font-size: 12px; opacity: 0.7; }
-  .voice .lines { display: flex; flex-direction: column; gap: 12px; }
-  .ln { position: relative; margin: 0; font-size: 12.5px; line-height: 1.4; opacity: 0; translate: 0 8px; transition: opacity 0.5s, translate 0.5s; }
-  .ln.on { opacity: 1; translate: 0 0; }
-  .ln.u { margin-left: 28px; padding: 9px 11px; border: 1px solid rgba(42, 53, 111, 0.22); border-radius: 4px; background: #fcfdff; }
-  .ln.a { padding-left: 22px; }
-  .ln.a i { position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--lilac); }
+  /* wider than the text column, narrower than the window */
+  .wide { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 32px 0 0 50%; translate: -50% 0; }
+  [data-reveal].wide { translate: -50% 24px; }
+  [data-reveal].wide.in { translate: -50% 0; }
+  .after-wide { margin-top: 16px; }
+
+  /* three directions: each one steps through its screens */
+  .directions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .dir { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .dir figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .dir figcaption b { font: 700 13px 'IBM Plex Mono', monospace; letter-spacing: 0.02em; }
+  .dir figcaption span { font-size: 12px; color: var(--muted); }
+  .screen { position: relative; aspect-ratio: 1728 / 1117; border-radius: 10px; overflow: hidden; background: #111; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.02; transition: opacity 0.9s ease, scale 2.6s ease; }
+  .screen img.on { opacity: 1; scale: 1; }
+  .steps { display: flex; gap: 6px; }
+  .steps i { height: 2px; flex: 1; background: var(--line); transition: background 0.4s; }
+  .steps i.on { background: var(--ink); }
+
+  /* first round: a split you move with the cursor */
+  .split { position: relative; border-radius: 14px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+  .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .before img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .split.ease .before, .split.ease .handle { transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+  .handle i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--ink); font: 13px var(--font-mono); font-style: normal; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
+  .tag { position: absolute; top: 14px; padding: 5px 10px; border-radius: 6px; font: 12px var(--font-mono); background: rgba(255, 255, 255, 0.9); color: var(--ink); }
+  .tag.l { left: 14px; }
+  .tag.r { right: 14px; }
+  .split-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .note { display: flex; flex-direction: column; gap: 6px; transition: opacity 0.4s ease; }
+  .note b { font: 12px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+  .note p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .split-notes[data-side='l'] .note.r, .split-notes[data-side='r'] .note.l { opacity: 0.3; }
 
   /* information architecture */
   .ia { padding: 36px 24px 40px; border-radius: 16px; background: var(--navy); color: #fff; font-family: 'IBM Plex Mono', monospace; }
@@ -407,103 +390,72 @@ const callouts = [
   .col li { font-size: 12px; opacity: 0; translate: 0 -6px; transition: opacity 0.4s ease, translate 0.4s ease; transition-delay: calc(1.5s + var(--k) * 0.15s + var(--j) * 0.12s); }
   .in .head, .in .col li { opacity: 1; translate: 0 0; }
 
-  /* first round: wipe between WK7 and the final */
-  .wipe { position: relative; border-radius: 14px; overflow: hidden; }
-  .before img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .before { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); animation: wipe 7s ease-in-out infinite alternate; }
-  .before::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: #fff; }
-  @keyframes wipe { 0%, 15% { clip-path: inset(0 8% 0 0); } 85%, 100% { clip-path: inset(0 92% 0 0); } }
-  .tag { position: absolute; top: 14px; padding: 5px 10px; border-radius: 6px; font: 12px var(--font-mono); background: rgba(255, 255, 255, 0.9); color: var(--ink); }
-  .tag.l { left: 14px; }
-  .tag.r { right: 14px; }
-  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .strip img { width: 100%; border-radius: 8px; }
-
-  /* flipbooks */
-  .flips { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .flip:first-child { grid-column: 1 / -1; }
-  .flip { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-  .frame { position: relative; aspect-ratio: 630 / 531; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .final-tag { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 6px; background: var(--red); color: #fff; font: 11px var(--font-mono); opacity: 0; transition: opacity 0.3s; }
-  .flip.is-final .final-tag { opacity: 1; }
-  .flip figcaption { display: flex; justify-content: space-between; font: 12px var(--font-mono); color: var(--muted); }
-
-  /* the chat, taken apart: the screen in the middle, notes level with what they describe */
+  /* the chat screen: the screen in the middle, notes in the margins level with what they describe */
   .taken { background: #ececea; padding: 56px 0; }
-  .shot { width: 60%; margin: 0 auto; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); }
+  .shot { width: 54%; margin: 0 auto; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12); }
   .taken .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .taken .lines line { stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.6s ease calc(0.3s + var(--i) * 0.35s); }
-  .taken .lines circle { fill: #fff; stroke: var(--ink); stroke-width: 1.2; opacity: 0; transition: opacity 0.3s ease calc(0.8s + var(--i) * 0.35s); }
-  .taken.in .lines line { stroke-dashoffset: 0; }
-  .taken.in .lines circle { opacity: 1; }
-  .callout { position: absolute; width: 17%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.4; opacity: 0; translate: 0 6px; transition: opacity 0.5s ease, translate 0.5s ease; transition-delay: calc(0.2s + var(--i) * 0.35s); }
-  .callout.l { left: 2.5%; text-align: right; }
-  .callout.r { right: 2.5%; }
+  .taken .lines :global(path) { fill: none; stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.6s ease calc(0.3s + var(--i) * 0.35s); }
+  .taken.in .lines :global(path) { stroke-dashoffset: 0; }
+  .callout { position: absolute; width: 16%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.4; text-align: left; opacity: 0; translate: 0 6px; transition: opacity 0.5s ease, translate 0.5s ease; transition-delay: calc(0.2s + var(--i) * 0.35s); }
+  .callout.l { left: 3%; }
+  .callout.r { right: 3%; }
   .callout b { font: 700 11px/18px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
   .taken.in .callout { opacity: 1; translate: 0 0; }
 
   .lens-moment { background: var(--paper); }
   .lens-moment .inner { max-width: 1440px; margin: 0 auto; }
 
-  /* history panel slides in over the chat */
-  .history { background: #fff; }
-  .history .under { opacity: 0.35; }
-  .history aside { position: absolute; left: 0; top: 0; bottom: 0; width: 33%; padding: 3% 2.6%; display: flex; flex-direction: column; gap: 3.2%; background: var(--navy); color: #fff; font-family: 'Raleway Variable', sans-serif; translate: -100% 0; transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .history.open aside { translate: 0 0; }
-  .hm { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
-  .history .h { font: 700 clamp(18px, 2.6vw, 30px) 'IBM Plex Mono', monospace; }
-  .search { padding: 6px 8px; border-radius: 2px; background: #fff; color: #9ba0c4; font-size: 11px; }
-  .act { font-size: 10px; letter-spacing: 0.04em; }
-  .rule { border-top: 1px solid rgba(255, 255, 255, 0.5); }
-  .lbl { font-size: 10px; letter-spacing: 0.04em; }
-  .rc { font-size: clamp(10px, 1.1vw, 14px); opacity: 0; translate: -8px 0; transition: opacity 0.4s ease, translate 0.4s ease; transition-delay: calc(0.6s + var(--k) * 0.09s); }
-  .rc.cur { font-weight: 700; }
-  .history.open .rc { opacity: 1; translate: 0 0; }
+  /* every screen size: columns of the final screens drifting past, like a wall of prints */
+  .wall { position: relative; height: min(92svh, 900px); overflow: hidden; background: #ecebe6; mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+  .wall-in { position: absolute; inset: 0 50%; display: flex; justify-content: center; gap: 20px; }
+  .wcol { flex: none; overflow: visible; }
+  .wcol.d { width: 400px; }
+  .wcol.t { width: 270px; }
+  .wcol.m { width: 150px; }
+  .wtrack { display: flex; flex-direction: column; gap: 20px; animation: wall var(--dur) linear infinite; }
+  .wcol[data-dir='down'] .wtrack { animation-direction: reverse; }
+  .wtrack img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 10px 30px rgba(17, 17, 17, 0.08); }
+  .wcol.m img { border-radius: 16px; }
+  @keyframes wall { to { translate: 0 calc(-50% - 10px); } }
 
-  .discover { padding: 28px 0 30px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--navy); font-family: 'Raleway Variable', sans-serif; }
-  .discover .h { font: 700 30px 'IBM Plex Mono', monospace; }
-  .discover .sub { font-size: 14px; }
-  .discover .cards { width: 100%; overflow: hidden; margin-top: 18px; }
-  .track { display: flex; gap: 14px; width: max-content; padding: 0 14px; animation: reel 40s linear infinite; }
-  .card { position: relative; width: 190px; height: 150px; padding: 14px; border: 1.5px solid var(--navy); border-radius: 4px; background: #fcfdff; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.3; }
-  .card small { font-size: 9px; line-height: 1.35; font-style: italic; }
-  .card em { position: absolute; right: 12px; bottom: 6px; font-style: normal; font-size: 18px; }
+  /* design system: one tile per element */
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; grid-template-areas:
+    'g g g g c1 c2'
+    'g g g g c3 c4'
+    'r r r r r r'
+    'p p p p p p'
+    'i1 i2 i3 i4 i5 i6'; }
+  .tile { position: relative; margin: 0; border-radius: 14px; background: #fff; overflow: hidden; }
+  .t-grid { grid-area: g; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .t-grid figcaption { font: 11px var(--font-mono); color: var(--muted); }
+  .t-c1 { grid-area: c1; } .t-c2 { grid-area: c2; } .t-c3 { grid-area: c3; } .t-c4 { grid-area: c4; }
+  .t-ral { grid-area: r; } .t-plex { grid-area: p; }
+  .t-i1 { grid-area: i1; } .t-i2 { grid-area: i2; } .t-i3 { grid-area: i3; } .t-i4 { grid-area: i4; } .t-i5 { grid-area: i5; } .t-i6 { grid-area: i6; }
 
-  /* devices */
-  .devices { display: flex; justify-content: center; align-items: flex-end; gap: 2.5%; padding: 36px 24px; border-radius: 16px; background: #e6e6e1; }
-  .dev { border-radius: 10px; background: #111; padding: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18); animation: float 6s ease-in-out infinite alternate; }
-  .dev.tablet { animation-delay: -2s; border-radius: 16px; padding: 8px; }
-  .dev.phone { animation-delay: -4s; border-radius: 20px; padding: 6px; }
-  @keyframes float { to { translate: 0 -8px; } }
-  .desktop { width: 58%; padding-top: 20px; position: relative; }
-  .desktop .bar { position: absolute; top: 6px; left: 10px; display: flex; gap: 4px; }
-  .desktop .bar i { width: 7px; height: 7px; border-radius: 50%; background: #444; }
-  .tablet { width: 25%; }
-  .phone { width: 12%; }
-  .scr { position: relative; overflow: hidden; border-radius: 4px; background: #fff; }
-  .desktop .scr { aspect-ratio: 1200 / 760; }
-  .scr .state { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
-  .scr .state.on { opacity: 1; }
-  .tablet .scr { aspect-ratio: 800 / 1080; border-radius: 8px; }
-  .phone .scr { aspect-ratio: 375 / 1080; border-radius: 14px; }
-  .scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; }
-  .scr img.on { opacity: 1; }
+  .sw { min-height: 120px; box-shadow: inset 0 0 0 1px var(--line); background: linear-gradient(var(--c), var(--c)) bottom / 100% 0% no-repeat, #fff; transition: background-size 1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k) * 0.15s); outline: none; }
+  .in .sw { background-size: 100% 100%; }
+  .sw-info { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.92); font-size: 12px; opacity: 0; translate: 0 6px; transition: opacity 0.25s ease, translate 0.25s ease; }
+  .sw-info span { font: 11px var(--font-mono); color: var(--muted); }
+  .sw:hover .sw-info, .sw:focus-visible .sw-info { opacity: 1; translate: 0 0; }
 
-  /* design system */
-  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .sw { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-  .sw i { height: 150px; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(var(--c), var(--c)) bottom / 100% 0% no-repeat, #fff; transition: background-size 1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k) * 0.15s); }
-  .in .sw i { background-size: 100% 100%; }
-  .sw span { font: 12px var(--font-mono); color: var(--muted); }
-  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .ty { padding: 24px; border-radius: 14px; background: #fff; color: var(--navy); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
-  .ty .aa { font-size: 110px; line-height: 1; }
-  .ty b { font-size: 18px; margin-bottom: 8px; }
-  .ty .ramp { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ty { display: flex; align-items: center; gap: 32px; padding: 24px 28px; color: var(--navy); }
+  .ty-name { flex: 0 0 170px; display: flex; flex-direction: column; gap: 6px; }
+  .ty .aa { font-size: 88px; line-height: 1; }
+  .ty b { font-size: 15px; }
+  .ramp { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .ramp > span { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+  .ramp em { flex: 0 0 22px; font: 11px var(--font-mono); font-style: normal; color: var(--muted); }
   .raleway { font-family: 'Raleway Variable', sans-serif; }
   .plex { font-family: 'IBM Plex Mono', monospace; }
-  .gridded { position: relative; margin: 0; border-radius: 14px; overflow: hidden; }
+
+  .icon { aspect-ratio: 1; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line); outline: none; }
+  .icon svg { width: 30px; height: 30px; fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sendi { width: 36px; height: 36px; display: grid; place-items: center; background: var(--navy); border-radius: 3px; }
+  .sendi svg { width: 20px; height: 20px; stroke: #fff; }
+  .icon-name { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font: 10px var(--font-mono); color: var(--muted); opacity: 0; transition: opacity 0.25s ease; }
+  .icon:hover .icon-name, .icon:focus-visible .icon-name { opacity: 1; }
+
+  .gridded { position: relative; border-radius: 8px; overflow: hidden; }
   /* the layout grid in the design's own units: 20px margins and gutters on a 1200 × 760 screen */
   .grid-ov { position: absolute; inset: calc(20 / 760 * 100%) calc(20 / 1200 * 100%); pointer-events: none; }
   .gcols, .grows { position: absolute; inset: 0; display: grid; }
@@ -513,28 +465,42 @@ const callouts = [
   .grows i { background: rgba(42, 53, 111, 0.08); box-shadow: inset 0 1px rgba(42, 53, 111, 0.4), inset 0 -1px rgba(42, 53, 111, 0.4); transform-origin: left; animation: grow 8s ease-in-out infinite; animation-delay: calc(var(--k) * 0.12s); }
   @keyframes gcol { 0%, 4% { scale: 1 0; opacity: 1; } 18%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
   @keyframes grow { 0%, 24% { scale: 0 1; opacity: 1; } 38%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
-  .icons { display: flex; gap: 22px; align-items: center; padding: 24px; border-radius: 14px; background: #fff; }
-  .icons svg { width: 30px; height: 30px; fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .sendi { width: 34px; height: 34px; display: grid; place-items: center; background: var(--navy); border-radius: 3px; }
-  .sendi svg { width: 20px; height: 20px; stroke: #fff; }
 
   @media (max-width: 720px) {
     :global(header.hero) { height: auto; min-height: 0; }
     .hero { padding: 84px 16px 32px; }
+    .wcol.d { width: 260px; }
+    .wcol.t { width: 180px; }
+    .wcol.m { width: 100px; }
+    .wall-in, .wtrack { gap: 12px; }
   }
   @media (max-width: 860px) {
     .equation { grid-template-columns: 1fr; }
     .op { justify-self: center; }
-    .voices, .flips, .strip { grid-template-columns: 1fr; }
+    .directions, .split-notes { grid-template-columns: 1fr; }
     .cols { grid-template-columns: 1fr 1fr; row-gap: 24px; }
-    .goals, .types { grid-template-columns: 1fr; }
-    .swatches { grid-template-columns: 1fr 1fr; }
+    .goals { grid-template-columns: 1fr; }
     .callout { display: none; }
+    .shot { width: 86%; }
+    .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas:
+      'g g g g'
+      'c1 c1 c2 c2'
+      'c3 c3 c4 c4'
+      'r r r r'
+      'p p p p'
+      'i1 i2 i3 i4'
+      'i5 i6 . .'; }
+    .ty { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .ty-name { flex: none; }
+    .ramp > span { white-space: normal; overflow-wrap: anywhere; }
+    .sw-info { opacity: 1; translate: 0 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
-    .reel .row, .track, .before, .dev, .gcols i, .grows i, .fade img, .pdot::after { animation: none; }
+    [data-reveal].wide { translate: -50% 0; }
+    .reel .row, .wtrack, .gcols i, .grows i, .fade img { animation: none; }
     .fade img:first-child { opacity: 1; }
+    .brandwall img { opacity: 1; translate: none; }
   }
 </style>
 
@@ -554,7 +520,7 @@ const callouts = [
       }
     }
   }, { threshold: 0.2 });
-  document.querySelectorAll('[data-reveal], [data-flip]').forEach((el) => io.observe(el));
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
   const whenVisible = async (el: Element) => { while (!onScreen.has(el)) await sleep(250); };
 
   // keyword result: type the definition once
@@ -567,99 +533,85 @@ const callouts = [
     for (const ch of text) { p.textContent += ch; await sleep(18); }
   });
 
-  // agent voices: the three conversations play side by side, line by line, then repeat
-  document.querySelectorAll<HTMLElement>('[data-voices]').forEach(async (box) => {
-    const cols = [...box.querySelectorAll('.voice')].map((v) => [...v.querySelectorAll('.ln')]);
-    if (reduced) return cols.flat().forEach((l) => l.classList.add('on'));
-    for (;;) {
-      await whenVisible(box);
-      cols.flat().forEach((l) => l.classList.remove('on'));
-      await sleep(500);
-      for (let k = 0; k < 4; k++) {
-        for (const c of cols) { await whenVisible(box); c[k]?.classList.add('on'); await sleep(k % 2 ? 900 : 450); }
+  // three directions: each steps through its three screens, a beat apart from the others
+  document.querySelectorAll<HTMLElement>('[data-directions]').forEach((box) => {
+    [...box.querySelectorAll('.dir')].forEach(async (dir, n) => {
+      const imgs = [...dir.querySelectorAll('.screen img')];
+      const ticks = [...dir.querySelectorAll('.steps i')];
+      const show = (k: number) => {
+        imgs.forEach((im, j) => im.classList.toggle('on', j === k));
+        ticks.forEach((t, j) => t.classList.toggle('on', j <= k));
+      };
+      show(reduced ? 2 : 0);
+      if (reduced) return;
+      await sleep(n * 700);
+      for (let k = 0; ; k = (k + 1) % 3) {
+        await whenVisible(box);
+        show(k);
+        await sleep(k === 2 ? 4200 : 2400);
       }
-      await sleep(4500);
-    }
+    });
   });
 
-  // flipbooks: ten explorations in a row, then the final pick
-  document.querySelectorAll<HTMLElement>('[data-flip]').forEach(async (fig, n) => {
-    const id = fig.dataset.flip, img = fig.querySelector('img')!, count = fig.querySelector('.count')!;
-    const frames = Array.from({ length: 10 }, (_, k) => `/work/camera-ai/explore/i${id}-${k}.webp`);
-    const final = `/work/camera-ai/explore/i${id}-final.webp`;
-    [...frames, final].forEach((f) => (new Image().src = f));
-    if (reduced) { img.src = final; fig.classList.add('is-final'); count.textContent = 'Final'; return; }
-    await sleep(n * 300);
-    for (;;) {
-      for (let k = 0; k < 10; k++) {
-        await whenVisible(fig);
-        fig.classList.remove('is-final');
-        img.src = frames[k];
-        count.textContent = `${k + 1}/10`;
-        await sleep(520);
-      }
-      img.src = final;
-      fig.classList.add('is-final');
-      count.textContent = 'Final';
-      await sleep(2800);
-    }
+  // first round: the divider follows the cursor (or a finger); the note for the side that
+  // fills more of the frame comes forward
+  document.querySelectorAll<HTMLElement>('[data-split]').forEach((box) => {
+    const notes = box.parentElement!.querySelector<HTMLElement>('.split-notes');
+    const set = (x: number) => {
+      const pct = Math.min(96, Math.max(4, x));
+      box.style.setProperty('--x', `${pct}%`);
+      if (notes) notes.dataset.side = pct >= 50 ? 'l' : 'r';
+    };
+    const fromEvent = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width) * 100);
+    };
+    box.addEventListener('pointermove', (e) => { box.classList.remove('ease'); fromEvent(e); });
+    box.addEventListener('pointerdown', (e) => { box.classList.add('ease'); fromEvent(e); });
+    set(50);
+    notes && (notes.dataset.side = 'both');
   });
 
-  // history panel: slide in, hold, slide away
-  document.querySelectorAll<HTMLElement>('[data-history]').forEach(async (box) => {
-    if (reduced) return box.classList.add('open');
-    for (;;) {
-      await whenVisible(box);
-      await sleep(600);
-      box.classList.add('open');
-      await sleep(5200);
-      box.classList.remove('open');
-      await sleep(1600);
-    }
-  });
-
-  // devices: each screen steps through its states
-  document.querySelectorAll<HTMLElement>('[data-devices]').forEach(async (box) => {
-    const scrs = [...box.querySelectorAll('.scr')].map((s) => [...s.querySelectorAll(':scope > img, :scope > .state')]);
-    scrs.forEach((imgs) => imgs[0]?.classList.add('on'));
-    if (reduced) return;
-    let step = 0;
-    for (;;) {
-      await whenVisible(box);
-      await sleep(2600);
-      step++;
-      scrs.forEach((imgs) => imgs.forEach((im, k) => im.classList.toggle('on', k === step % imgs.length)));
-    }
-  });
-
-  // the chat, taken apart: line each note up with its element and draw a straight leader
+  // the chat screen: line each note up with its element and draw a straight leader that
+  // stops at the edge of the screen, so nothing is drawn over the design
   document.querySelectorAll<HTMLElement>('[data-anatomy]').forEach((fig) => {
     const svg = fig.querySelector('svg.lines')!;
+    const shot = fig.querySelector<HTMLElement>('.shot')!;
     const notes = [...fig.querySelectorAll<HTMLElement>('.callout')];
     const NS = 'http://www.w3.org/2000/svg';
     function lay() {
       const F = fig.getBoundingClientRect();
+      const S = shot.getBoundingClientRect();
       svg.setAttribute('viewBox', `0 0 ${F.width} ${F.height}`);
       svg.replaceChildren();
-      notes.forEach((n, i) => {
-        const t = fig.querySelector<HTMLElement>(n.dataset.target!);
-        if (!t) return;
-        const T = t.getBoundingClientRect();
-        const ax = T.left + T.width * Number(n.dataset.fx) - F.left;
-        const ay = T.top + T.height * Number(n.dataset.fy) - F.top;
-        n.style.top = `${ay - 9}px`; // the heading's line box is 18px tall
+      // lay each margin out top to bottom; a note that would overlap the one above it moves
+      // down, and its leader steps back up to the element's level halfway across the gap
+      const placed = notes
+        .map((n, i) => {
+          const t = fig.querySelector<HTMLElement>(n.dataset.target!);
+          if (!t) return null;
+          const T = t.getBoundingClientRect();
+          return { n, i, ay: T.top + T.height / 2 - F.top, left: n.classList.contains('l') };
+        })
+        .filter((p) => p !== null)
+        .sort((a, b) => a.ay - b.ay);
+      const floor = { l: -Infinity, r: -Infinity };
+      for (const { n, i, ay, left } of placed) {
+        const side = left ? 'l' : 'r';
+        const top = Math.max(ay - 9, floor[side] + 16); // the heading's line box is 18px tall
+        n.style.top = `${top}px`;
         const N = n.getBoundingClientRect();
-        const x0 = n.classList.contains('l') ? N.right - F.left + 10 : N.left - F.left - 10;
-        const line = document.createElementNS(NS, 'line');
-        line.setAttribute('x1', String(x0)); line.setAttribute('y1', String(ay));
-        line.setAttribute('x2', String(ax)); line.setAttribute('y2', String(ay));
-        line.style.setProperty('--len', String(Math.abs(ax - x0)));
-        line.style.setProperty('--i', String(i));
-        const dot = document.createElementNS(NS, 'circle');
-        dot.setAttribute('cx', String(ax)); dot.setAttribute('cy', String(ay)); dot.setAttribute('r', '4');
-        dot.style.setProperty('--i', String(i));
-        svg.append(line, dot);
-      });
+        floor[side] = N.bottom - F.top;
+        const y0 = top + 9;
+        const x0 = left ? N.right - F.left + 12 : N.left - F.left - 12;
+        const x1 = left ? S.left - F.left - 6 : S.right - F.left + 6;
+        const xm = (x0 + x1) / 2;
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', y0 === ay ? `M${x0} ${ay} H${x1}` : `M${x0} ${y0} H${xm} V${ay} H${x1}`);
+        svg.append(path);
+        path.style.setProperty('--len', String(path.getTotalLength()));
+        path.style.setProperty('--i', String(i));
+      }
     }
     // wait for the rebuilt screen to settle (fonts, scale) before measuring
     document.fonts.ready.then(() => requestAnimationFrame(lay));
