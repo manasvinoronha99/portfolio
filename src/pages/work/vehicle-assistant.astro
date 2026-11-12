@@ -1,0 +1,483 @@
+---
+// Emotionally Intelligent Vehicle Assistant: the hand-built case study. Image first, very little
+// text: the dual-display screens (driver display + centre display, exported from the
+// "Vehicle UX Design" Figma page, V2 glass) carry the story, and the research from the IXD1
+// deck is rebuilt cleanly instead of shown as slides. Copy in gold (class "draft") is suggested
+// and needs Manasvi's review; [brackets] are details only she has.
+import CaseLayout from '../../components/CaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+
+const live = PROJECTS.filter((p) => p.status === 'live');
+const i = live.findIndex((p) => p.slug === 'vehicle-assistant');
+const project = live[i];
+const next = live[(i + 1) % live.length];
+const A = '/work/vehicle-assistant';
+
+const sections = [
+  { id: 'overview', nav: 'Overview' },
+  { id: 'problem', nav: 'Problem' },
+  { id: 'landscape', nav: 'Landscape' },
+  { id: 'drivers', nav: 'Drivers' },
+  { id: 'insights', nav: 'Insights' },
+  { id: 'states', nav: 'Three states' },
+  { id: 'displays', nav: 'Two displays' },
+  { id: 'wireframes', nav: 'Wireframe to final' },
+  { id: 'flows', nav: 'The flows' },
+  { id: 'next-steps', nav: 'What’s next' },
+];
+
+// competitive analysis, from the deck: y = yes, p = partial, n = no, u = unknown
+const rivals = ['MDC', 'Tesla Autopilot', 'BMW Assistant', 'Toyota Yui', 'Audi Cockpit'];
+type Cell = [string, string?];
+const compare: { group: string; rows: [string, Cell[]][] }[] = [
+  { group: 'Emotional support', rows: [
+    ['Stress detection', [['y', 'Core'], ['p', 'Drowsiness only'], ['p', 'Basic'], ['y', 'Concept'], ['n']]],
+    ['Anxiety management', [['y'], ['n'], ['n'], ['u'], ['n']]],
+    ['Road rage support', [['y'], ['n'], ['n'], ['u'], ['n']]],
+    ['Confidence building', [['y'], ['n'], ['n'], ['p', 'Concept'], ['n']]],
+    ['Real-time calming', [['y'], ['n'], ['p', 'Environment'], ['u'], ['n']]],
+    ['Post-drive support', [['y'], ['n'], ['n'], ['u'], ['n']]],
+  ] },
+  { group: 'Personalization', rows: [
+    ['Learns triggers', [['y'], ['n'], ['p', 'Basic'], ['y', 'Concept'], ['n']]],
+    ['Driver type recognition', [['y'], ['n'], ['n'], ['p', 'Concept'], ['n']]],
+    ['Custom interventions', [['y'], ['n'], ['p', 'Limited'], ['u'], ['p', 'Display only']]],
+  ] },
+  { group: 'Interface', rows: [
+    ['Visual-first design', [['y'], ['n'], ['n'], ['u'], ['y']]],
+  ] },
+];
+
+const personas = [
+  { name: 'Maya', meta: '19 · College student · Less than 1 year driving', quote: 'When I failed my test and cried... I just needed someone to tell me it would be okay.' },
+  { name: 'Jason', meta: '28 · Marketing manager · 10+ years driving', quote: 'My driving would only benefit by something that could actually stop the car.' },
+  { name: 'Priya', meta: '24 · Graphic designer · 5 years driving', quote: 'A huge risk factor would be being sleeping.' },
+];
+const insights = [
+  ['Non-intrusive intervention', 'The user should delegate/request for all feedback before being given it'],
+  ['Straightforward interface', 'There should be an almost immediate understanding of the way the interface works'],
+  ['No prolonged audio feedback', 'Because it’s annoying'],
+];
+const states = [
+  { st: 'purple', t: 'Feeling overwhelmed or tense' },
+  { st: 'teal', t: 'Trouble staying calm while driving' },
+  { st: 'amber', t: 'Trouble staying awake' },
+];
+// the road rage flow from the deck, redrawn: detection, then help that escalates only if needed
+const flowSteps = ['Stress spike detected', 'Passive interventions', 'Is anger subsiding?'];
+const flowEnd = ['Arrive at meeting', 'User engages with check-in?'];
+
+const flows = [
+  { key: 'a', st: 'purple', name: 'Overwhelmed', steps: [
+    ['Plan', 'Agree to the help before the drive.'],
+    ['Stress detected', 'One prompt in the driver’s eyeline; the options wait on the centre screen.'],
+    ['Calming', 'A calmer route and a call home, eyes on the road.'],
+    ['Arrival', 'A short summary, without judgement.'],
+  ] },
+  { key: 'b', st: 'teal', name: 'Road rage', steps: [
+    ['Plan', 'The dashcam saves incidents to report later.'],
+    ['Cut off', 'Slow down first; the assistant takes the report.'],
+    ['Breathe', 'Guided breathing, mirrored on both screens.'],
+    ['Back to calm', 'Says so briefly, then steps back.'],
+  ] },
+  { key: 'c', st: 'amber', name: 'Drowsy', steps: [
+    ['Plan', 'Watch for fatigue and plan breaks.'],
+    ['Signs of fatigue', 'Shows why, with a rest stop on the route.'],
+    ['Heading there', 'A cooler cabin and upbeat music.'],
+    ['On a break', 'A gentle timer while the car charges.'],
+  ] },
+];
+const hero = [['a2', 'purple', 'Overwhelmed'], ['b2', 'teal', 'Road rage'], ['c2', 'amber', 'Drowsy']];
+---
+
+<CaseLayout project={project} next={next} sections={sections}>
+  <div slot="hero" class="hero">
+    <div class="hero-stage">
+      {hero.map(([f], k) => <img src={`${A}/${f}.webp`} alt="" class:list={{ on: k === 0 }} />)}
+    </div>
+    <div class="hero-states">
+      {hero.map(([, st, t], k) => <span class:list={['hs', { on: k === 0 }]} style={`--c: var(--${st})`}><i />{t}</span>)}
+    </div>
+  </div>
+
+  <section id="overview" class="sec intro">
+    <h1>Emotionally Intelligent Vehicle Assistant</h1>
+    <p class="hook">An in-car assistant that notices when a drive is getting stressful and helps the driver stay calm.</p>
+    <dl class="facts">
+      <div><dt>Role</dt><dd class="todo">[role]</dd></div>
+      <div><dt>Timeline</dt><dd class="todo">[timeline]</dd></div>
+      <div><dt>Course</dt><dd>Interaction Design 1</dd></div>
+      <div><dt>Year</dt><dd>2025</dd></div>
+      <div><dt>Tools</dt><dd class="todo">[tools]</dd></div>
+    </dl>
+  </section>
+  <figure class="wide tile" data-reveal>
+    <img src={`${A}/s01.webp`} alt="Check-in: What can I assist you with today? Three options, one per emotional state" loading="lazy" />
+  </figure>
+
+  <section id="problem" class="sec">
+    <p class="statement" data-reveal>Current transportation assistance tools focus only on navigation and autonomy, ignoring the psychological and safety aspects of driving.</p>
+    <p class="cap">From the problem statement</p>
+  </section>
+
+  <section id="landscape" class="sec">
+    <h2>Competitive analysis</h2>
+    <div class="table-wrap" data-reveal>
+      <table class="compare">
+        <thead><tr><th />{rivals.map((r, k) => <th class:list={{ us: k === 0 }}>{r}</th>)}</tr></thead>
+        {compare.map((g) => (
+          <tbody>
+            <tr class="group"><th colspan={rivals.length + 1}>{g.group}</th></tr>
+            {g.rows.map(([label, cells]) => (
+              <tr>
+                <th>{label}</th>
+                {cells.map(([v, note], k) => <td class:list={{ us: k === 0 }}><i class={`d ${v}`} />{note && <span>{note}</span>}{v === 'u' && <span>Unknown</span>}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="legend cap"><span><i class="d y" />Yes</span><span><i class="d p" />Partly</span><span><i class="d n" />No</span><span><i class="d u" />Unknown</span>MDC = Mindful Driving Companion</p>
+  </section>
+
+  <section id="drivers" class="sec">
+    <h2>Three drivers</h2>
+    <div class="people" data-reveal>
+      {personas.map((p, k) => (
+        <figure class="person" style={`--k:${k}`}>
+          <blockquote>“{p.quote}”</blockquote>
+          <figcaption><b>{p.name}</b><span>{p.meta}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section id="insights" class="sec">
+    <h2>What the research said</h2>
+    <ol class="insights" data-reveal>
+      {insights.map(([t, b], k) => <li style={`--k:${k}`}><span class="n">0{k + 1}</span><b>{t}</b><p>{b}</p></li>)}
+    </ol>
+  </section>
+
+  <section id="states" class="sec">
+    <h2>One assistant, three states</h2>
+    <div class="orbs" data-reveal>
+      {states.map((s, k) => (
+        <figure class="orbfig" style={`--c: var(--${s.st}); --c2: var(--${s.st}-2); --k:${k}`}>
+          <span class="orb"><i /><i /><i /><i /></span>
+          <figcaption>{s.t}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="cap draft">The orb’s colour tells the driver which kind of help is on, at a glance.</p>
+  </section>
+
+  <section id="displays" class="sec">
+    <h2>Two displays</h2>
+  </section>
+  <figure class="wide tile dual" data-reveal data-dual>
+    <div class="dual-img"><img src={`${A}/s00.webp`} alt="Start-up on the driver display and the centre display" loading="lazy" /><span class="half l" /><span class="half r" /></div>
+    <figcaption class="dual-cap">
+      <div class="l"><b>Driver display</b><span class="draft">One short prompt in the line of sight, answered by voice.</span></div>
+      <div class="r"><b>Centre display</b><span class="draft">The reasons and the options, by touch or voice.</span></div>
+    </figcaption>
+  </figure>
+
+  <section id="wireframes" class="sec">
+    <h2>Wireframe to final</h2>
+  </section>
+  <div class="wide split" data-reveal data-split style="--x: 50%">
+    <img src={`${A}/a2.webp`} alt="Stress detected, final" />
+    <div class="before"><img src={`${A}/a2-wire.webp`} alt="Stress detected, wireframe" /></div>
+    <span class="handle" aria-hidden="true"><i>‹ ›</i></span>
+    <span class="tag l">Wireframe</span><span class="tag r">Final</span>
+  </div>
+
+  <section id="flows" class="sec">
+    <h2>The flows</h2>
+    <div class="logic" data-reveal>
+      {flowSteps.map((s) => <><span class:list={['node', { q: s.endsWith('?') }]}>{s}</span><span class="arr" /></>)}
+      <span class="branch">
+        <span><em>Yes</em><span class="node">Continue passive interventions</span></span>
+        <span><em>No</em><span class="node">“Would you like guided breathing?”</span></span>
+      </span>
+      <span class="arr" />
+      {flowEnd.map((s, k) => <><span class:list={['node', { q: s.endsWith('?') }]}>{s}</span>{k < flowEnd.length - 1 && <span class="arr" />}</>)}
+    </div>
+    <p class="cap">Road rage: layered intervention, from the user flows</p>
+  </section>
+  <div class="wide player" data-player data-reveal>
+    <div class="tabs" role="tablist">
+      {flows.map((f, k) => <button type="button" role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-flow={f.key} style={`--c: var(--${f.st})`}><i />{f.name}</button>)}
+    </div>
+    {flows.map((f, k) => (
+      <div class:list={['flow', { on: k === 0 }]} data-key={f.key}>
+        <div class="stage tile">
+          {f.steps.map((_, j) => <img src={`${A}/${f.key}${j + 1}.webp`} alt="" loading="lazy" class:list={{ on: j === 0 }} />)}
+        </div>
+        <ol class="steps">
+          {f.steps.map(([t, d], j) => (
+            <li class:list={{ on: j === 0 }}>
+              <button type="button" data-step={j}>
+                <span class="bar"><i /></span>
+                <span class="num">{j + 1} / {f.steps.length}</span>
+                <b>{t}</b>
+                <span class="d draft">{d}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+
+  <section id="next-steps" class="sec">
+    <h2>Future areas of exploration</h2>
+    <ul class="future" data-reveal>
+      <li>More intentional responses through physical cameras and sensors</li>
+      <li>Possibly integrating with mobile device for quicker integration</li>
+    </ul>
+  </section>
+</CaseLayout>
+
+<style>
+  /* the dashboards' own corner (40px on a 2560 × 808 export), so nothing shows behind them */
+  :global(body) { --dash-r: 1.5625% / 4.95%; --purple: #b488ff; --purple-2: #5b34e8; --teal: #a4dcd6; --teal-2: #0e8a8a; --amber: #f6d670; --amber-2: #f59a2e; }
+
+  .hero { height: 100%; background: #050506; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 72px clamp(16px, 4vw, 64px) 40px; }
+  .hero-stage { position: relative; width: min(1400px, 100%, calc((100svh - 200px) * 2560 / 808)); aspect-ratio: 2560 / 808; }
+  .hero-stage img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); opacity: 0; transition: opacity 1.2s ease; }
+  .hero-stage img.on { opacity: 1; }
+  .hero-states { display: flex; gap: 22px; }
+  .hs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.4); transition: color 0.6s; }
+  .hs i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: 0.4; transition: opacity 0.6s, box-shadow 0.6s; }
+  .hs.on { color: #f2f2f0; }
+  .hs.on i { opacity: 1; box-shadow: 0 0 10px var(--c); }
+
+  .sec { padding: 120px 0 0; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+  .sec.intro { padding-top: 88px; }
+  h1 { font-size: clamp(40px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 500; margin: 0; }
+  .hook { font-size: 22px; line-height: 1.4; margin: 0; max-width: 40ch; }
+  h2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -0.01em; font-weight: 500; margin: 0; }
+  .cap { margin: 0; font: 12px/1.6 var(--font-mono); color: var(--muted); }
+  .draft { color: #9a7420 !important; }
+  .todo { color: var(--muted); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px; margin: 8px 0 0; }
+  dt { font: 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 6px 0 0; font-size: 15px; }
+
+  [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
+
+  /* wider than the text column, narrower than the window */
+  .wide { width: min(1320px, 100vw - 2 * var(--gutter)); margin: 40px 0 0 50%; translate: -50% 0; }
+  [data-reveal].wide { translate: -50% 24px; }
+  [data-reveal].wide.in { translate: -50% 0; }
+  /* screens sit on a quiet grey panel, like a print */
+  .tile { margin-block-end: 0; background: #e9e8e3; border-radius: 18px; padding: clamp(14px, 3vw, 40px); }
+  .tile img { display: block; width: 100%; height: auto; border-radius: var(--dash-r); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22); }
+
+  .statement { margin: 0; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.22; letter-spacing: -0.015em; font-weight: 400; max-width: 26ch; }
+
+  /* competitive analysis */
+  .table-wrap { overflow-x: auto; border-radius: 16px; background: #f1f0ec; }
+  .compare { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; }
+  .compare th, .compare td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(17, 17, 17, 0.07); vertical-align: middle; }
+  .compare thead th { font-weight: 500; font-size: 13px; color: var(--muted); padding-top: 18px; }
+  .compare tbody th { font-weight: 400; }
+  .compare .group th { font: 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 22px; }
+  .compare .us { background: #111; color: #f2f2f0; }
+  .compare thead .us { color: #f2f2f0; border-radius: 12px 12px 0 0; }
+  .compare td span { margin-left: 8px; font-size: 12px; color: var(--muted); }
+  .compare td.us span { color: rgba(255, 255, 255, 0.55); }
+  i.d { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
+  i.d.y { background: currentColor; }
+  i.d.p { background: linear-gradient(90deg, currentColor 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px currentColor; }
+  i.d.n { box-shadow: inset 0 0 0 1.5px rgba(17, 17, 17, 0.25); }
+  i.d.u { background: rgba(17, 17, 17, 0.12); }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* personas: the quote first */
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .person { margin: 0; padding: 28px; border-radius: 16px; background: #f1f0ec; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 280px; }
+  .person blockquote { margin: 0; font-size: 21px; line-height: 1.35; letter-spacing: -0.01em; }
+  .person figcaption { display: flex; flex-direction: column; gap: 4px; }
+  .person b { font-weight: 500; }
+  .person span { font: 12px/1.5 var(--font-mono); color: var(--muted); }
+  .people .person, .insights li { opacity: 0; translate: 0 16px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--k) * 0.12s); }
+  .people.in .person, .insights.in li { opacity: 1; translate: 0 0; }
+
+  .insights { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .insights li { padding: 24px; border-radius: 16px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .insights .n { font: 12px var(--font-mono); color: var(--muted); }
+  .insights b { font-weight: 500; font-size: 18px; }
+  .insights p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+  /* three states: the orb, breathing */
+  .orbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .orbfig { margin: 0; padding: 40px 20px 28px; border-radius: 16px; background: #0b0b0d; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+  .orb { position: relative; width: 120px; height: 120px; animation: breathe 6s ease-in-out infinite; animation-delay: calc(var(--k) * -2s); }
+  .orb i { position: absolute; border-radius: 50%; background: linear-gradient(135deg, var(--c), var(--c2)); border: 1px solid rgba(255, 255, 255, 0.18); }
+  .orb i:nth-child(1) { inset: 0; opacity: 0.12; box-shadow: 0 0 60px var(--c2); }
+  .orb i:nth-child(2) { inset: 10%; opacity: 0.25; }
+  .orb i:nth-child(3) { inset: 18%; opacity: 0.45; }
+  .orb i:nth-child(4) { inset: 26%; }
+  @keyframes breathe { 0%, 100% { scale: 0.92; } 45% { scale: 1.06; } }
+  .orbfig figcaption { color: #f2f2f0; font-size: 15px; text-align: center; }
+
+  /* two displays: hover a half to bring it forward */
+  .dual-img { position: relative; }
+  .dual-img .half { position: absolute; top: 0; bottom: 0; transition: background 0.3s; border-radius: 10px; }
+  .dual-img .half.l { left: 0; width: 45.7%; }
+  .dual-img .half.r { left: 45.7%; right: 0; }
+  .dual[data-focus='l'] .half.r, .dual[data-focus='r'] .half.l { background: rgba(233, 232, 227, 0.55); }
+  .dual-cap { display: grid; grid-template-columns: 45.7% 1fr; margin-top: 18px; }
+  .dual-cap div { display: flex; flex-direction: column; gap: 4px; padding-right: 24px; transition: opacity 0.3s; }
+  .dual-cap b { font-weight: 500; font-size: 15px; }
+  .dual-cap span { font-size: 14px; }
+  .dual[data-focus='l'] .dual-cap .r, .dual[data-focus='r'] .dual-cap .l { opacity: 0.35; }
+
+  /* wireframe to final: a split you move with the cursor */
+  .split { position: relative; border-radius: var(--dash-r); overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; background: #050506; }
+  .split > img, .before img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .split.ease .before, .split.ease .handle { transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+  .handle i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--ink); font: 13px var(--font-mono); font-style: normal; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+  .tag { position: absolute; bottom: 14px; padding: 5px 10px; border-radius: 6px; font: 12px var(--font-mono); background: rgba(255, 255, 255, 0.92); color: var(--ink); }
+  .tag.l { left: 14px; }
+  .tag.r { right: 14px; }
+
+  /* the road rage logic, redrawn */
+  .logic { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .node { padding: 10px 14px; border-radius: 10px; background: #f1f0ec; font-size: 14px; line-height: 1.3; }
+  .node.q { background: none; border: 1px dashed rgba(17, 17, 17, 0.3); border-radius: 999px; }
+  .arr { width: 22px; height: 1px; background: rgba(17, 17, 17, 0.35); position: relative; }
+  .arr::after { content: ''; position: absolute; right: -1px; top: -3px; border: 3.5px solid transparent; border-left-color: rgba(17, 17, 17, 0.5); border-right: 0; }
+  .branch { display: flex; flex-direction: column; gap: 8px; }
+  .branch > span { display: flex; align-items: center; gap: 8px; }
+  .branch em { font: 11px var(--font-mono); font-style: normal; color: var(--muted); width: 24px; }
+
+  /* the flows: tabs, a stage that steps through the screens, and the step list */
+  .player { display: flex; flex-direction: column; gap: 18px; }
+  .tabs { display: flex; gap: 8px; }
+  .tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; transition: background 0.3s, color 0.3s; }
+  .tabs button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .tabs button[aria-selected='true'] { background: #111; color: #f2f2f0; border-color: #111; }
+  .flow { display: none; flex-direction: column; gap: 18px; }
+  .flow.on { display: flex; }
+  .stage { position: relative; }
+  .stage img { transition: opacity 0.8s ease; }
+  .stage img:not(:first-child) { position: absolute; left: clamp(14px, 3vw, 40px); top: clamp(14px, 3vw, 40px); width: calc(100% - 2 * clamp(14px, 3vw, 40px)); }
+  .stage img:not(.on) { opacity: 0; }
+  .stage img:first-child:not(.on) { opacity: 0; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .steps button { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .steps .bar { height: 2px; background: var(--line); overflow: hidden; margin-bottom: 8px; }
+  .steps .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
+  .steps li.done .bar i { width: 100%; }
+  .steps li.on .bar i { animation: fill var(--dur, 5s) linear forwards; }
+  .player.paused .steps li.on .bar i { animation: none; width: 100%; }
+  @keyframes fill { to { width: 100%; } }
+  .steps .num { font: 12px var(--font-mono); color: var(--muted); }
+  .steps b { font-weight: 500; font-size: 15px; transition: opacity 0.3s; }
+  .steps .d { font-size: 13px; line-height: 1.45; transition: opacity 0.3s; }
+  .steps li:not(.on) b, .steps li:not(.on) .d { opacity: 0.45; }
+
+  .future { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .future li { padding: 24px; border-radius: 16px; background: #f1f0ec; font-size: 17px; line-height: 1.4; }
+
+  @media (max-width: 860px) {
+    .people, .insights, .orbs, .future { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .dual-cap { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .person { min-height: 0; }
+    .logic { flex-direction: column; align-items: flex-start; }
+    .arr { width: 1px; height: 16px; margin-left: 20px; }
+    .arr::after { right: -3px; top: auto; bottom: -1px; border: 3.5px solid transparent; border-top-color: rgba(17, 17, 17, 0.5); border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal], .people .person, .insights li { opacity: 1; translate: none; transition: none; }
+    [data-reveal].wide { translate: -50% 0; }
+    .orb { animation: none; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const onScreen = new WeakSet<Element>();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) { e.target.classList.add('in'); onScreen.add(e.target); }
+      else onScreen.delete(e.target);
+    }
+  }, { threshold: 0.2 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // hero: step through the three states
+  {
+    const imgs = [...document.querySelectorAll('.hero-stage img')];
+    const tags = [...document.querySelectorAll('.hs')];
+    let k = 0;
+    if (!reduced) setInterval(() => {
+      k = (k + 1) % imgs.length;
+      imgs.forEach((im, j) => im.classList.toggle('on', j === k));
+      tags.forEach((t, j) => t.classList.toggle('on', j === k));
+    }, 4200);
+  }
+
+  // two displays: the half under the cursor comes forward
+  document.querySelectorAll<HTMLElement>('[data-dual]').forEach((fig) => {
+    fig.querySelectorAll<HTMLElement>('.half').forEach((h) => {
+      h.addEventListener('pointerenter', () => (fig.dataset.focus = h.classList.contains('l') ? 'l' : 'r'));
+    });
+    fig.addEventListener('pointerleave', () => delete fig.dataset.focus);
+  });
+
+  // wireframe to final: the divider follows the cursor (or a finger)
+  document.querySelectorAll<HTMLElement>('[data-split]').forEach((box) => {
+    const set = (x: number) => box.style.setProperty('--x', `${Math.min(96, Math.max(4, x))}%`);
+    const fromEvent = (e: PointerEvent) => { const r = box.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+    box.addEventListener('pointermove', (e) => { box.classList.remove('ease'); fromEvent(e); });
+    box.addEventListener('pointerdown', (e) => { box.classList.add('ease'); fromEvent(e); });
+  });
+
+  // the flows: tabs switch flow; the stage steps through its screens while it's on screen,
+  // and clicking a step jumps there and pauses
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach((player) => {
+    const tabs = [...player.querySelectorAll<HTMLButtonElement>('[data-flow]')];
+    const flows = [...player.querySelectorAll<HTMLElement>('.flow')];
+    const DUR = 5200;
+    player.style.setProperty('--dur', `${DUR}ms`);
+    let cur = flows[0], step = 0, timer = 0, paused = reduced;
+    const show = (j: number) => {
+      step = j;
+      cur.querySelectorAll('.stage img').forEach((im, n) => im.classList.toggle('on', n === j));
+      cur.querySelectorAll('.steps li').forEach((li, n) => {
+        li.classList.toggle('on', n === j); li.classList.toggle('done', n < j);
+        const bar = li.querySelector<HTMLElement>('.bar i')!; bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = '';
+      });
+      clearTimeout(timer);
+      if (!paused) timer = window.setTimeout(tick, DUR);
+    };
+    const tick = () => {
+      if (!onScreen.has(player)) { timer = window.setTimeout(tick, 600); return; }
+      const n = cur.querySelectorAll('.stage img').length;
+      if (step + 1 < n) show(step + 1);
+      else { const i = flows.indexOf(cur); pick((i + 1) % flows.length); }
+    };
+    const pick = (i: number) => {
+      tabs.forEach((t, n) => t.setAttribute('aria-selected', n === i ? 'true' : 'false'));
+      flows.forEach((f, n) => f.classList.toggle('on', n === i));
+      cur = flows[i]; show(0);
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+    flows.forEach((f) => f.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      paused = true; player.classList.add('paused'); show(Number(b.dataset.step));
+    })));
+    if (paused) player.classList.add('paused');
+    show(0);
+  });
+</script>
