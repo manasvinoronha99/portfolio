@@ -56,6 +56,14 @@ const parts = [
     root.dataset.state = 'rest';
   }
   run();
+
+  // the sticky nav takes the sky colour while it sits over the hero
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const sky = () =>
+    document.documentElement.toggleAttribute('data-sky', root.getBoundingClientRect().bottom > (header?.offsetHeight ?? 0) + 1);
+  addEventListener('scroll', sky, { passive: true });
+  addEventListener('resize', sky);
+  sky();
 </script>
 
 <style>
@@ -65,16 +73,18 @@ const parts = [
     font-display: swap;
   }
   .hero {
+    --m: 6.9vw; /* the same gap left of the type and right of the doghouse */
     position: relative;
+    background: linear-gradient(#cdebf1, #b7e0e9);
     height: calc(100svh - var(--header-h));
     min-height: 520px;
     overflow: hidden;
   }
   .type {
     position: absolute;
-    left: 6.9vw;
-    right: 6.9vw;
-    top: 26%;
+    left: var(--m);
+    right: var(--m);
+    top: 18%;
     margin: 0;
     font-weight: 400;
     line-height: 1.2;
@@ -96,9 +106,9 @@ const parts = [
 
   .snoopy {
     position: absolute;
-    right: 12vw;
+    right: var(--m); /* the doghouse runs edge to edge in the image, so this lines up exactly */
     bottom: 0;
-    width: min(420px, 40vw);
+    width: min(480px, 44vw);
     aspect-ratio: 720 / 640;
   }
   .snoopy img {
@@ -130,6 +140,8 @@ const parts = [
   }
   @keyframes bob { 50% { transform: translate(-50%, 6px); } }
 
+  :global(html[data-sky] .site-header) { background: #cdebf1; }
+
   .credit {
     position: absolute;
     left: var(--gutter);
@@ -139,8 +151,9 @@ const parts = [
   }
 
   @media (max-width: 640px) {
-    .type { left: var(--gutter); right: var(--gutter); top: 14%; white-space: normal; }
-    .snoopy { width: 62vw; right: 0; }
+    .hero { --m: var(--gutter); }
+    .type { top: 14%; white-space: normal; }
+    .snoopy { width: 66vw; }
     .cue { display: none; } /* Snoopy fills the bottom on phones; scrolling is obvious there */
   }
   @media (prefers-reduced-motion: reduce) {
