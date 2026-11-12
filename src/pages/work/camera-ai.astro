@@ -38,13 +38,14 @@ const reel = [
 ];
 const reelRows = [reel.filter((_, k) => k % 2 === 0), reel.filter((_, k) => k % 2 === 1)];
 // Yashica brand research: ads, manuals and product shots from the "Object & brand" boards
-const brand = [1, 2, 6, 3, 5, 8, 4, 7, 10, 9, 11].map((k) => `${A}/brand/y${k}.webp`);
+// bento order: a is the 2×2 feature tile, h and k are wide
+const brand = [2, 6, 7, 5, 10, 8, 11, 1, 3, 4, 9].map((k) => `${A}/brand/y${k}.webp`);
 
 // the three chat directions, each three screens: landing, the camera, a conversation
 const directions = [
-  { key: 'Technical Precision', scene: 'Sunset at the beach', id: 'tp' },
-  { key: 'Atmosphere', scene: 'Fog in the park', id: 'at' },
-  { key: 'Moody', scene: 'A diner, late at night', id: 'mo' },
+  { key: 'Technical Precision', id: 'tp' },
+  { key: 'Atmosphere', id: 'at' },
+  { key: 'Moody', id: 'mo' },
 ];
 const ia = [
   { head: 'Chat Interface', items: ['User Message Input', 'Chatbot Response', 'Media Attachments', 'In-chat Editing?'] },
@@ -96,10 +97,10 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     <p class="hook">Supporting users in taking film photos that align with their artistic vision and give them the most clear visuals once developing the film.</p>
     <dl class="facts">
       <div><dt>Object</dt><dd>Yashica Electro 35 GSN</dd></div>
-      <div><dt>Role</dt><dd class="todo">[role]</dd></div>
-      <div><dt>Timeline</dt><dd class="todo">[timeline]</dd></div>
-      <div><dt>Course</dt><dd class="todo">[course]</dd></div>
-      <div><dt>Tools</dt><dd class="todo">[tools]</dd></div>
+      <div><dt>Role</dt><dd>UX Research + Design</dd></div>
+      <div><dt>Timeline</dt><dd>January to April</dd></div>
+      <div><dt>Course</dt><dd>Interaction Design 2</dd></div>
+      <div><dt>Tools</dt><dd>Figma</dd></div>
     </dl>
     <div class="goals" data-reveal>
       <div><span class="k">Technical</span><span class="t">Training the user to “see in bokeh.”</span></div>
@@ -120,7 +121,7 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
       <p class="todo">[Why this camera: how you came to it and what drew you to it. One or two lines.]</p>
     </div>
     <div class="brandwall" data-reveal>
-      {brand.map((b, k) => <img src={b} alt="" loading="lazy" style={`--k:${k}`} />)}
+      {brand.map((b, k) => <img src={b} alt="" loading="lazy" style={`--k:${k}; grid-area:${'abcdefghijk'[k]}`} />)}
     </div>
     <p class="cap">Yashica ads, manuals and the Electro 35 line, from the brand research.</p>
   </section>
@@ -160,7 +161,7 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   <div class="wide directions" data-cover data-reveal data-directions>
     {directions.map((d) => (
       <figure class="dir">
-        <figcaption><b>{d.key.toUpperCase()}</b><span>{d.scene}</span></figcaption>
+        <figcaption><b>{d.key.toUpperCase()}</b></figcaption>
         <div class="screen">
           {[1, 2, 3].map((n) => <img src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />)}
         </div>
@@ -312,8 +313,8 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   /* why a yashica: the brand research as a wall of ads */
   .why-text { display: flex; flex-direction: column; gap: 14px; max-width: 64ch; }
   .why-text p { margin: 0; font-size: 17px; line-height: 1.6; }
-  .brandwall { columns: 4 180px; column-gap: 12px; }
-  .brandwall img { display: block; width: 100%; margin: 0 0 12px; border-radius: 8px; break-inside: avoid; opacity: 0; translate: 0 16px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s ease; transition-delay: calc(var(--k) * 0.08s), calc(var(--k) * 0.08s), 0s; }
+  .brandwall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 200px; gap: 12px; grid-template-areas: 'a a b c' 'a a d e' 'f g h h' 'i j k k'; }
+  .brandwall img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; opacity: 0; translate: 0 16px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s ease; transition-delay: calc(var(--k) * 0.08s), calc(var(--k) * 0.08s), 0s; }
   .brandwall.in img { opacity: 1; translate: 0 0; }
   .brandwall img:hover { scale: 1.03; }
 
@@ -467,6 +468,7 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   @keyframes grow { 0%, 24% { scale: 0 1; opacity: 1; } 38%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
 
   @media (max-width: 720px) {
+    .brandwall { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; grid-template-areas: 'a a' 'a a' 'b c' 'd e' 'f g' 'h h' 'i j' 'k k'; }
     :global(header.hero) { height: auto; min-height: 0; }
     .hero { padding: 84px 16px 32px; }
     .wcol.d { width: 260px; }
