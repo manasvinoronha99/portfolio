@@ -1,8 +1,8 @@
 ---
 // Landing hero: Snoopy on his doghouse types out the intro, like the Peanuts specials.
 // The text is real HTML (the h1 holds the full line for screen readers and search);
-// the script only reveals it character by character. Snoopy swaps between a typing
-// loop and a still frame so his paws only move while letters appear.
+// the script only reveals it character by character. Snoopy types on a constant loop
+// so the page never sits still; reduced motion shows his still frame instead.
 const parts = [
   { text: 'Manasvi Noronha', cls: 'name' },
   { text: ' is an aspiring HMI Designer at ArtCenter College of Design', cls: 'rest' },
@@ -13,7 +13,7 @@ const parts = [
   <h1 class="type">
     {parts.map((p) => <span class={p.cls} data-text={p.text}>{p.text}</span>)}
   </h1>
-  <div class="snoopy" data-typing="false" aria-hidden="true">
+  <div class="snoopy" data-typing="true" aria-hidden="true">
     <img class="loop" src="/landing/snoopy-typing.webp" alt="" width="720" height="640" />
     <img class="still" src="/landing/snoopy-idle.webp" alt="" width="720" height="640" />
   </div>
@@ -28,11 +28,12 @@ const parts = [
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  // a quick typist: fast keys, a beat on spaces, a longer stop at punctuation
-  const delay = (ch: string) => (ch === ' ' ? 60 : '.,'.includes(ch) ? 220 : 28 + Math.random() * 40);
+  // a typist's rhythm: steady keys, a beat on spaces, a longer stop at punctuation
+  const delay = (ch: string) => (ch === ' ' ? 90 : '.,'.includes(ch) ? 320 : 45 + Math.random() * 60);
 
   async function run() {
     if (reduced) {
+      snoopy.dataset.typing = 'false';
       root.dataset.state = 'rest';
       return;
     }
@@ -44,11 +45,9 @@ const parts = [
     for (const span of spans) {
       spans.forEach((s) => s.classList.toggle('cur', s === span));
       for (const ch of span.dataset.text ?? '') {
-        snoopy.dataset.typing = 'true';
         span.textContent += ch;
         await sleep(delay(ch));
       }
-      snoopy.dataset.typing = 'false';
       await sleep(350);
     }
     root.dataset.state = 'rest';
@@ -72,14 +71,14 @@ const parts = [
     position: absolute;
     left: 6.9vw;
     right: 6.9vw;
-    top: 7vh;
+    top: 30%;
     margin: 0;
     font-family: 'Groundnut', var(--font-sans);
     font-weight: 400;
     line-height: 1.15;
   }
   .name { font-size: clamp(36px, 4.5vw, 72px); }
-  .rest { font-size: clamp(28px, 3.6vw, 58px); }
+  .rest { font-size: clamp(22px, 2.7vw, 42px); }
   .hero[data-state='typing'] .cur::after {
     content: '';
     display: inline-block;
@@ -137,7 +136,7 @@ const parts = [
   }
 
   @media (max-width: 640px) {
-    .type { left: var(--gutter); right: var(--gutter); top: 5vh; }
+    .type { left: var(--gutter); right: var(--gutter); top: 14%; }
     .snoopy { width: 62vw; right: 0; }
     .cue { display: none; } /* Snoopy fills the bottom on phones; scrolling is obvious there */
   }
