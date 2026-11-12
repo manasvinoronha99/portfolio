@@ -29,7 +29,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         return (
           <li>
             <Tag
-              class:list={['tile', { soon: !live }]}
+              class:list={['tile', { soon: !live, 'cam-tile': p.slug === 'camera-ai' }]}
               href={live ? `/work/${p.slug}` : undefined}
               tabindex={live ? undefined : 0}
               data-i={i}
@@ -37,7 +37,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
               aria-current={i === start ? 'true' : undefined}
               aria-label={live ? `Open the ${p.title} case study` : `${p.title}, coming soon`}
             >
-              <span class="name">{p.title}</span>
+              {p.slug === 'camera-ai' ? (
+                <img class="cam" src="/work/camera-ai/camera-front.webp" alt="" />
+              ) : (
+                <span class="name">{p.title}</span>
+              )}
               <span class="chips">
                 <span class="chip">{live ? `${p.title}, ${p.kind}` : p.title}</span>
                 <span class="chip">{live ? p.year : 'Coming soon'}</span>
@@ -47,6 +51,24 @@ const pad = (n: number) => String(n).padStart(2, '0');
         );
       })}
     </ul>
+
+    <script is:inline>
+      // coming back from a case study ("← Work"): put that project in the spotlight before the
+      // first paint, so the page transition lands on the right tile
+      (() => {
+        const stage = document.currentScript.closest('.stage');
+        const slug = new URLSearchParams(location.search).get('spot');
+        const tiles = [...stage.querySelectorAll('.tile')];
+        const i = tiles.findIndex((t) => t.dataset.slug === slug);
+        if (i < 0) return;
+        const cols = Number(stage.dataset.cols);
+        stage.dataset.start = String(i);
+        stage.style.setProperty('--c', String(i % cols));
+        stage.style.setProperty('--r', String(Math.floor(i / cols)));
+        tiles.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+        tiles[i].classList.add('leaving');
+      })();
+    </script>
 
     <div class="map" role="group" aria-label="Jump to a project">
       <div class="dots" style={`--cols:${COLS}`}>
@@ -115,6 +137,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .name { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -0.01em; text-align: center; padding: 0 24px; }
   .soon .name { color: var(--muted); }
 
+  /* Camera AI: the camera on the app's dotted paper. Clicking it into the case study, the tile
+     grows into the hero's app window and the camera glides to its place there (a cross-page
+     view transition; the matching names are on the case study's hero) */
+  .cam-tile {
+    overflow: hidden;
+    background: #f9f9f9 radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 14px 14px;
+    view-transition-name: cam-window;
+  }
+  .cam { width: 48%; view-transition-name: cam-photo; }
+  .tile.cam-tile.leaving .chips { transition: none; opacity: 0; }
+
   .chips {
     position: absolute;
     left: 16px;
@@ -160,6 +193,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 </style>
 
+<style is:global>
+  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  /* coming back from the case study, the app window shrinks into its tile */
+  ::view-transition-group(cam-window), ::view-transition-group(cam-photo) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+  ::view-transition-old(cam-window), ::view-transition-new(cam-window) { animation-duration: 0.8s; height: 100%; object-fit: cover; }
+</style>
+
 <script>
   const work = document.getElementById('work')!;
   const stage = work.querySelector<HTMLElement>('.stage')!;
@@ -174,6 +215,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   let cur = Number(stage.dataset.start);
 
   const mark = (els: HTMLElement[], i: number) => els.forEach((el, k) => (k === i ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')));
+  mark(dots, cur);
+  countEl.textContent = String(cur + 1).padStart(2, '0');
 
   let busyUntil = 0;
   function spot(i: number) {
@@ -286,18 +329,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1, 0);
   });
 
-  // coming back from a case study ("← Work"): start with that project in the spotlight
-  const back = new URLSearchParams(location.search).get('spot');
-  const backIdx = tiles.findIndex((t) => t.dataset.slug === back);
-  if (backIdx >= 0) {
-    const plane = stage.querySelector<HTMLElement>('.plane')!;
-    plane.style.transition = 'none';
-    spot(backIdx);
-    busyUntil = 0;
-    plane.getBoundingClientRect();
-    plane.style.transition = '';
-    history.replaceState(null, '', '/#work');
-  }
+  // the chips sit out the page transition so they don't stretch with the tile: dropped before
+  // opening Camera AI, and faded back in once the window has shrunk back into its tile
+  const camTile = stage.querySelector<HTMLElement>('.cam-tile');
+  camTile?.addEventListener('click', (e) => {
+    if (camTile.getAttribute('aria-current') === 'true' && !(e.metaKey || e.ctrlKey || e.shiftKey)) camTile.classList.add('leaving');
+  });
+  addEventListener('pageshow', () => setTimeout(() => camTile?.classList.remove('leaving'), camTile?.classList.contains('leaving') ? 700 : 0));
+
+  // the inline script above already put the project we came back from in the spotlight
+  if (location.search.includes('spot=')) history.replaceState(null, '', '/#work');
 
   addEventListener('keydown', (e) => {
     if (!inPlace() || e.metaKey || e.ctrlKey || e.altKey || performance.now() < busyUntil) return;

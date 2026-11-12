@@ -282,7 +282,9 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   :global(body) { --navy: #2a356f; --red: #ee1c26; --paper: #f9f9f9; --lilac: #a2a6d3; }
 
   .hero { height: 100%; background: var(--navy); display: grid; place-items: center; padding: 72px clamp(16px, 4vw, 64px) 48px; }
-  .hero-app { width: min(1180px, 100%, calc((100svh - 140px) * 1200 / 760)); border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
+  .hero-app { width: min(1180px, 100%, calc((100svh - 140px) * 1200 / 760)); border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); view-transition-name: cam-window; }
+  .hero-app :global(.cam) { view-transition-name: cam-photo; }
+  .hero-app.no-vt, .hero-app.no-vt :global(.cam) { view-transition-name: none; }
 
   .sec { padding: 120px 0 0; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
   .sec.intro { padding-top: 88px; }
@@ -506,7 +508,26 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   }
 </style>
 
+<style is:global>
+  /* the page transition from the Work tile (see WorkGrid): the tile grows into the app window
+     while the camera glides to its place in it, and the navy hero fades in around them */
+  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  ::view-transition-group(cam-window), ::view-transition-group(cam-photo) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+  ::view-transition-old(cam-window), ::view-transition-new(cam-window) { animation-duration: 0.9s; height: 100%; object-fit: cover; }
+  ::view-transition-old(root) { animation: 0.45s ease both vt-out; }
+  ::view-transition-new(root) { animation: 0.7s 0.15s ease both vt-in; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; } }
+</style>
+
 <script>
+  // leaving for the Work grid: only morph the app window back into its tile if it's on screen
+  addEventListener('pageswap', () => {
+    const app = document.querySelector('.hero-app')!;
+    if (app.getBoundingClientRect().bottom < 0) app.classList.add('no-vt');
+  });
+
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
