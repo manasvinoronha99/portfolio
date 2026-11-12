@@ -3,19 +3,16 @@
 // The text is real HTML (the h1 holds the full line for screen readers and search);
 // the script only reveals it character by character. Snoopy swaps between a typing
 // loop and a still frame so his paws only move while letters appear.
-import '@fontsource/libre-caslon-text/400.css';
-
-const lines = [
-  { text: '“Hi, I’m Manasvi Noronha.', cls: 'name' },
-  { text: 'An aspiring HMI designer at ArtCenter College of Design.”', cls: 'intro' },
+const parts = [
+  { text: 'Manasvi Noronha', cls: 'name' },
+  { text: ' is an aspiring HMI Designer at ArtCenter College of Design', cls: 'rest' },
 ];
 ---
 
 <section class="hero" data-state="waiting">
-  <h1 class="sr-only">{lines.map((l) => l.text).join(' ')}</h1>
-  <p class="type" aria-hidden="true">
-    {lines.map((l) => <span class={l.cls} data-text={l.text}>{l.text}</span>)}
-  </p>
+  <h1 class="type">
+    {parts.map((p) => <span class={p.cls} data-text={p.text}>{p.text}</span>)}
+  </h1>
   <div class="snoopy" data-typing="false" aria-hidden="true">
     <img class="loop" src="/landing/snoopy-typing.webp" alt="" width="720" height="640" />
     <img class="still" src="/landing/snoopy-idle.webp" alt="" width="720" height="640" />
@@ -31,32 +28,28 @@ const lines = [
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  // a typist's rhythm: quick keys, a beat on spaces, longer stops at punctuation
-  const delay = (ch: string) =>
-    ch === ' ' ? 110 : '.,'.includes(ch) ? 380 : 55 + Math.random() * 90;
+  // a quick typist: fast keys, a beat on spaces, a longer stop at punctuation
+  const delay = (ch: string) => (ch === ' ' ? 60 : '.,'.includes(ch) ? 220 : 28 + Math.random() * 40);
 
   async function run() {
     if (reduced) {
       root.dataset.state = 'rest';
       return;
     }
+    // keep the finished text for screen readers; type a visual copy over it
+    root.querySelector('.type')!.setAttribute('aria-label', spans.map((s) => s.dataset.text).join(''));
     spans.forEach((s) => (s.textContent = ''));
     root.dataset.state = 'typing';
-    await sleep(700);
+    await sleep(500);
     for (const span of spans) {
-      const text = span.dataset.text ?? '';
       spans.forEach((s) => s.classList.toggle('cur', s === span));
-      for (const ch of text) {
+      for (const ch of span.dataset.text ?? '') {
         snoopy.dataset.typing = 'true';
         span.textContent += ch;
         await sleep(delay(ch));
-        if (ch === '.') {
-          snoopy.dataset.typing = 'false';
-          await sleep(450);
-        }
       }
       snoopy.dataset.typing = 'false';
-      await sleep(500);
+      await sleep(350);
     }
     root.dataset.state = 'rest';
   }
@@ -64,44 +57,46 @@ const lines = [
 </script>
 
 <style>
+  @font-face {
+    font-family: 'Groundnut';
+    src: url('/fonts/groundnut.woff2') format('woff2');
+    font-display: swap;
+  }
   .hero {
     position: relative;
-    height: 100svh;
-    min-height: 560px;
-    background: linear-gradient(#cdebf1, #b7e0e9);
-    color: #1d2b4a;
+    height: calc(100svh - var(--header-h));
+    min-height: 520px;
     overflow: hidden;
   }
   .type {
     position: absolute;
-    left: 8vw;
-    right: 8vw;
-    top: 24vh;
+    left: 6.9vw;
+    right: 6.9vw;
+    top: 7vh;
     margin: 0;
-    font-family: 'Libre Caslon Text', Georgia, serif;
-    line-height: 1.25;
+    font-family: 'Groundnut', var(--font-sans);
+    font-weight: 400;
+    line-height: 1.15;
   }
-  .type span { display: block; }
-  .name { font-size: clamp(32px, 4.6vw, 68px); }
-  .intro { font-size: clamp(18px, 2.3vw, 34px); margin-top: 0.4em; }
-  /* the caret rides on the line being typed */
+  .name { font-size: clamp(36px, 4.5vw, 72px); }
+  .rest { font-size: clamp(28px, 3.6vw, 58px); }
   .hero[data-state='typing'] .cur::after {
     content: '';
     display: inline-block;
-    width: 0.05em;
-    height: 0.9em;
-    margin-left: 0.04em;
-    vertical-align: -0.08em;
+    width: 0.06em;
+    height: 0.85em;
+    margin-left: 0.05em;
+    vertical-align: -0.06em;
     background: currentColor;
-    animation: blink 1s steps(1) infinite;
+    animation: blink 0.9s steps(1) infinite;
   }
   @keyframes blink { 50% { opacity: 0; } }
 
   .snoopy {
     position: absolute;
-    right: 6vw;
+    right: 12vw;
     bottom: 0;
-    width: min(300px, 34vw);
+    width: min(420px, 40vw);
     aspect-ratio: 720 / 640;
   }
   .snoopy img {
@@ -138,24 +133,15 @@ const lines = [
     left: var(--gutter);
     bottom: 16px;
     font-size: 11px;
-    opacity: 0.55;
+    color: var(--muted);
   }
 
   @media (max-width: 640px) {
-    .type { top: 16vh; left: var(--gutter); right: var(--gutter); }
-    .snoopy { width: 52vw; right: var(--gutter); }
+    .type { left: var(--gutter); right: var(--gutter); top: 5vh; }
+    .snoopy { width: 62vw; right: 0; }
+    .cue { display: none; } /* Snoopy fills the bottom on phones; scrolling is obvious there */
   }
   @media (prefers-reduced-motion: reduce) {
     .hero[data-state='rest'] .cue { animation: none; }
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 </style>
