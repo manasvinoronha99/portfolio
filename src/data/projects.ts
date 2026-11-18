@@ -218,7 +218,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'vehicle-assistant',
-    title: 'Emotionally Intelligent Vehicle Assistant',
+    title: 'Kia EV9 HMI Concept',
     kind: 'Interaction Design 1',
     year: '2025',
     status: 'live',

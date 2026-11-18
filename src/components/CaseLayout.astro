@@ -4,7 +4,7 @@
 // grid with this project in the spotlight. A full-bleed hero (slot "hero"), then the content
 // in a centred column, with an outline pinned to the left edge under the Work button that
 // lists every section (groups, then numbered sub-sections) and highlights the one you're
-// reading, like a document outline. Anything marked data-cover (the hero, full-bleed
+// reading, like a document outline. The hero is optional. Anything marked data-cover (the hero, full-bleed
 // moments) makes the outline step aside while it passes.
 import Base from '../layouts/Base.astro';
 import type { Project } from '../data/projects';
@@ -20,9 +20,11 @@ const { project: p, sections, next } = Astro.props;
 
 <Base title={p.title} header={false}>
   <a class="back" href={`/?spot=${p.slug}#work`}>← Work</a>
-  <header class="hero" data-cover>
-    <slot name="hero" />
-  </header>
+  {Astro.slots.has('hero') && (
+    <header class="hero" data-cover>
+      <slot name="hero" />
+    </header>
+  )}
 
   <div class="cs">
     <nav class="outline" aria-label="On this page">
