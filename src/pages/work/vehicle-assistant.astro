@@ -1,6 +1,7 @@
 ---
 // Kia EV9 HMI Concept: the hand-built case study, following Manasvi's layout in Figma
-// (CS 04, 174:2). It opens on the title, facts and problem/solution, then goes straight to
+// (CS 04, 174:2). After a full-bleed hero (the three states cross-fading) it opens on the
+// title, facts down the left and problem/solution on the right, then goes straight to
 // the finished work: one card per regulation state (purple overwhelmed, blue road rage,
 // yellow drowsy), each stepping through its four dashboards. The process follows (revisions,
 // research, personas, use cases, IA, wireframes) and the page closes on the finished system
@@ -45,6 +46,8 @@ const states = [
 const versions = ['Wireframe', 'First pass', 'Final'];
 const rounds = states.map((s) => ({ ...s, imgs: [`${s.key}2-wire`, `${s.key}2-v1`, `${s.key}2`] }));
 const round1 = ['r1-checkin', 'r1-call', 'r1-nav', 'r1-slow'];
+// hero: the moment each state kicks in, cross-fading on a loop
+const hero = [['a2', 'purple', 'Overwhelmed'], ['b2', 'blue', 'Road rage'], ['c2', 'yellow', 'Drowsy']];
 
 // competitive analysis, from the deck: y = yes, p = partial, n = no, u = unknown
 const rivals = ['MDC', 'Tesla Autopilot', 'BMW Assistant', 'Toyota Yui', 'Audi Cockpit'];
@@ -105,26 +108,35 @@ const sitemap = [
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
+  <div slot="hero" class="hero">
+    <div class="hero-stage">
+      {hero.map(([f, , t]) => <img src={`${A}/${f}.webp`} alt={t} class:list={{ on: f === hero[0][0] }} />)}
+    </div>
+    <div class="hero-states">
+      {hero.map(([, c, t], k) => <span class:list={['hs', { on: k === 0 }]} style={`--c: var(--${c})`}><i />{t}</span>)}
+    </div>
+  </div>
+
   <section id="overview" class="sec intro">
     <h1>Kia EV9 HMI Concept</h1>
-    <dl class="facts">
-      <div><dt>Role</dt><dd>UX Design + Research</dd></div>
-      <div><dt>Timeline</dt><dd>November - December 2025</dd></div>
-      <div><dt>Course</dt><dd>Interaction Design 1</dd></div>
-      <div><dt>Tools</dt><dd>Figma</dd></div>
-      <div><dt>Type</dt><dd>In-vehicle HMI · Voice assistant</dd></div>
-    </dl>
-    <p class="lede">Current transportation assistance tools focus only on navigation and autonomy, ignoring the psychological and safety aspects of driving that significantly impact driver wellbeing and road safety. Daily commuters, new drivers, and long-distance travelers often <span class="todo">[…]</span></p>
-  </section>
-
-  <section id="problem" class="pair">
-    <div class="card">
-      <span class="label">Problem</span>
-      <p>Assistants help you get somewhere, not get there calmly. Stress, road rage and fatigue go unnoticed until they affect safety.</p>
-    </div>
-    <div class="card">
-      <span class="label">Solution</span>
-      <p>Passive stress detection, calming interventions that work with eyes on the road, and a post-drive summary.</p>
+    <div class="top">
+      <dl class="facts">
+        <div><dt>Role</dt><dd>UX Design + Research</dd></div>
+        <div><dt>Timeline</dt><dd>November - December 2025</dd></div>
+        <div><dt>Course</dt><dd>Interaction Design 1</dd></div>
+        <div><dt>Tools</dt><dd>Figma</dd></div>
+        <div><dt>Type</dt><dd>In-vehicle HMI · Voice assistant</dd></div>
+      </dl>
+      <div id="problem" class="pair">
+        <div class="card">
+          <span class="label">Problem</span>
+          <p>Assistants help you get somewhere, not get there calmly. Stress, road rage and fatigue go unnoticed until they affect safety.</p>
+        </div>
+        <div class="card">
+          <span class="label">Solution</span>
+          <p>Passive stress detection, calming interventions that work with eyes on the road, and a post-drive summary.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -176,6 +188,7 @@ const sitemap = [
 
   <section id="research" class="sec">
     <h2>Research</h2>
+    <p class="lede">Current transportation assistance tools focus only on navigation and autonomy, ignoring the psychological and safety aspects of driving that significantly impact driver wellbeing and road safety. Daily commuters, new drivers, and long-distance travelers often <span class="todo">[…]</span></p>
     <div class="table-wrap" data-reveal>
       <table class="compare">
         <thead><tr><th />{rivals.map((r, k) => <th class:list={{ us: k === 0 }}>{r}</th>)}</tr></thead>
@@ -303,7 +316,7 @@ const sitemap = [
   :global(.back) { background: #fff !important; }
 
   .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
-  .sec.intro { padding-top: 96px; gap: 36px; }
+  .sec.intro { padding-top: 88px; gap: 48px; }
   h1 { margin: 0; font-size: clamp(48px, 7vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; }
   h2 { margin: 0 0 8px; padding-top: 14px; border-top: 1px solid var(--ink); font-size: 15px; font-weight: 500; }
   .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -312,14 +325,28 @@ const sitemap = [
   [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
   [data-reveal].in { opacity: 1; translate: 0 0; }
 
-  /* overview */
-  .facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin: 0; padding-top: 16px; border-top: 1px solid var(--hair); }
-  .facts dd { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+  /* hero: the three states on the dark of the dashboards themselves */
+  .hero { height: 100%; background: #050506; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 72px clamp(16px, 4vw, 64px) 40px; }
+  .hero-stage { position: relative; width: min(1400px, 100%, calc((100svh - 200px) * 2560 / 808)); aspect-ratio: 2560 / 808; }
+  .hero-stage img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); opacity: 0; transition: opacity 1.2s ease; }
+  .hero-stage img.on { opacity: 1; }
+  .hero-states { display: flex; gap: 22px; }
+  .hs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.4); transition: color 0.6s; }
+  .hs i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: 0.4; transition: opacity 0.6s, box-shadow 0.6s; }
+  .hs.on { color: #f2f2f0; }
+  .hs.on i { opacity: 1; box-shadow: 0 0 10px var(--c); }
+
+  /* overview: the facts down the left, problem and solution on the right */
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
+  .facts { margin: 0; display: flex; flex-direction: column; }
+  .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
+  .facts div:first-child { border-top-color: var(--ink); }
+  .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
   .lede { margin: 0; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; letter-spacing: -0.005em; }
 
   .card { background: var(--panel); border-radius: 16px; padding: 24px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 40px; scroll-margin-top: 24px; }
-  .pair .card { display: flex; flex-direction: column; gap: 48px; justify-content: space-between; min-height: 220px; }
+  .pair { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
+  .pair .card { display: flex; flex-direction: column; gap: 40px; justify-content: space-between; min-height: 180px; }
   .pair p { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; }
 
   /* the players: a dashboard stepping through a drive, with the steps as a timeline below */
@@ -431,8 +458,7 @@ const sitemap = [
   .ends figcaption { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 
   @media (max-width: 860px) {
-    .facts { grid-template-columns: 1fr 1fr; }
-    .pair, .cols3 { grid-template-columns: 1fr; }
+    .top, .cols3 { grid-template-columns: 1fr; }
     .grid4, .branches { grid-template-columns: 1fr 1fr; }
     .player header { flex-direction: column; gap: 4px; }
     .steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
@@ -456,6 +482,18 @@ const sitemap = [
     }
   }, { threshold: 0.2 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // hero: step through the three states
+  {
+    const imgs = [...document.querySelectorAll('.hero-stage img')];
+    const tags = [...document.querySelectorAll('.hs')];
+    let k = 0;
+    if (!reduced) setInterval(() => {
+      k = (k + 1) % imgs.length;
+      imgs.forEach((im, j) => im.classList.toggle('on', j === k));
+      tags.forEach((t, j) => t.classList.toggle('on', j === k));
+    }, 4200);
+  }
 
   // players: step through the screens while on screen and loop; clicking a step jumps
   // there and pauses
