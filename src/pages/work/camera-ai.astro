@@ -1,18 +1,15 @@
 ---
-// Camera AI Chat Assistant: the hand-built case study, laid out like the Kia EV9 page. After the
-// navy hero (the app rebuilt in code, playing itself), the title, facts down the left and the
-// problem and goal on the right; then the finished app; then, in the order it was made, the
-// brand research, the keywords, the structure, the colours, the design decisions (a full-bleed
-// dark section) and a wall of the process under a magnifying glass. Near-white page, section
-// titles kept for screen readers only, dotted rules between sections. [brackets] are details
-// only she has.
+// Camera AI Chat Assistant: the hand-built case study, in the same quiet frame as the Kia EV9
+// page (near-white, titles kept for screen readers only, dotted rules between sections) but in
+// its own order. The app is rebuilt in code and plays itself in the hero, and every process
+// section is an animated piece made from Manasvi's own files. Copy in gold (class "draft") is
+// suggested and needs her review; [brackets] are details only she has.
 import '@fontsource-variable/raleway';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/700.css';
 import CaseLayout from '../../components/CaseLayout.astro';
 import AppDemo from '../../components/camera/AppDemo.astro';
 import MindMap, { type Branch } from '../../components/case/MindMap.astro';
-import Loupe from '../../components/case/Loupe.astro';
 import { PROJECTS } from '../../data/projects';
 
 const live = PROJECTS.filter((p) => p.status === 'live');
@@ -23,21 +20,49 @@ const A = '/work/camera-ai';
 
 const sections = [
   { id: 'overview', nav: 'Overview' },
-  { id: 'problem', nav: 'Problem' },
-  { id: 'final', nav: 'Final design' },
-  { id: 'brand', nav: 'Brand research' },
+  { id: 'why', nav: 'Why a Yashica' },
   { id: 'keywords', nav: 'Keywords' },
-  { id: 'ia', nav: 'Information architecture' },
-  { id: 'colour', nav: 'Colour' },
-  { id: 'decisions', nav: 'Design decisions' },
-  { id: 'process', nav: 'Process' },
+  { id: 'directions', nav: 'Three directions' },
+  { id: 'first-round', nav: 'First round' },
+  { id: 'structure', nav: 'Structure' },
+  { id: 'chat', nav: 'The chat screen' },
+  { id: 'screens', nav: 'Every screen size' },
+  { id: 'system', nav: 'Design system' },
 ];
 
 const mood = Array.from({ length: 10 }, (_, k) => `${A}/mood/m${k + 1}.webp`);
+// the moodboard reel uses different images from the keyword cards above it: the rest of
+// Manasvi's keyword collages (c*) and public-domain / CC0 photos from Wikimedia Commons (w*)
+const reel = [
+  ...Array.from({ length: 8 }, (_, k) => `${A}/mood/c${k + 1}.webp`),
+  ...Array.from({ length: 9 }, (_, k) => `${A}/mood/w${k + 1}.webp`),
+];
+const reelRows = [reel.filter((_, k) => k % 2 === 0), reel.filter((_, k) => k % 2 === 1)];
 // Yashica brand research: ads, manuals and product shots from the "Object & brand" boards
 // bento order: a is the 2×2 feature tile, h and k are wide
 const brand = [2, 6, 7, 5, 10, 8, 11, 1, 3, 4, 9].map((k) => `${A}/brand/y${k}.webp`);
 
+// the three chat directions, each three screens: landing, the camera, a conversation
+const directions = [
+  { key: 'Technical Precision', id: 'tp' },
+  { key: 'Atmosphere', id: 'at' },
+  { key: 'Moody', id: 'mo' },
+];
+const ia: Branch = { t: 'Homepage', kids: [
+  { t: 'Chat interface', kids: [{ t: 'Message input' }, { t: 'Chatbot response' }, { t: 'Media attachments' }, { t: 'In-chat editing' }] },
+  { t: 'Discovery page', kids: [{ t: 'Camera specs' }, { t: 'Suggested topics' }, { t: 'Film techniques and tips' }] },
+  { t: 'Chat history', kids: [{ t: 'Past chats' }, { t: 'Resume session' }, { t: 'New chat' }] },
+  { t: 'Photo gallery', kids: [{ t: 'All uploads' }, { t: 'Filter by roll or date' }, { t: 'Single photo view', kids: [{ t: 'EXIF and shot notes' }, { t: 'Ask about this photo' }] }] },
+] };
+// the chat screen: a note for each element, on a hairline from it, on a hairline from the element, above the
+// screen for the top half and below it for the bottom half
+const callouts = [
+  { t: 'A title for every conversation', target: '.chat .topic' },
+  { t: 'The part, in navy line work', target: '.chat .illo img' },
+  { t: 'A quiet dot for the assistant', target: '.chat .msg.bot .ldot' },
+  { t: 'Ties the question to the camera', target: '.chat [data-wire-to]' },
+  { t: 'Text, links, photos, files or video', target: '.input' },
+];
 // final screens from WK12, by size; each column of the wall scrolls one size
 const fin = {
   d: ['25580', '25658', '25746', '25858', '25905'],
@@ -50,30 +75,7 @@ const wall: { kind: 'd' | 't' | 'm'; ids: string[] }[] = [
   { kind: 't', ids: fin.t },
   { kind: 'm', ids: [...fin.m.slice(2), ...fin.m.slice(0, 2)] },
   { kind: 'd', ids: [...fin.d.slice(2), ...fin.d.slice(0, 2)] },
-];
-
-const ia: Branch = { t: 'Homepage', kids: [
-  { t: 'Chat interface', kids: [{ t: 'Message input' }, { t: 'Chatbot response' }, { t: 'Media attachments' }, { t: 'In-chat editing' }] },
-  { t: 'Discovery page', kids: [{ t: 'Camera specs' }, { t: 'Suggested topics' }, { t: 'Film techniques and tips' }] },
-  { t: 'Chat history', kids: [{ t: 'Past chats' }, { t: 'Resume session' }, { t: 'New chat' }] },
-  { t: 'Photo gallery', kids: [{ t: 'All uploads' }, { t: 'Filter by roll or date' }, { t: 'Single photo view', kids: [{ t: 'EXIF and shot notes' }, { t: 'Ask about this photo' }] }] },
-] };
-
-const colors = [
-  { hex: '#2A356F', name: 'Primary' },
-  { hex: '#EE1C26', name: 'Secondary' },
-  { hex: '#F9F9F9', name: 'Background' },
-  { hex: '#FCFDFF', name: 'Surface' },
-];
-
-// design decisions: notes on the chat screen, each on a hairline from the element, above the
-// screen for the top half and below it for the bottom half
-const callouts = [
-  { t: 'A title for every conversation', target: '.chat .topic' },
-  { t: 'The part, in navy line work', target: '.chat .illo img' },
-  { t: 'A quiet dot for the assistant', target: '.chat .msg.bot .ldot' },
-  { t: 'Ties the question to the camera', target: '.chat [data-wire-to]' },
-  { t: 'Text, links, photos, files or video', target: '.input' },
+  { kind: 't', ids: [...fin.t.slice(3), ...fin.t.slice(0, 3)] },
 ];
 const icons = [
   { n: 'Menu', d: '<path d="M3 6h18M3 12h18M3 18h18" />' },
@@ -83,12 +85,9 @@ const icons = [
   { n: 'Video', d: '<rect x="3" y="7" width="13" height="10" rx="2" /><path d="m16 11 5-3v8l-5-3" />' },
   { n: 'Send', d: '<path d="M12 19V5M6 11l6-6 6 6" />', send: true },
 ];
-
-// the process wall: the first round, the three chat directions and the moodboards
-const directions = ['tp', 'at', 'mo'].flatMap((d) => [1, 2, 3].map((n) => `${A}/concepts/${d}-${n}.webp`));
-const collages = Array.from({ length: 8 }, (_, k) => `${A}/mood/c${k + 1}.webp`);
 // [link to the full process book]
 const book = '';
+const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'Background'], ['#FCFDFF', 'Surface']];
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
@@ -106,44 +105,35 @@ const book = '';
         <div><dt>Course</dt><dd>Interaction Design 2</dd></div>
         <div><dt>Tools</dt><dd>Figma</dd></div>
       </dl>
-      <div id="problem" class="pair">
-        <div>
-          <span class="label">Problem</span>
-          <p>Film photography has a steep learning curve with expensive consequences: every frame costs money to shoot and develop, and you can’t see the results right away.</p>
+      <div class="aims">
+        <p class="hook">Supporting users in taking film photos that align with their artistic vision and give them the most clear visuals once developing the film.</p>
+        <div class="goals">
+          <div><span class="label">Technical</span><p>Training the user to “see in bokeh.”</p></div>
+          <div><span class="label">Non-technical</span><p>Capturing the feeling over the facts.</p></div>
         </div>
         <div>
-          <span class="label">Goal</span>
-          <p>Supporting users in taking film photos that align with their artistic vision and give them the most clear visuals once developing the film.</p>
+          <span class="label">Principles</span>
+          <ul class="principles">
+            <li>Visual clarity through simplistic design</li>
+            <li>Balance between feeling and fact</li>
+            <li>Continuity of atmosphere</li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="final" class="sec">
-    <h2>Final design</h2>
-    <article class="card" data-reveal>
-      <div class="app-frame"><AppDemo /></div>
-    </article>
-    <p class="desc">Ask about any part of the camera with text, a photo, a file or a video. Each answer points back to the exact control it’s about.</p>
-    <article class="card sizes" data-reveal aria-label="Final screens at desktop, tablet and phone sizes">
-      <div class="drift">
-        {wall.map((c, k) => (
-          <div class:list={['wcol', c.kind]} style={`--dur:${54 + k * 7}s`} data-dir={k % 2 ? 'down' : 'up'}>
-            <div class="wtrack">
-              {[...c.ids, ...c.ids].map((id) => <img src={`${A}/final/${c.kind}-${id}.webp`} alt="" loading="lazy" />)}
-            </div>
-          </div>
-        ))}
-      </div>
-    </article>
-    <p class="desc">The same field notebook at desktop, tablet and phone sizes, on a four-column grid with 20px margins and gutters.</p>
-  </section>
-
-  <section id="brand" class="sec">
-    <h2>Brand research</h2>
+  <section id="why" class="sec">
+    <h2>Why a Yashica</h2>
+    <div class="why-text">
+      <p>Film photography has a steep learning curve with expensive consequences: every frame costs money to shoot and develop. You can’t see your results immediately, so learning from mistakes is slow and expensive.</p>
+      <p class="draft">Yashica sold the Electro 35 as the camera that “has brains,” the first electronic camera, with over three million made in its first ten years. An assistant felt like the natural next step for a brand built on guiding the photographer.</p>
+      <p class="todo">[Why this camera: how you came to it and what drew you to it. One or two lines.]</p>
+    </div>
     <div class="brandwall" data-reveal>
       {brand.map((b, k) => <img src={b} alt="" loading="lazy" style={`--k:${k}; grid-area:${'abcdefghijk'[k]}`} />)}
     </div>
+    <p class="cap">Yashica ads, manuals and the Electro 35 line, from the brand research.</p>
   </section>
 
   <section id="keywords" class="sec">
@@ -166,76 +156,118 @@ const book = '';
     </div>
   </section>
 
-  <section id="ia" class="sec">
+  <figure class="bleed reel" data-cover aria-label="Keyword moodboard">
+    {reelRows.map((row, r) => (
+      <div class:list={['row', { rev: r === 1 }]}>
+        {[...row, ...row].map((m, k) => <img src={m} alt="" loading="lazy" style={`--h:${(k + r) % 3 === 0 ? 300 : 240}px`} />)}
+      </div>
+    ))}
+  </figure>
+
+  <section id="directions" class="sec">
+    <h2>Three directions for the chat</h2>
+  </section>
+  <div class="wide directions" data-cover data-reveal data-directions>
+    {directions.map((d) => (
+      <figure class="dir">
+        <figcaption><b>{d.key.toUpperCase()}</b></figcaption>
+        <div class="screen">
+          {[1, 2, 3].map((n) => <img src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />)}
+        </div>
+        <span class="steps">{[1, 2, 3].map(() => <i />)}</span>
+      </figure>
+    ))}
+  </div>
+  <p class="cap todo after-wide">[Which direction moved forward, and why. One line.]</p>
+
+  <section id="first-round" class="sec">
+    <h2>From a dark spec sheet to a field notebook</h2>
+    <div class="split" data-reveal data-split style="--x: 50%">
+      <AppDemo scene="home" still />
+      <div class="before"><img src={`${A}/explore/wk7-a-wide.webp`} alt="First round home screen" /></div>
+      <span class="handle" aria-hidden="true"><i>‹ ›</i></span>
+      <span class="tag l">WK7</span><span class="tag r">WK12</span>
+    </div>
+    <div class="split-notes" data-side="r">
+      <div class="note l">
+        <b>WK7 · First round</b>
+        <p class="draft">A photo of the camera on black, inside a red circle and a dial of shutter speeds. The menu reads like a spec sheet: Overview, Details, Technical Insights, Firmware.</p>
+      </div>
+      <div class="note r">
+        <b>WK12 · Final</b>
+        <p class="draft">The camera redrawn in navy line work on dotted paper. One greeting, one question field, and red dots on the parts you can ask about.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="structure" class="sec">
     <h2>Information architecture</h2>
     <MindMap tree={ia} label="Site map: the homepage branches into the chat interface, a discovery page, chat history and a photo gallery" />
   </section>
 
-  <section id="colour" class="sec">
-    <h2>Colour</h2>
-    <div class="palette" data-reveal>
-      <p class="todo">[Why navy and red, and what the paper tones are for]</p>
-      <div class="fields">
-        {colors.map((c, k) => (
-          <div class="field" style={`--c:${c.hex}; --k:${k}`}>
-            <span class="fill" />
-            <dl><dt>{c.name}</dt><dd>{c.hex}</dd></dl>
-          </div>
-        ))}
-      </div>
-    </div>
+  <section id="chat" class="sec">
+    <h2>The chat screen</h2>
+    <figure class="taken" data-anatomy>
+      <div class="shot"><AppDemo scene="chat" still /></div>
+      <svg class="lines" aria-hidden="true" />
+      {callouts.map((c, k) => <span class="callout" data-target={c.target} style={`--k:${k}`}>{c.t}</span>)}
+    </figure>
   </section>
 
-  <section id="decisions" class="bento" data-cover>
-    <div class="bento-in">
-      <h2>Design decisions</h2>
-      <!-- the chat screen on its own, with a hairline from each element to a note above or
-           below the screen -->
-      <figure class="lift" data-anatomy>
-        <div class="shot"><AppDemo scene="chat" still /></div>
-        <svg class="lines" aria-hidden="true" />
-        {callouts.map((c, k) => <span class="callout" data-target={c.target} style={`--k:${k}`}>{c.t}</span>)}
+  <figure class="bleed lens-moment" data-cover>
+    <div class="inner"><AppDemo scene="media" still /></div>
+  </figure>
+
+  <section id="screens" class="sec">
+    <h2>Every screen size</h2>
+  </section>
+  <figure class="bleed wall" data-cover aria-label="Final screens at desktop, tablet and phone sizes">
+    <div class="wall-in">
+      {wall.map((c, k) => (
+        <div class:list={['wcol', c.kind]} style={`--dur:${54 + k * 7}s`} data-dir={k % 2 ? 'down' : 'up'}>
+          <div class="wtrack">
+            {[...c.ids, ...c.ids].map((id) => <img src={`${A}/final/${c.kind}-${id}.webp`} alt="" loading="lazy" />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </figure>
+
+  <section id="system" class="sec">
+    <h2>Design system</h2>
+    <div class="bento" data-reveal>
+      <figure class="tile t-grid">
+        <div class="gridded">
+          <AppDemo scene="home" still />
+          <div class="grid-ov" aria-hidden="true">
+            <div class="gcols">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`} />)}</div>
+            <div class="grows">{[0, 1, 2, 3, 4].map((k) => <i style={`--k:${k}`} />)}</div>
+          </div>
+        </div>
+        <figcaption>4 columns · 5 rows · 20px margins and gutters</figcaption>
       </figure>
-
-      <div class="mosaic">
-        <figure class="tile t-grid" data-reveal aria-label="The layout grid: 4 columns, 5 rows, 20px margins and gutters">
-          <div class="gridded">
-            <AppDemo scene="home" still />
-            <div class="grid-ov" aria-hidden="true">
-              <div class="gcols">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`} />)}</div>
-              <div class="grows">{[0, 1, 2, 3, 4].map((k) => <i style={`--k:${k}`} />)}</div>
-            </div>
-          </div>
-        </figure>
-        <figure class="tile t-media" data-reveal>
-          <div class="media-crop"><AppDemo scene="media" still /></div>
-        </figure>
-        <figure class="tile t-type raleway" data-reveal>
-          <span class="aa">Aa</span>
-          <div class="ramp">{[30, 20, 15, 10].map((s) => <span style={`font-size:${s}px`}>Raleway</span>)}</div>
-        </figure>
-        <figure class="tile t-type plex" data-reveal>
-          <span class="aa">Aa</span>
-          <div class="ramp">{[30, 20, 15, 10].map((s) => <span style={`font-size:${s}px`}>IBM Plex Mono</span>)}</div>
-        </figure>
-        <figure class="tile t-icons" data-reveal aria-label="Icons: menu, link, photo, file, video, send">
-          {icons.map((ic, k) => (
-            <span class:list={['icon', { send: ic.send }]} style={`--k:${k}`}><svg viewBox="0 0 24 24" set:html={ic.d} /></span>
-          ))}
-        </figure>
+      {colors.map(([h, n], k) => (
+        <div class:list={['tile', 'sw', `t-c${k + 1}`]} style={`--c:${h};--k:${k}`} tabindex="0">
+          <span class="sw-info"><b>{n}</b><span>{h}</span></span>
+        </div>
+      ))}
+      <div class="tile ty raleway t-ral">
+        <div class="ty-name"><span class="aa">Aa</span><b>Raleway</b></div>
+        <div class="ramp">{[30, 20, 15, 10].map((s) => <span><em>{s}</em><span style={`font-size:${s}px`}>abcdefghijklmnopqrstuvwxyz</span></span>)}</div>
       </div>
+      <div class="tile ty plex t-plex">
+        <div class="ty-name"><span class="aa">Aa</span><b>IBM Plex Mono</b></div>
+        <div class="ramp">{[30, 20, 15, 10].map((s) => <span><em>{s}</em><span style={`font-size:${s}px`}>abcdefghijklmnopqrstuvwxyz</span></span>)}</div>
+      </div>
+      {icons.map((ic, k) => (
+        <div class:list={['tile', 'icon', `t-i${k + 1}`]} tabindex="0">
+          {ic.send
+            ? <span class="sendi"><svg viewBox="0 0 24 24" set:html={ic.d} /></span>
+            : <svg viewBox="0 0 24 24" set:html={ic.d} />}
+          <span class="icon-name">{ic.n}</span>
+        </div>
+      ))}
     </div>
-  </section>
-
-  <section id="process" class="sec bare">
-    <h2>Process</h2>
-    <Loupe class="wall-grid">
-      <div class="wall-left">
-        <img class="board" src={`${A}/explore/wk7-a-wide.webp`} alt="The first round: a dark spec-sheet home screen" loading="lazy" />
-        <div class="collages">{collages.map((c) => <img src={c} alt="" loading="lazy" />)}</div>
-      </div>
-      <div class="screens">{[...directions, ...mood.slice(0, 6)].map((f) => <img src={f} alt="" loading="lazy" />)}</div>
-    </Loupe>
   </section>
 
   <div slot="end" class="end">
@@ -261,46 +293,38 @@ const book = '';
   /* no visible section titles: the nav names the section, a dotted rule opens it. The
      titles stay in the page for screen readers */
   h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sec:not(.intro):not(.bare)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
+  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
   .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .cap { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .draft { color: #9a7420; }
   .todo { color: var(--muted); }
 
-  [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  [data-reveal].in { opacity: 1; translate: 0 0; }
-
-  /* overview: the facts down the left, problem and goal on the right */
+  /* overview: the facts down the left, the aim, goals and principles on the right */
   .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
   .facts { margin: 0; display: flex; flex-direction: column; }
   .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
   .facts div:first-child { border-top: 0; padding-top: 0; }
   .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
-  .pair { display: flex; flex-direction: column; gap: 40px; scroll-margin-top: 24px; }
-  .pair > div { display: flex; flex-direction: column; gap: 12px; }
-  .pair p { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
+  .aims { display: flex; flex-direction: column; gap: 40px; }
+  .hook { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .goals div, .aims > div:last-child { display: flex; flex-direction: column; gap: 10px; }
+  .goals p { margin: 0; font-size: 17px; line-height: 1.4; }
+  .principles { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 17px; line-height: 1.4; }
 
-  /* final design: the app playing itself, then every screen size drifting past */
-  .card { margin: 0; background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); }
-  .app-frame { border-radius: 10px; overflow: hidden; box-shadow: 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
-  .desc { margin: -4px 0 24px; padding: 0 clamp(14px, 2.2vw, 28px); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
-  @media (min-width: 1401px) { .desc { padding-right: calc(clamp(14px, 2.2vw, 28px) + (100% - 2 * clamp(14px, 2.2vw, 28px)) * 0.18); } }
-  .sizes { padding: 0; overflow: hidden; }
-  .drift { position: relative; height: min(70svh, 620px); overflow: hidden; mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); display: flex; justify-content: center; gap: 16px; }
-  .wcol { flex: none; }
-  .wcol.d { width: 300px; }
-  .wcol.t { width: 200px; }
-  .wcol.m { width: 112px; }
-  .wtrack { display: flex; flex-direction: column; gap: 16px; animation: drift var(--dur) linear infinite; }
-  .wcol[data-dir='down'] .wtrack { animation-direction: reverse; }
-  .wtrack img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 10px 30px rgba(17, 17, 17, 0.08); }
-  @keyframes drift { to { translate: 0 calc(-50% - 8px); } }
+  /* reveal on scroll (classes added by the script below) */
+  [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
 
-  /* brand research: the ads as one wall */
+  /* why a yashica: the brand research as a wall of ads */
+  .why-text { display: flex; flex-direction: column; gap: 14px; max-width: 64ch; }
+  .why-text p { margin: 0; font-size: 17px; line-height: 1.6; }
   .brandwall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 200px; gap: 12px; grid-template-areas: 'a a b c' 'a a d e' 'f g h h' 'i j k k'; }
-  .brandwall img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; opacity: 0; translate: 0 16px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s ease; transition-delay: calc(var(--k) * 0.06s), calc(var(--k) * 0.06s), 0s; }
+  .brandwall img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; opacity: 0; translate: 0 16px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s ease; transition-delay: calc(var(--k) * 0.08s), calc(var(--k) * 0.08s), 0s; }
   .brandwall.in img { opacity: 1; translate: 0 0; }
   .brandwall img:hover { scale: 1.03; }
 
-  /* keywords: two moods add up to the project's own term */
+  /* keyword equation */
   .equation { display: grid; grid-template-columns: 1fr auto 1fr auto 1.15fr; align-items: stretch; gap: 14px; }
   .op { align-self: center; font: 300 34px var(--font-mono); color: var(--muted); }
   .kw { position: relative; margin: 0; min-height: 360px; border-radius: 14px; overflow: hidden; background: #111; }
@@ -315,37 +339,113 @@ const book = '';
   .result b { font: 700 20px/1.2 'IBM Plex Mono', monospace; }
   .result p { margin: 0; font: 300 15px/1.5 'Raleway Variable', sans-serif; min-height: 7.5em; }
 
-  /* colour: the four colours as fields that fill from the bottom, the reason beside them */
-  .palette { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: end; }
-  .palette p { margin: 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
-  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .field { position: relative; aspect-ratio: 3 / 4.4; border-radius: 20px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
-  .fill { position: absolute; inset: 0; background: var(--c); scale: 1 0; transform-origin: bottom; transition: scale 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.2s + var(--k) * 0.12s); }
-  .palette.in .fill { scale: 1 1; }
-  .field dl { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); display: flex; flex-direction: column; gap: 2px; }
-  .field dt { font-size: 14px; font-weight: 500; }
-  .field dd { margin: 0; font: 11px var(--font-mono); color: var(--muted); }
+  /* full-bleed: break out of the column */
+  .bleed { width: 100vw; margin: 120px 0 0 calc(50% - 50vw); }
+  .reel { background: #0a0a0c; padding: 56px 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
+  .reel .row { display: flex; gap: 14px; width: max-content; animation: reel 70s linear infinite; align-items: center; }
+  .reel .row.rev { animation-direction: reverse; animation-duration: 80s; }
+  .reel img { height: var(--h); width: auto; border-radius: 6px; }
+  @keyframes reel { to { translate: -50% 0; } }
 
-  /* design decisions: a full-bleed dark section; the chat screen with its notes on hairlines,
-     then a mosaic of the system's parts, each moving a little */
-  .bento { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: 96px var(--gutter) 104px; background: #0a0a0c; color: #f2f2f0; scroll-margin-top: 0; }
-  .bento-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-  .lift { position: relative; margin: 0; padding: clamp(96px, 11vw, 150px) 0; border-radius: 24px; background: radial-gradient(70% 90% at 50% 45%, #1c2140, #0f0f12 70%); }
-  .shot { width: 62%; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5); }
-  .lift .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .lift .lines :global(path) { fill: none; stroke: rgba(242, 242, 240, 0.5); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.7s ease calc(0.3s + var(--k) * 0.2s); }
-  .lift .lines :global(circle) { fill: #f2f2f0; opacity: 0; transition: opacity 0.4s ease calc(0.3s + var(--k) * 0.2s); }
-  .lift.in .lines :global(path) { stroke-dashoffset: 0; }
-  .lift.in .lines :global(circle) { opacity: 1; }
-  .callout { position: absolute; white-space: nowrap; font-size: 12px; color: rgba(242, 242, 240, 0.72); translate: -50% 0; opacity: 0; transition: opacity 0.6s ease calc(0.9s + var(--k) * 0.2s); }
-  .lift.in .callout { opacity: 1; }
+  /* wider than the text column, narrower than the window */
+  .wide { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 32px 0 0 50%; translate: -50% 0; }
+  [data-reveal].wide { translate: -50% 24px; }
+  [data-reveal].wide.in { translate: -50% 0; }
+  .after-wide { margin-top: 16px; }
 
-  .mosaic { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
-  .tile { margin: 0; position: relative; overflow: hidden; border-radius: 20px; background: #151518; display: flex; flex-direction: column; justify-content: center; }
-  .t-grid { grid-column: 1 / 9; padding: clamp(14px, 2vw, 28px); }
-  .t-media { grid-column: 9 / 13; }
-  .t-type { grid-column: span 6; flex-direction: row; align-items: center; gap: 32px; padding: 28px 32px; min-height: 220px; }
-  .t-icons { grid-column: 1 / 13; flex-direction: row; justify-content: space-around; align-items: center; padding: 36px 24px; }
+  /* three directions: each one steps through its screens */
+  .directions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .dir { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .dir figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .dir figcaption b { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--muted); }
+  .dir figcaption span { font-size: 12px; color: var(--muted); }
+  .screen { position: relative; aspect-ratio: 1728 / 1117; border-radius: 10px; overflow: hidden; background: #111; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.02; transition: opacity 0.9s ease, scale 2.6s ease; }
+  .screen img.on { opacity: 1; scale: 1; }
+  .steps { display: flex; gap: 6px; }
+  .steps i { height: 1px; flex: 1; background: var(--hair); transition: background 0.4s; }
+  .steps i.on { background: var(--ink); }
+
+  /* first round: a split you move with the cursor */
+  .split { position: relative; border-radius: 14px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+  .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .before img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .split.ease .before, .split.ease .handle { transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+  .handle i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--ink); font: 13px var(--font-mono); font-style: normal; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
+  .tag { position: absolute; top: 14px; padding: 5px 10px; border-radius: 6px; font: 12px var(--font-mono); background: rgba(255, 255, 255, 0.9); color: var(--ink); }
+  .tag.l { left: 14px; }
+  .tag.r { right: 14px; }
+  .split-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .note { display: flex; flex-direction: column; gap: 6px; transition: opacity 0.4s ease; }
+  .note b { font: 11px/1.4 var(--font-mono); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .note p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .split-notes[data-side='l'] .note.r, .split-notes[data-side='r'] .note.l { opacity: 0.3; }
+
+  /* the chat screen on a grey panel, a hairline from each element to a note above or below it */
+  .taken { position: relative; margin: 0; padding: clamp(96px, 11vw, 150px) 0; border-radius: 20px; background: var(--panel); }
+  .shot { width: 62%; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
+  .taken .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .taken .lines :global(path) { fill: none; stroke: rgba(17, 17, 20, 0.45); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.7s ease calc(0.3s + var(--k) * 0.2s); }
+  .taken .lines :global(circle) { fill: var(--ink); opacity: 0; transition: opacity 0.4s ease calc(0.3s + var(--k) * 0.2s); }
+  .taken.in .lines :global(path) { stroke-dashoffset: 0; }
+  .taken.in .lines :global(circle) { opacity: 1; }
+  .callout { position: absolute; white-space: nowrap; font-size: 12px; color: var(--muted); translate: -50% 0; opacity: 0; transition: opacity 0.6s ease calc(0.9s + var(--k) * 0.2s); }
+  .taken.in .callout { opacity: 1; }
+
+  .lens-moment { background: var(--paper); }
+  .lens-moment .inner { max-width: 1440px; margin: 0 auto; }
+
+  /* every screen size: columns of the final screens drifting past, like a wall of prints */
+  .wall { position: relative; height: min(92svh, 900px); overflow: hidden; background: var(--panel); mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+  .wall-in { position: absolute; inset: 0 50%; display: flex; justify-content: center; gap: 20px; }
+  .wcol { flex: none; overflow: visible; }
+  .wcol.d { width: 400px; }
+  .wcol.t { width: 270px; }
+  .wcol.m { width: 150px; }
+  .wtrack { display: flex; flex-direction: column; gap: 20px; animation: wall var(--dur) linear infinite; }
+  .wcol[data-dir='down'] .wtrack { animation-direction: reverse; }
+  .wtrack img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 10px 30px rgba(17, 17, 17, 0.08); }
+  .wcol.m img { border-radius: 16px; }
+  @keyframes wall { to { translate: 0 calc(-50% - 10px); } }
+
+  /* design system: one tile per element */
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; grid-template-areas:
+    'g g g g c1 c2'
+    'g g g g c3 c4'
+    'r r r r r r'
+    'p p p p p p'
+    'i1 i2 i3 i4 i5 i6'; }
+  .tile { position: relative; margin: 0; border-radius: 20px; background: var(--panel); overflow: hidden; }
+  .t-grid { grid-area: g; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .t-grid figcaption { font: 11px var(--font-mono); color: var(--muted); }
+  .t-c1 { grid-area: c1; } .t-c2 { grid-area: c2; } .t-c3 { grid-area: c3; } .t-c4 { grid-area: c4; }
+  .t-ral { grid-area: r; } .t-plex { grid-area: p; }
+  .t-i1 { grid-area: i1; } .t-i2 { grid-area: i2; } .t-i3 { grid-area: i3; } .t-i4 { grid-area: i4; } .t-i5 { grid-area: i5; } .t-i6 { grid-area: i6; }
+
+  .sw { min-height: 120px; box-shadow: inset 0 0 0 1px var(--hair); background: linear-gradient(var(--c), var(--c)) bottom / 100% 0% no-repeat, var(--panel); transition: background-size 1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k) * 0.15s); outline: none; }
+  .in .sw { background-size: 100% 100%; }
+  .sw-info { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.92); font-size: 12px; opacity: 0; translate: 0 6px; transition: opacity 0.25s ease, translate 0.25s ease; }
+  .sw-info span { font: 11px var(--font-mono); color: var(--muted); }
+  .sw:hover .sw-info, .sw:focus-visible .sw-info { opacity: 1; translate: 0 0; }
+
+  .ty { display: flex; align-items: center; gap: 32px; padding: 24px 28px; color: var(--navy); }
+  .ty-name { flex: 0 0 170px; display: flex; flex-direction: column; gap: 6px; }
+  .ty .aa { font-size: 88px; line-height: 1; }
+  .ty b { font-size: 15px; font-weight: 400; }
+  .ramp { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .ramp > span { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+  .ramp em { flex: 0 0 22px; font: 11px var(--font-mono); font-style: normal; color: var(--muted); }
+  .raleway { font-family: 'Raleway Variable', sans-serif; }
+  .plex { font-family: 'IBM Plex Mono', monospace; }
+
+  .icon { aspect-ratio: 1; display: grid; place-items: center; outline: none; }
+  .icon svg { width: 30px; height: 30px; fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sendi { width: 36px; height: 36px; display: grid; place-items: center; background: var(--navy); border-radius: 3px; }
+  .sendi svg { width: 20px; height: 20px; stroke: #fff; }
+  .icon-name { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font: 10px var(--font-mono); color: var(--muted); opacity: 0; transition: opacity 0.25s ease; }
+  .icon:hover .icon-name, .icon:focus-visible .icon-name { opacity: 1; }
+
   .gridded { position: relative; border-radius: 8px; overflow: hidden; }
   /* the layout grid in the design's own units: 20px margins and gutters on a 1200 × 760 screen */
   .grid-ov { position: absolute; inset: calc(20 / 760 * 100%) calc(20 / 1200 * 100%); pointer-events: none; }
@@ -356,35 +456,6 @@ const book = '';
   .grows i { background: rgba(42, 53, 111, 0.08); box-shadow: inset 0 1px rgba(42, 53, 111, 0.4), inset 0 -1px rgba(42, 53, 111, 0.4); transform-origin: left; animation: grow 8s ease-in-out infinite; animation-delay: calc(var(--k) * 0.12s); }
   @keyframes gcol { 0%, 4% { scale: 1 0; opacity: 1; } 18%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
   @keyframes grow { 0%, 24% { scale: 0 1; opacity: 1; } 38%, 82% { scale: 1 1; opacity: 1; } 94%, 100% { scale: 1 1; opacity: 0; } }
-  /* the shared photo and the lens from the media screen, cropped to its right-hand side */
-  .media-crop { position: relative; height: 100%; min-height: 320px; overflow: hidden; }
-  .media-crop > :global(*) { position: absolute; top: 0; right: 0; width: 200%; animation: pan 14s ease-in-out infinite alternate; }
-  @keyframes pan { from { translate: 0 0; } to { translate: 0 -12%; } }
-  .t-type .aa { font-size: clamp(72px, 7vw, 108px); line-height: 1; color: #f2f2f0; }
-  .ramp { display: flex; flex-direction: column; gap: 6px; color: rgba(242, 242, 240, 0.75); }
-  .ramp span { white-space: nowrap; line-height: 1.15; opacity: 0; translate: 8px 0; transition: opacity 0.5s ease, translate 0.5s ease; }
-  .t-type.in .ramp span { opacity: 1; translate: 0 0; }
-  .t-type.in .ramp span:nth-child(2) { transition-delay: 0.12s; }
-  .t-type.in .ramp span:nth-child(3) { transition-delay: 0.24s; }
-  .t-type.in .ramp span:nth-child(4) { transition-delay: 0.36s; }
-  .raleway { font-family: 'Raleway Variable', sans-serif; }
-  .plex { font-family: 'IBM Plex Mono', monospace; }
-  .icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; animation: nudge 6s ease-in-out calc(var(--k) * 0.5s) infinite; }
-  .icon svg { width: 30px; height: 30px; fill: none; stroke: #f2f2f0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .icon.send { background: #f2f2f0; }
-  .icon.send svg { width: 22px; stroke: var(--navy); }
-  @keyframes nudge { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -6px; } 90% { translate: 0 0; } }
-
-  /* process: the first round and the moodboards on the left, the three directions and more
-     mood on the right, under a magnifying glass */
-  .sec.bare::before { display: none; }
-  :global(.wall-grid) { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
-  .wall-left { display: flex; flex-direction: column; gap: 8px; }
-  .board { width: 100%; height: auto; border-radius: 8px; }
-  .collages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .collages img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
-  .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .screens img { width: 100%; aspect-ratio: 1728 / 1117; object-fit: cover; border-radius: 4px; }
 
   /* the page closes on one line: the process book on the left, the next project on the right */
   .end { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -394,33 +465,45 @@ const book = '';
   .book.todo { color: var(--muted); }
   .to-next { font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; text-decoration: none; text-align: right; }
 
-  @media (max-width: 860px) {
-    .top, .palette { grid-template-columns: 1fr; }
-    .fields { grid-template-columns: 1fr 1fr; }
-    .equation { grid-template-columns: 1fr; }
-    .op { justify-self: center; }
-    .brandwall { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; grid-template-areas: 'a a' 'a a' 'b c' 'd e' 'f g' 'h h' 'i j' 'k k'; }
-    .mosaic { grid-template-columns: 1fr; }
-    .mosaic > .tile { grid-column: auto; }
-    .callout, .lift .lines { display: none; }
-    .shot { width: 88%; }
-    :global(.wall-grid) { grid-template-columns: 1fr; }
-    .wcol.d { width: 220px; }
-    .wcol.t { width: 150px; }
-    .wcol.m { width: 90px; }
-  }
   @media (max-width: 720px) {
+    .brandwall { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; grid-template-areas: 'a a' 'a a' 'b c' 'd e' 'f g' 'h h' 'i j' 'k k'; }
     :global(header.hero) { height: auto; min-height: 0; }
     .hero { padding: 84px 16px 32px; }
+    .wcol.d { width: 260px; }
+    .wcol.t { width: 180px; }
+    .wcol.m { width: 100px; }
+    .wall-in, .wtrack { gap: 12px; }
+  }
+  @media (max-width: 860px) {
+    .equation { grid-template-columns: 1fr; }
+    .op { justify-self: center; }
+    .directions, .split-notes { grid-template-columns: 1fr; }
+    .top, .goals { grid-template-columns: 1fr; }
+    .callout, .taken .lines { display: none; }
+    .shot { width: 88%; }
+    .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas:
+      'g g g g'
+      'c1 c1 c2 c2'
+      'c3 c3 c4 c4'
+      'r r r r'
+      'p p p p'
+      'i1 i2 i3 i4'
+      'i5 i6 . .'; }
+    .ty { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .ty-name { flex: none; }
+    .ramp > span { white-space: normal; overflow-wrap: anywhere; }
+    .sw-info { opacity: 1; translate: 0 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
-    .wtrack, .gcols i, .grows i, .fade img, .icon, .media-crop > :global(*) { animation: none; }
+    [data-reveal].wide { translate: -50% 0; }
+    .reel .row, .wtrack, .gcols i, .grows i, .fade img { animation: none; }
     .fade img:first-child { opacity: 1; }
-    .brandwall img, .ramp span { opacity: 1; translate: none; }
-    .fill { scale: 1 1; transition: none; }
+    .brandwall img { opacity: 1; translate: none; }
+    .sw { background-size: 100% 100%; transition: none; }
   }
 </style>
+
 <style is:global>
   /* the page transition from the Work tile (see WorkGrid): the tile grows into the app window
      while the camera glides to its place in it, and the navy hero fades in around them */
@@ -443,11 +526,17 @@ const book = '';
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  // reveal pieces as they scroll into view; remember which are on screen for the loops
   const onScreen = new WeakSet<Element>();
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (e.isIntersecting) { e.target.classList.add('in'); onScreen.add(e.target); }
-      else onScreen.delete(e.target);
+      else {
+        onScreen.delete(e.target);
+        // pieces marked data-replay play again every time they come back into view
+        if (e.target.hasAttribute('data-replay') && !reduced) e.target.classList.remove('in');
+      }
     }
   }, { threshold: 0.2 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
@@ -463,7 +552,46 @@ const book = '';
     for (const ch of text) { p.textContent += ch; await sleep(18); }
   });
 
-  // design decisions: a hairline from each element of the chat screen to its note, above the
+  // three directions: each steps through its three screens, a beat apart from the others
+  document.querySelectorAll<HTMLElement>('[data-directions]').forEach((box) => {
+    [...box.querySelectorAll('.dir')].forEach(async (dir, n) => {
+      const imgs = [...dir.querySelectorAll('.screen img')];
+      const ticks = [...dir.querySelectorAll('.steps i')];
+      const show = (k: number) => {
+        imgs.forEach((im, j) => im.classList.toggle('on', j === k));
+        ticks.forEach((t, j) => t.classList.toggle('on', j <= k));
+      };
+      show(reduced ? 2 : 0);
+      if (reduced) return;
+      await sleep(n * 700);
+      for (let k = 0; ; k = (k + 1) % 3) {
+        await whenVisible(box);
+        show(k);
+        await sleep(k === 2 ? 4200 : 2400);
+      }
+    });
+  });
+
+  // first round: the divider follows the cursor (or a finger); the note for the side that
+  // fills more of the frame comes forward
+  document.querySelectorAll<HTMLElement>('[data-split]').forEach((box) => {
+    const notes = box.parentElement!.querySelector<HTMLElement>('.split-notes');
+    const set = (x: number) => {
+      const pct = Math.min(96, Math.max(4, x));
+      box.style.setProperty('--x', `${pct}%`);
+      if (notes) notes.dataset.side = pct >= 50 ? 'l' : 'r';
+    };
+    const fromEvent = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width) * 100);
+    };
+    box.addEventListener('pointermove', (e) => { box.classList.remove('ease'); fromEvent(e); });
+    box.addEventListener('pointerdown', (e) => { box.classList.add('ease'); fromEvent(e); });
+    set(50);
+    notes && (notes.dataset.side = 'both');
+  });
+
+  // the chat screen: a hairline from each element of the chat screen to its note, above the
   // screen for elements in its top half and below it for the bottom half; the notes are
   // spread out along each edge so they never overlap
   document.querySelectorAll<HTMLElement>('[data-anatomy]').forEach((fig) => {
