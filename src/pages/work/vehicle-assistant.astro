@@ -105,7 +105,7 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   ] },
   { t: 'Settings', kids: [{ t: 'Privacy controls' }, { t: 'Monitoring sensitivity' }, { t: 'Navigation integration' }] },
 ] };
-type Pill = { t: string; d: number; x: number; y: number; w: number; px?: number; py?: number; k: number };
+type Pill = { t: string; d: number; x: number; y: number; w: number; px?: number; py?: number; k: number; i: number };
 const pills: Pill[] = [];
 {
   const ROW = 36, GROUP = 14, H = 28;
@@ -115,11 +115,12 @@ const pills: Pill[] = [];
   walk(ia, 0);
   const colX = widest.reduce<number[]>((xs, w, d) => [...xs, d ? xs[d - 1] + widest[d - 1] + 72 : 0], []);
   let row = 0;
-  const place = (n: Branch, d: number, parent?: Pill): number => {
-    const me: Pill = { t: n.t, d, x: colX[d], y: 0, w: wOf(n.t, d), k: pills.length };
+  // i: position among its siblings, so each family arrives one after another
+  const place = (n: Branch, d: number, parent?: Pill, i = 0): number => {
+    const me: Pill = { t: n.t, d, x: colX[d], y: 0, w: wOf(n.t, d), k: pills.length, i };
     pills.push(me);
     if (n.kids) {
-      const ys = n.kids.map((c, i) => { if (d === 0 && i) row += GROUP / ROW; return place(c, d + 1, me); });
+      const ys = n.kids.map((c, i) => { if (d === 0 && i) row += GROUP / ROW; return place(c, d + 1, me, i); });
       me.y = (ys[0] + ys[ys.length - 1]) / 2;
     } else me.y = row++ * ROW + H / 2;
     if (parent) { me.px = parent.x + parent.w; }
@@ -230,13 +231,13 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     <div class="mind" data-grow>
       <svg viewBox={`-2 -2 ${iaW} ${iaH}`} role="img" aria-label="Site map: the HMI concept branches into pre-drive setup, active monitoring, interventions, post-drive and settings">
         {pills.filter((p) => p.px !== undefined).map((p) => (
-          <g class="twig" style={`--d:${p.d}; --k:${p.k}`}>
+          <g class="twig" style={`--d:${p.d}; --i:${p.i}`}>
             <path d={curve(p)} />
             <circle cx={p.px} cy={p.py} r="2" /><circle cx={p.x} cy={p.y} r="2" />
           </g>
         ))}
         {pills.map((p) => (
-          <g class:list={['pill', `d${Math.min(p.d, 2)}`]} style={`--d:${p.d}; --k:${p.k}`} transform={`translate(${p.x} ${p.y - 14})`}>
+          <g class:list={['pill', `d${Math.min(p.d, 2)}`]} style={`--d:${p.d}; --i:${p.i}`} transform={`translate(${p.x} ${p.y - 14})`}>
             <rect width={p.w} height="28" rx="14" />
             <text x={p.w / 2} y="18.5">{p.t}</text>
           </g>
@@ -487,12 +488,13 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .pill.d0 text { fill: #fbfbfd; font-weight: 500; }
   .pill.d1 rect { fill: #dcdce0; stroke: none; }
   .pill.d2 text { fill: #55555a; }
-  /* timing: the concept lights up, then level d grows from 0.6s + 1.2s × (d - 1): its lines
-     draw out for 0.9s and its pills arrive as the lines land */
-  .mind.in .pill { opacity: 1; transition: opacity 0.5s ease calc(var(--d) * 1.2s + 0.3s + var(--k) * 0.025s); }
-  .mind.in .pill.d0 { transition-delay: 0s; animation: light 1.6s ease 0.1s; }
-  .mind.in .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 1.2s - 0.6s + var(--k) * 0.025s); }
-  .mind.in .twig circle { opacity: 1; transition: opacity 0.3s ease calc(var(--d) * 1.2s + var(--k) * 0.025s); } /* the dots land with the line */
+  /* timing: the concept lights up, then each level grows 1.8s after the one before; within
+     a family the lines draw out one after another (0.18s apart) over 1.2s, and each pill
+     arrives as its line lands, so the map builds up branch by branch */
+  .mind.in .pill { opacity: 1; transition: opacity 0.6s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); }
+  .mind.in .pill.d0 { transition-delay: 0s; animation: light 1.8s ease 0.1s; }
+  .mind.in .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 1.8s - 1.5s + var(--i) * 0.18s); }
+  .mind.in .twig circle { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); } /* the dots land with the line */
   @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
   /* outcome */
