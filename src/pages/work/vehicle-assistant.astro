@@ -23,6 +23,7 @@ const sections = [
   { id: 'final', nav: 'Final design' },
   { id: 'landscape', nav: 'Competitive analysis' },
   { id: 'ia', nav: 'Information architecture' },
+  { id: 'colour', nav: 'Colour' },
   { id: 'decisions', nav: 'Design decisions' },
   { id: 'outcome', nav: 'Outcome' },
 ];
@@ -66,8 +67,8 @@ const D = `${A}/detail`; // close-ups of single UI elements, cropped from 2x exp
 // the pieces that lift out of the a2 dashboard: where they sit on it (2560 × 808 px), how
 // far they travel (in % of the stage's width) and how much they grow
 const pops = [
-  { img: 'prompt', note: 'In the line of sight', side: 'l', x: 744, y: 236, w: 392, tx: -9, ty: -7, s: 1.4 },
-  { img: 'options', note: 'It asks before it acts', side: 'r', x: 1188, y: 88, w: 560, tx: 3, ty: -5, s: 1.3 },
+  { img: 'prompt', note: 'In the line of sight', side: 't', x: 744, y: 236, w: 392, tx: -9, ty: -7, s: 1.4 },
+  { img: 'options', note: 'It asks before it acts', side: 't', x: 1188, y: 88, w: 560, tx: 3, ty: -5, s: 1.3 },
   { img: 'dock', note: 'Always in reach', side: 'b', x: 1180, y: 684, w: 1356, tx: -3, ty: 6, s: 1.08 },
 ];
 // hero: the moment each state kicks in, cross-fading on a loop
@@ -255,6 +256,21 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     </div>
   </section>
 
+  <section id="colour" class="sec">
+    <h2>Colour</h2>
+    <div class="palette" data-reveal>
+      <p>Colour is closely tied to how we feel, so each state gets the opposite of the driver’s mood to balance it out. Someone sad sees yellow, not blue.</p>
+      <div class="fields">
+        {swatches.map((w, k) => (
+          <div class="field" style={`--a:${w.from}; --b:${w.to}; --k:${k}`}>
+            <span class="glow" />
+            <dl><dt>{w.name}</dt><dd>{w.feel}</dd><dd class="gets">{w.gets}</dd></dl>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section id="decisions" class="bento" data-cover>
     <div class="bento-in">
       <h2>Design decisions</h2>
@@ -272,37 +288,46 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
         </div>
       </div>
 
-      <div class="tiles">
+      <div class="row3">
+        <figure class="tile t-small t-stress" data-reveal>
+          <img src={`${D}/stress.webp`} alt="Stress over the last 20 minutes: rising" loading="lazy" />
+          <span class="ping" aria-hidden="true" />
+        </figure>
+        <figure class="tile t-small t-breathe" data-reveal data-breathe aria-label="Guided breathing: the ring fills as the driver breathes in and out">
+          <div class="breathe">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="track" cx="60" cy="60" r="54" />
+              <circle class="sweep" cx="60" cy="60" r="54" />
+            </svg>
+            <i class="ripple1" /><i class="ripple2" /><i class="ripple3" />
+            <span class="core"><b>Breathe in</b><em>4</em></span>
+          </div>
+        </figure>
+        <figure class="tile t-small t-dashcam" data-reveal>
+          <img src={`${D}/dashcam.webp`} alt="Dashcam: clip saved, nothing is sent without your OK" loading="lazy" />
+          <span class="rec" aria-hidden="true" />
+          <span class="scan" aria-hidden="true" />
+        </figure>
+      </div>
+
+      <div class="row2">
         <figure class="tile t-dual zones" data-reveal data-dual>
           <div class="dual-img">
             <img src={`${A}/s00.webp`} alt="Driver display (easy to view) and centre display (easy to touch)" loading="lazy" />
             <span class="half l"><b>Easy to view</b></span><span class="half r"><b>Easy to touch</b></span>
           </div>
         </figure>
-        <figure class="tile t-summary" data-reveal>
-          <img src={`${D}/summary.webp`} alt="Arrival summary: You made it" loading="lazy" />
-        </figure>
-        <figure class="tile t-speed" data-reveal data-speedo aria-label="The speed turns red once it passes the 65 limit">
-          <div class="speedo"><b>64</b><span>mph</span></div>
-          <span class="limit">65</span>
-        </figure>
-        <figure class="tile t-breathe" data-reveal>
-          <img src={`${D}/breathe.webp`} alt="Breathing exercise: Breathe in, 3" loading="lazy" />
-          <span class="breath" aria-hidden="true" />
+        <figure class="tile t-reply" data-reveal data-reply aria-label="Voice request and the assistant's reply">
+          <p class="said">“Can you call the cops on the guy that just cut me off?”</p>
+          <div class="wave" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i style={`--k:${k}`} />)}</div>
+          <div class="answer">
+            <span class="dot" />
+            <p data-text="I saved the last 60 seconds from the dashcam. Let’s slow down first. I can contact the authorities now, or file a report after the drive.">I saved the last 60 seconds from the dashcam. Let’s slow down first. I can contact the authorities now, or file a report after the drive.</p>
+            <div class="acts"><span>Contact authorities</span><span>Report later</span></div>
+          </div>
         </figure>
       </div>
 
-      <div class="palette" data-reveal>
-        <p>Colour is closely tied to how we feel, so each state gets the opposite of the driver’s mood to balance it out. Someone sad sees yellow, not blue.</p>
-        <div class="fields">
-          {swatches.map((w, k) => (
-            <div class="field" style={`--a:${w.from}; --b:${w.to}; --k:${k}`}>
-              <span class="glow" />
-              <dl><dt>{w.name}</dt><dd>{w.feel}</dd><dd class="gets">{w.gets}</dd></dl>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   </section>
 
@@ -441,7 +466,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .bento-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
   .bento h2 { border-top-color: rgba(242, 242, 240, 0.85); }
   /* the lift: the dashboard dims and its key pieces rise off it, larger, with a note each */
-  .lift { padding: clamp(60px, 9vw, 130px) 0 clamp(80px, 11vw, 160px); border-radius: 24px; background: radial-gradient(70% 90% at 50% 45%, #1b1730, #0f0f12 70%); }
+  .lift { padding: clamp(90px, 12vw, 180px) 0 clamp(80px, 11vw, 160px); border-radius: 24px; background: radial-gradient(70% 90% at 50% 45%, #1b1730, #0f0f12 70%); }
   .lift-stage { position: relative; width: 74%; margin: 0 auto; aspect-ratio: 2560 / 808; container-type: inline-size; }
   .lift-base { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); transition: filter 1.2s ease; }
   .lift.in .lift-base { filter: brightness(0.45) saturate(0.8); }
@@ -451,43 +476,72 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   /* callouts: a hairline out from the piece, the note under the end of it */
   .pop figcaption { position: absolute; white-space: nowrap; font-size: calc(12px / var(--s)); color: rgba(242, 242, 240, 0.72); opacity: 0; transition: opacity 0.6s ease calc(1.3s + var(--k) * 0.25s); }
   .pop figcaption i { position: absolute; background: rgba(242, 242, 240, 0.45); transform-origin: inherit; }
-  /* the side callouts run out past the dashboard's edge, so their notes sit on clear ground */
-  .pop.l figcaption { right: 100%; top: 26%; margin-right: calc(20cqw / var(--s)); padding-top: calc(10px / var(--s)); text-align: right; }
-  .pop.l figcaption i { right: calc(-20cqw / var(--s)); top: 0; height: 1px; width: calc(100% + 20cqw / var(--s)); }
-  .pop.r figcaption { left: 100%; top: 30%; margin-left: calc(29cqw / var(--s)); padding-top: calc(10px / var(--s)); }
-  .pop.r figcaption i { left: calc(-29cqw / var(--s)); top: 0; height: 1px; width: calc(100% + 29cqw / var(--s)); }
+  /* above the top pieces (the note over the end of the line), below the dock */
+  .pop.t figcaption { bottom: 100%; left: 14%; margin-bottom: calc(8px / var(--s)); padding-bottom: calc(34px / var(--s)); }
+  .pop.t figcaption i { left: 0; bottom: 0; width: 1px; height: calc(26px / var(--s)); }
   .pop.b figcaption { top: 100%; left: 18%; margin-top: calc(10px / var(--s)); padding-top: calc(34px / var(--s)); }
   .pop.b figcaption i { left: 0; top: 0; width: 1px; height: calc(26px / var(--s)); }
   .lift.in .pop figcaption { opacity: 1; }
 
-  /* below it, an uneven grid of close-ups, no captions */
-  .tiles { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 12px; }
+  /* below it: three small close-ups spread across, then the displays wide beside the voice
+     reply. Every tile moves a little, the way the screens would in the car */
   .tile { margin: 0; position: relative; overflow: hidden; border-radius: 20px; background: #151518; display: flex; flex-direction: column; justify-content: center; }
-  .tile > img { display: block; width: 100%; height: auto; }
-  .t-dual { grid-column: 1 / 9; padding: clamp(14px, 2vw, 32px); }
-  .t-summary { grid-column: 9 / 13; }
-  .t-speed { grid-column: 1 / 8; flex-direction: row; align-items: center; justify-content: center; gap: 6%; min-height: 340px; }
-  .t-breathe { grid-column: 8 / 13; }
-  /* the speedo, live: it creeps up past the limit, turns red, and eases back */
-  .speedo { display: flex; flex-direction: column; align-items: center; }
-  .speedo b { font: 274 clamp(96px, 11vw, 168px)/1 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; transition: color 0.5s; }
-  .speedo span { margin-top: 10px; font-size: 22px; color: rgba(242, 242, 240, 0.45); }
-  .t-speed.hot .speedo b { color: #ff7a6e; }
-  .limit { display: grid; place-items: center; width: clamp(64px, 6vw, 92px); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 clamp(6px, 0.6vw, 9px) #e5484d; color: #111; font-size: clamp(22px, 2.2vw, 32px); font-weight: 600; margin-bottom: 40px; }
-  /* breathing: a soft teal swell over the ring, in for 4s, out for 4s */
-  .breath { position: absolute; left: 50%; top: 59%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(164, 220, 214, 0.35), rgba(164, 220, 214, 0) 65%); mix-blend-mode: screen; animation: swell 8s ease-in-out infinite; pointer-events: none; }
-  @keyframes swell { 0%, 100% { scale: 0.8; opacity: 0.4; } 50% { scale: 1.25; opacity: 1; } }
+  .tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .row3 { display: flex; justify-content: space-between; margin-top: 12px; }
+  .t-small { width: 24%; aspect-ratio: 1 / 0.9; }
+  .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+  .t-dual { padding: clamp(14px, 2vw, 32px); }
 
-  /* colour: no card, just the three glows as they sit in the UI, and why */
-  .palette { margin-top: 96px; display: grid; grid-template-columns: 1fr 2fr; gap: 48px; align-items: end; }
-  .palette p { margin: 0; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
+  /* stress: the latest reading pings at the end of the line */
+  .ping { position: absolute; left: 86.6%; top: 54.3%; width: 3%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 2px #b488ff; animation: ping 2.4s ease-out infinite; }
+  @keyframes ping { from { scale: 1; opacity: 0.9; } to { scale: 4; opacity: 0; } }
+
+  /* breathing, rebuilt: the ripples swell, the ring sweeps all the way round once per breath */
+  .t-breathe { background: radial-gradient(70% 70% at 50% 55%, #123a37, #0e1514 75%); }
+  .breathe { position: relative; width: 74%; aspect-ratio: 1; margin: auto; display: grid; place-items: center; }
+  .breathe svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+  .breathe .track { fill: none; stroke: rgba(164, 220, 214, 0.18); stroke-width: 1; stroke-dasharray: 2 4; }
+  .breathe .sweep { fill: none; stroke: #cfeee9; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 340; stroke-dashoffset: 340; animation: sweep 8s linear infinite; }
+  @keyframes sweep { to { stroke-dashoffset: 0; } }
+  .breathe i { position: absolute; border-radius: 50%; border: 1px solid rgba(164, 220, 214, 0.25); background: rgba(164, 220, 214, 0.05); animation: swell 8s ease-in-out infinite; }
+  .ripple1 { width: 82%; height: 82%; animation-delay: 0.3s !important; }
+  .ripple2 { width: 66%; height: 66%; animation-delay: 0.15s !important; }
+  .ripple3 { width: 52%; height: 52%; }
+  .core { position: relative; width: 40%; aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center; background: radial-gradient(circle at 40% 35%, #a4dcd6, #2a9a95 70%); box-shadow: 0 0 40px rgba(164, 220, 214, 0.45); animation: swell 8s ease-in-out infinite; }
+  .core b { font-weight: 300; font-size: clamp(12px, 1.1vw, 16px); color: #f2fbfa; }
+  .core em { font-style: normal; font-weight: 300; font-size: clamp(13px, 1.2vw, 18px); color: #f2fbfa; }
+  @keyframes swell { 0%, 100% { scale: 0.86; } 50% { scale: 1.08; } }
+
+  /* dashcam: recording, with a faint scan down the frame */
+  .rec { position: absolute; left: 10.8%; top: 11.5%; width: 1.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; animation: blink 1.2s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0.15; } }
+  .scan { position: absolute; left: 4%; right: 4%; top: 4%; height: 14%; background: linear-gradient(transparent, rgba(164, 220, 214, 0.08), transparent); animation: scan 4s linear infinite; pointer-events: none; }
+  @keyframes scan { from { translate: 0 0; } to { translate: 0 280%; } }
+
+  /* the voice reply, rebuilt: the request, its waveform, the answer typing out */
+  .t-reply { justify-content: flex-start; gap: 18px; padding: clamp(18px, 2vw, 28px); background: radial-gradient(80% 60% at 30% 70%, #11302e, #141617 70%); font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, var(--font-sans); }
+  .said { margin: 0; font-size: clamp(16px, 1.45vw, 21px); font-weight: 300; line-height: 1.3; text-wrap: pretty; }
+  .wave { display: flex; align-items: center; gap: 5px; height: 30px; }
+  .wave i { width: 2px; height: 100%; border-radius: 1px; background: rgba(242, 242, 240, 0.8); animation: talk 0.9s ease-in-out calc(var(--k) * -0.13s) infinite alternate; }
+  .wave i:nth-child(n + 9) { background: rgba(242, 242, 240, 0.35); }
+  @keyframes talk { from { scale: 1 0.25; } to { scale: 1 1; } }
+  .answer { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .answer .dot { width: 18px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #a4dcd6, #0e8a8a); box-shadow: 0 0 12px rgba(164, 220, 214, 0.6); }
+  .answer p { margin: 0; min-height: 4.4em; font-size: clamp(12px, 0.95vw, 14px); line-height: 1.45; color: rgba(242, 242, 240, 0.9); }
+  .acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+  .acts span { padding: 9px 0; border-radius: 999px; text-align: center; font-size: clamp(11px, 0.9vw, 13px); background: rgba(255, 255, 255, 0.08); }
+  .acts span:first-child { background: #f2f2f0; color: #111; }
+
+  /* colour: the three glows as they sit in the UI, with the reason beside them */
+  .palette { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; align-items: end; }
+  .palette p { margin: 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
   .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .field { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: #0d0d10; }
-  .glow { position: absolute; inset: -20%; background: radial-gradient(45% 40% at 50% 38%, var(--a), var(--b) 45%, transparent 80%); opacity: 0.75; filter: blur(14px); animation: drift 9s ease-in-out calc(var(--k) * -3s) infinite; }
-  @keyframes drift { 50% { translate: 0 6%; scale: 1.08; opacity: 0.95; } }
+  .field { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: var(--panel); }
+  .glow { position: absolute; inset: -20%; background: radial-gradient(42% 38% at 50% 38%, var(--a), var(--b) 45%, transparent 78%); opacity: 0.85; filter: blur(18px); animation: drift 9s ease-in-out calc(var(--k) * -3s) infinite; }
+  @keyframes drift { 50% { translate: 0 6%; scale: 1.08; opacity: 1; } }
   .field dl { position: absolute; left: 20px; right: 20px; bottom: 18px; margin: 0; display: flex; flex-direction: column; gap: 2px; }
   .field dt { font-size: 15px; font-weight: 500; }
-  .field dd { margin: 0; font-size: 13px; color: rgba(242, 242, 240, 0.6); }
+  .field dd { margin: 0; font-size: 13px; color: var(--muted); }
   .field dd.gets::before { content: '→ '; }
 
   /* the two displays: hover a half and its job appears on it */
@@ -551,8 +605,9 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
 
   @media (max-width: 860px) {
     .top, .cols3 { grid-template-columns: 1fr; }
-    .tiles { grid-template-columns: 1fr; }
-    .tiles > .tile { grid-column: auto !important; }
+    .row3 { flex-wrap: wrap; gap: 12px; }
+    .t-small { width: 100%; }
+    .row2 { grid-template-columns: 1fr; }
     .palette, .fields { grid-template-columns: 1fr; }
     .fields { grid-template-columns: repeat(3, 1fr); }
     .lift-stage { width: 88%; }
@@ -561,7 +616,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .cols > *, .pill, .twig circle { opacity: 1; translate: none; transition: none; }
-    .glow, .breath { animation: none; }
+    .glow, .ping, .breathe *, .rec, .scan, .wave i { animation: none !important; }
     .pop, .lift-base, .pop figcaption { transition: none; }
     .twig path { stroke-dashoffset: 0 !important; }
   }
@@ -699,22 +754,29 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     }, { threshold: [0, 0.55] }).observe(el);
   });
 
-  // the speed tile: a driver creeping up past the limit and easing back, at a car's pace
-  document.querySelectorAll<HTMLElement>('[data-speedo]').forEach((tile) => {
-    const out = tile.querySelector('b')!;
-    if (reduced) { out.textContent = '107'; tile.classList.add('hot'); return; }
-    const LIMIT = 65, path = [64, 72, 88, 107, 107, 92, 70, 64, 64];
-    let i = 0, v = 64, last = performance.now();
-    const step = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const goal = path[i], rate = goal > v ? 6 : 8;
-      v = Math.abs(goal - v) <= rate * dt ? goal : v + Math.sign(goal - v) * rate * dt;
-      if (v === goal) { if (!tile.dataset.hold) { tile.dataset.hold = String(now); } else if (now - +tile.dataset.hold > 900) { delete tile.dataset.hold; i = (i + 1) % path.length; } }
-      out.textContent = String(Math.round(v));
-      tile.classList.toggle('hot', v > LIMIT + 2);
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+  // breathing: four counts in, four out, in step with the ring and the swell
+  document.querySelectorAll<HTMLElement>('[data-breathe]').forEach((tile) => {
+    const word = tile.querySelector('.core b')!, count = tile.querySelector('.core em')!;
+    if (reduced) return;
+    let t = 0;
+    setInterval(() => {
+      t = (t + 1) % 8;
+      word.textContent = t < 4 ? 'Breathe in' : 'Breathe out';
+      count.textContent = String(4 - (t % 4));
+    }, 1000);
+  });
+
+  // the voice reply types itself out, holds, and starts again
+  document.querySelectorAll<HTMLElement>('[data-reply]').forEach(async (tile) => {
+    const p = tile.querySelector<HTMLElement>('[data-text]')!, full = p.dataset.text!;
+    if (reduced) return;
+    for (;;) {
+      await visible(tile);
+      p.textContent = '';
+      await wait(900);
+      for (const ch of full) { p.textContent += ch; await wait(ch === ' ' ? 28 : 18); }
+      await wait(5000);
+    }
   });
 
   // two displays: the half under the cursor comes forward
@@ -723,5 +785,10 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
       h.addEventListener('pointerenter', () => (fig.dataset.focus = h.classList.contains('l') ? 'l' : 'r'));
     });
     fig.addEventListener('pointerleave', () => delete fig.dataset.focus);
+    // left alone, the two labels take turns
+    let side = 'l', hovering = false;
+    fig.addEventListener('pointerenter', () => (hovering = true));
+    fig.addEventListener('pointerleave', () => (hovering = false));
+    if (!reduced) setInterval(() => { if (!hovering) { fig.dataset.focus = side; side = side === 'l' ? 'r' : 'l'; } }, 2600);
   });
 </script>
