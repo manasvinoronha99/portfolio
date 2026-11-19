@@ -190,12 +190,12 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   :global(body) { --panel: #f0f0f3; --hair: rgba(17, 17, 20, 0.09); --navy: #2a356f; --red: #ee1c26; --paper: #f9f9f9; }
   :global(.back) { background: #fff !important; }
 
-  /* the hero is the app itself, full bleed: the Breaking down ISO conversation at the full width
-     of the window on its own dotted paper, starting below the Work button. It runs a little
-     taller than the window where it needs to, so the input at its foot is never cut off */
+  /* the hero is a full-width band of the app's dotted paper, about three quarters of the window
+     tall so the title shows beneath it; the Breaking down ISO screen sits in it whole, as large
+     as the band allows, never cropped */
   :global(header.hero.hero) { height: auto; min-height: 0; }
-  .hero { padding-top: 64px; background: #f9f9f9 radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
-  .hero-app { width: min(100%, 1600px); margin: 0 auto; view-transition-name: cam-window; }
+  .hero { --band: max(440px, 100svh - 150px); height: var(--band); display: grid; place-items: center; padding: 56px var(--gutter) 16px; box-sizing: border-box; background: #f9f9f9 radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+  .hero-app { width: min(100%, (var(--band) - 72px) * 1200 / 760); view-transition-name: cam-window; }
   .hero-app :global(.app) { background: none; }
   /* the camera from the Work tile has no place to land on the ISO screen, so it fades with the page */
   .hero-app :global(.cam) { view-transition-name: none; }
@@ -335,6 +335,7 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .to-next { font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; text-decoration: none; text-align: right; }
 
   @media (max-width: 720px) {
+    .hero { height: auto; }
   }
   @media (max-width: 860px) {
     .equation { grid-template-columns: 1fr; }
