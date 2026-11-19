@@ -348,7 +348,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     </div>
   </section>
 
-  <a class:list={['book', { todo: !book }]} href={book || undefined} target="_blank" rel="noopener">
+  <a slot="end" class:list={['book', { todo: !book }]} href={book || undefined} target="_blank" rel="noopener">
     <span>View the full process book</span><span aria-hidden="true">↗</span>
   </a>
 </CaseLayout>
@@ -604,9 +604,8 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .screens img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); transition: scale 0.3s ease, box-shadow 0.3s ease; }
   .screens img:hover { scale: 1.9; position: relative; z-index: 2; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
 
-  /* the process book: a plain link under the wall, no rules; the next-project line below
-     is the only divider */
-  .book { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 56px; font-size: clamp(17px, 1.5vw, 20px); font-weight: 500; text-decoration: none; }
+  /* the process book closes the page, in the place of the next-project link */
+  .book { display: flex; justify-content: space-between; align-items: baseline; margin: 96px 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; text-decoration: none; }
   .book:hover span:last-child { translate: 3px -3px; }
   .book span:last-child { transition: translate 0.2s; }
   .book.todo { color: var(--muted); }

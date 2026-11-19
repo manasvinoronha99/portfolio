@@ -5,7 +5,8 @@
 // in a centred column, with an outline pinned to the left edge under the Work button that
 // lists every section (groups, then numbered sub-sections) and highlights the one you're
 // reading, like a document outline. Anything marked data-cover (the hero, full-bleed
-// moments) makes the outline step aside while it passes.
+// moments) makes the outline step aside while it passes. A page can close with its own
+// "end" slot in place of the next-project link.
 import Base from '../layouts/Base.astro';
 import type { Project } from '../data/projects';
 
@@ -40,10 +41,12 @@ const { project: p, sections, next } = Astro.props;
     </nav>
     <article class="main">
       <slot />
-      <a class="next" href={`/work/${next.slug}`}>
-        <span class="mono">Next project</span>
-        <span class="next-title">{next.title} →</span>
-      </a>
+      {Astro.slots.has('end') ? <slot name="end" /> : (
+        <a class="next" href={`/work/${next.slug}`}>
+          <span class="mono">Next project</span>
+          <span class="next-title">{next.title} →</span>
+        </a>
+      )}
     </article>
   </div>
 </Base>
