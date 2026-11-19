@@ -168,9 +168,11 @@ const sitemap = [
     {states.map((s) => (
       <article class="drive" data-drive data-reveal style={`--c: var(--${s.c})`}>
         <div class="drive-card">
+          <span class="state"><i />{s.name}</span>
           <div class="stage">
+            <img class="cluster" src={`${L}/${s.shots[0].img}.webp`} alt="" loading="lazy" />
             {s.shots.map((sh, j) => (
-              <img src={`${L}/${sh.img}.webp`} alt={`${s.name}: ${sh.alt}`} loading="lazy" data-tap={pct(sh.tap)} data-mph={sh.mph} data-hot={sh.hot ? '' : undefined} class:list={{ on: j === 0 }} />
+              <img class="centre" src={`${L}/${sh.img}.webp`} alt={`${s.name}: ${sh.alt}`} loading="lazy" data-tap={pct(sh.tap)} data-mph={sh.mph} data-hot={sh.hot ? '' : undefined} class:list={{ on: j === 0 }} />
             ))}
             <svg class="live" viewBox="0 0 2560 808" aria-hidden="true">
               <defs>
@@ -187,7 +189,7 @@ const sitemap = [
               <text class="mph" x="584" y="184">0</text>
               {s.shots.map((sh, j) => (
                 <g class:list={['orbs', { on: j === 0 }]}>
-                  {sh.orbs.map(([x, y, r], k) => <circle class:list={['orb', { big: r >= 100 }]} cx={x} cy={y} r={r * 1.9} fill={`url(#glow-${s.key})`} style={`--d:${k * 0.6}s`} />)}
+                  {sh.orbs.filter(([x]) => x > 1156).map(([x, y, r], k) => <circle class:list={['orb', { big: r >= 100 }]} cx={x} cy={y} r={r * 1.9} fill={`url(#glow-${s.key})`} style={`--d:${k * 0.6}s`} />)}
                 </g>
               ))}
             </svg>
@@ -195,10 +197,7 @@ const sitemap = [
             <span class="ripple" aria-hidden="true" />
           </div>
         </div>
-        <div class="cap">
-          <span class="state"><i />{s.name}</span>
-          <p class="desc">{s.desc}</p>
-        </div>
+        <p class="desc">{s.desc}</p>
       </article>
     ))}
   </section>
@@ -411,10 +410,14 @@ const sitemap = [
   .drive { display: flex; flex-direction: column; gap: 20px; }
   .drive + .drive { margin-top: 40px; }
   .drive-card { background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); }
-  .drive .stage img { transition-duration: 0.45s; } /* a tap answers quickly */
+  /* the driver display behind the wheel stays put; only the centre display changes, the
+     way a touchscreen does: a quick fade with the incoming screen coming into focus */
+  .drive .stage img.cluster { opacity: 1; }
+  .drive .stage img.centre { clip-path: inset(0 0 0 45.2%); filter: blur(6px); transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .drive .stage img.centre.on { filter: none; }
+  .drive-card .state { display: flex; margin-bottom: 18px; }
   /* the caption sits on the same left edge as the screens inside the card */
-  .cap { display: flex; flex-direction: column; gap: 10px; padding: 0 clamp(14px, 2.2vw, 28px); }
-  .desc { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+  .desc { padding: 0 clamp(14px, 2.2vw, 28px); margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
 
   /* the live layer: lane markings that move with the speed, traffic, the speedo, the orbs */
   .live { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -567,7 +570,7 @@ const sitemap = [
   const visible = async (el: Element) => { while (!onScreen.has(el)) await wait(300); };
   document.querySelectorAll<HTMLElement>('[data-drive]').forEach(async (card) => {
     if (reduced) return;
-    const imgs = [...card.querySelectorAll<HTMLElement>('.stage img')];
+    const imgs = [...card.querySelectorAll<HTMLElement>('.stage img.centre')];
     const touch = card.querySelector<HTMLElement>('.touch')!;
     const ripple = card.querySelector<HTMLElement>('.ripple')!;
     const place = (el: HTMLElement, x: string, y: string) => { el.style.setProperty('--x', `${x}%`); el.style.setProperty('--y', `${y}%`); };
@@ -576,17 +579,20 @@ const sitemap = [
     const cars = [...card.querySelectorAll<SVGImageElement>('.car')];
     const mph = card.querySelector<SVGTextElement>('.mph')!;
 
-    // driving: the speed eases toward the screen's number, the lane markings stream past at
-    // that speed and the cars ahead drift a little in their lanes
+    // driving, like a real speedo: pulling away from Park (or arriving) skips ahead, since time
+    // has passed between those moments; on the road the speed changes at a car's pace,
+    // about 3 mph a second up and 4 down, and wanders a mph or so either side of the target
     let speed = 0, target = 0, travelled = 0, last = performance.now();
     const drive = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (onScreen.has(card)) {
-        speed += (target - speed) * Math.min(1, dt * 1.6);
-        if (Math.abs(target - speed) < 0.5) speed = target;
+        const t = now / 1000;
+        const aim = target ? target + Math.sin(t * 0.5) * 0.8 + Math.sin(t * 1.3) * 0.4 : 0;
+        const step = (aim > speed ? 3 : 4) * dt;
+        speed = Math.abs(aim - speed) <= step ? aim : speed + Math.sign(aim - speed) * step;
         travelled += speed * dt * 9;
         dashes.forEach((d) => d.style.strokeDashoffset = String(-travelled % 54));
-        const moving = Math.min(1, speed / 40), t = now / 1000;
+        const moving = Math.min(1, speed / 40);
         cars.forEach((c, k) => c.style.transform = `translate(${Math.sin(t * 0.7 + k * 2) * 6 * moving}px, ${Math.sin(t * 0.45 + k) * 10 * moving}px)`);
         mph.textContent = String(Math.round(speed));
       }
@@ -599,6 +605,7 @@ const sitemap = [
       imgs.forEach((im, n) => im.classList.toggle('on', n === j));
       orbs.forEach((o, n) => o.classList.toggle('on', n === j));
       target = +imgs[j].dataset.mph!;
+      if (!target || !speed) speed = target; // leaving Park or arriving: no count-up
       mph.classList.toggle('hot', 'hot' in imgs[j].dataset);
       await wait(2400);
       const tap = imgs[j].dataset.tap;
