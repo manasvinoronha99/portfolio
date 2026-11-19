@@ -604,9 +604,12 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .concepts img { width: 100%; height: auto; border-radius: 6px; }
   .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .screens img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); }
-  @media (hover: hover) { .wall-grid img { cursor: none; } }
-  .loupe { position: absolute; left: 0; top: 0; width: 260px; height: 260px; border-radius: 50%; pointer-events: none; opacity: 0; scale: 0.85; background-color: #fff; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 18px 40px rgba(17, 17, 17, 0.25); transition: opacity 0.15s ease, scale 0.15s ease; z-index: 3; }
+  @media (hover: hover) { .wall-grid { cursor: none; } }
+  .loupe { position: absolute; left: 0; top: 0; width: 260px; height: 260px; border-radius: 50%; pointer-events: none; opacity: 0; scale: 0.85; overflow: hidden; background: #fbfbfd; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 18px 40px rgba(17, 17, 17, 0.25); transition: opacity 0.15s ease, scale 0.15s ease; z-index: 3; }
   .loupe.on { opacity: 1; scale: 1; }
+  /* the wall's copy inside the lens (made by the script, so global): same layout, scaled
+     from its top-left corner */
+  :global(.loupe-copy) { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; transform-origin: 0 0; }
 
   /* the page closes on one line: the process book on the left, the next project on the right */
   .end { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -766,20 +769,26 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     }
   });
 
-  // process: a magnifying glass that follows the cursor over the wall, showing whichever
-  // image is under it at four times the size
+  // process: a magnifying glass that follows the cursor anywhere over the wall, gaps
+  // included. The lens holds a copy of the whole wall at four times the size, shifted so the
+  // spot under the cursor sits in its centre
   document.querySelectorAll<HTMLElement>('[data-loupe]').forEach((wall) => {
     const lens = wall.querySelector<HTMLElement>('.loupe')!;
     const ZOOM = 4, R = 130;
+    const copy = document.createElement('div');
+    copy.className = 'loupe-copy';
+    [...wall.children].filter((c) => c !== lens).forEach((c) => copy.appendChild(c.cloneNode(true)));
+    copy.querySelectorAll('img').forEach((im) => (im.loading = 'eager'));
+    lens.appendChild(copy);
+    const size = () => { copy.style.width = `${wall.clientWidth}px`; };
+    size();
+    addEventListener('resize', size);
     wall.addEventListener('pointermove', (e) => {
-      const img = (e.target as HTMLElement).closest('img');
-      if (!img || e.pointerType === 'touch') { lens.classList.remove('on'); return; }
-      const r = img.getBoundingClientRect(), w = wall.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      lens.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
-      lens.style.backgroundSize = `${r.width * ZOOM}px ${r.height * ZOOM}px`;
-      lens.style.backgroundPosition = `${R - x * ZOOM}px ${R - y * ZOOM}px`;
-      lens.style.translate = `${e.clientX - w.left - R}px ${e.clientY - w.top - R}px`;
+      if (e.pointerType === 'touch') return;
+      const w = wall.getBoundingClientRect();
+      const x = e.clientX - w.left, y = e.clientY - w.top;
+      lens.style.translate = `${x - R}px ${y - R}px`;
+      copy.style.transform = `translate(${R - x * ZOOM}px, ${R - y * ZOOM}px) scale(${ZOOM})`;
       lens.classList.add('on');
     });
     wall.addEventListener('pointerleave', () => lens.classList.remove('on'));
