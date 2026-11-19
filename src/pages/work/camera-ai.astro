@@ -22,10 +22,9 @@ const sections = [
   { id: 'overview', nav: 'Overview' },
   { id: 'keywords', nav: 'Keywords' },
   { id: 'directions', nav: 'Three directions' },
-  { id: 'first-round', nav: 'First round' },
+  { id: 'final', nav: 'Final screens' },
   { id: 'structure', nav: 'Structure' },
   { id: 'chat', nav: 'The chat screen' },
-  { id: 'screens', nav: 'Every screen size' },
   { id: 'system', nav: 'Design system' },
 ];
 
@@ -56,20 +55,25 @@ const callouts = [
   { t: 'Ties the question to the camera', target: '.chat [data-wire-to]' },
   { t: 'Text, links, photos, files or video', target: '.input' },
 ];
-// final screens from WK12, by size; each column of the wall scrolls one size
-const fin = {
-  d: ['25580', '25658', '25746', '25858', '25905'],
-  t: ['25558', '25627', '25719', '25802', '25955'],
-  m: ['25536', '25603', '25692', '25775', '25994'],
-};
-const wall: { kind: 'd' | 't' | 'm'; ids: string[] }[] = [
-  { kind: 'm', ids: fin.m },
-  { kind: 'd', ids: fin.d },
-  { kind: 't', ids: fin.t },
-  { kind: 'm', ids: [...fin.m.slice(2), ...fin.m.slice(0, 2)] },
-  { kind: 'd', ids: [...fin.d.slice(2), ...fin.d.slice(0, 2)] },
-  { kind: 't', ids: [...fin.t.slice(3), ...fin.t.slice(0, 3)] },
+// final screens from WK12: five screens, each at desktop, tablet and phone size, shown together
+// in a grey card. `dots` are the red hotspots in each image (x, y and size as % of the image,
+// found from the exports), so the rings land exactly on them. `anim` says how a card plays:
+// dots pulse the hotspots, stream reveals the conversation top to bottom, drawer slides the
+// history over the chat
+type Dot = number[];
+const finals: { key: string; d: string; t: string; m: string; anim: 'dots' | 'stream' | 'drawer'; cap: string; dots?: { d: Dot[]; t: Dot[]; m: Dot[] }; tap?: number[] }[] = [
+  { key: 'home', d: '25580', t: '25558', m: '25536', anim: 'dots', tap: [55.06, 41.52],
+    cap: 'Start from the camera itself: every red dot is a part you can ask about.', dots: {d: [[37.69, 18.95, 1.56], [69.49, 19.92, 1.56], [66.82, 28.08, 1.41], [36.81, 34.2, 1.41], [52.75, 41.77, 1.41]], t: [[29.51, 35.64, 2.5], [82.44, 36.67, 2.5], [77.96, 45.16, 2.5], [28.07, 51.51, 2.5], [54.61, 59.41, 2.75]], m: [[26.79, 28.96, 2.93], [86.45, 29.52, 2.93], [81.4, 33.99, 2.67], [25.16, 37.36, 2.93], [55.06, 41.52, 2.93]]} },
+  { key: 'chat', d: '25658', t: '25627', m: '25603', anim: 'stream',
+    cap: 'Each answer draws a line back to the exact control it’s about.', dots: {d: [[43.29, 10.94, 1.25], [72.68, 30.58, 1.25], [43.29, 33.16, 1.25]], t: [[44.27, 13.28, 2.0], [76.76, 48.53, 2.0], [75.81, 74.04, 2.0]], m: [[38.13, 8.52, 2.67], [88.35, 34.22, 4.8]]} },
+  { key: 'iso', d: '25746', t: '25719', m: '25692', anim: 'stream',
+    cap: 'Share a photo from the roll and get a read on how it was exposed.', dots: {d: [[42.47, 9.28, 1.41], [93.76, 41.08, 1.25]], t: [[79.93, 27.25, 2.25]], m: [[88.92, 25.29, 3.73]]} },
+  { key: 'history', d: '25858', t: '25802', m: '25775', anim: 'drawer', tap: [6, 2.2],
+    cap: 'Past conversations stay in the history drawer, each under its own topic.' },
+  { key: 'discover', d: '25905', t: '25955', m: '25994', anim: 'dots', tap: [55.12, 41.62],
+    cap: 'Discover shows what other photographers are learning about their cameras.', dots: {d: [[41.18, 25.6, 0.78], [61.17, 26.22, 0.78], [59.49, 31.4, 0.78], [40.62, 35.23, 0.94], [50.7, 39.91, 0.78]], t: [[35.39, 38.27, 1.25], [67.4, 38.92, 1.25], [64.67, 44.04, 1.25], [34.52, 47.88, 1.5], [50.62, 52.69, 1.25]], m: [[26.88, 29.07, 2.67], [86.38, 29.68, 2.13], [81.34, 34.15, 2.67], [25.28, 37.5, 2.67], [55.12, 41.62, 2.67]]} },
 ];
+const chatShot = { d: '25658', t: '25627', m: '25603' };
 const icons = [
   { n: 'Menu', d: '<path d="M3 6h18M3 12h18M3 18h18" />' },
   { n: 'Link', d: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />' },
@@ -151,23 +155,25 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     </div>
   </section>
 
-  <section id="first-round" class="sec">
-    <h2>From a dark spec sheet to a field notebook</h2>
-    <div class="split" data-reveal data-split style="--x: 50%">
-      <AppDemo scene="home" still />
-      <div class="before"><img src={`${A}/explore/wk7-a-wide.webp`} alt="First round home screen" /></div>
-      <span class="handle" aria-hidden="true"><i>‹ ›</i></span>
-      <span class="tag l">WK7</span><span class="tag r">WK12</span>
-    </div>
-    <div class="split-notes" data-side="r">
-      <div class="note l">
-        <b>WK7 · First round</b>
-        <p>A photo of the camera on black, inside a red circle and a dial of shutter speeds. The menu reads like a spec sheet: Overview, Details, Technical Insights, Firmware.</p>
-      </div>
-      <div class="note r">
-        <b>WK12 · Final</b>
-        <p>The camera redrawn in navy line work on dotted paper. One greeting, one question field, and red dots on the parts you can ask about.</p>
-      </div>
+  <section id="final" class="sec">
+    <h2>Final screens</h2>
+    <!-- wider than the column, so the nav steps aside while the cards pass -->
+    <div class="fins" data-cover>
+    {finals.map((f) => (
+      <figure class="fin" data-final={f.anim}>
+        <div class="fin-card">
+          {(['d', 't', 'm'] as const).map((k) => (
+            <div class:list={['dev', k]}>
+              {f.anim === 'drawer' && <img class="base" src={`${A}/final/${k}-${chatShot[k]}.webp`} alt="" loading="lazy" />}
+              <img class="scr" src={`${A}/final/${k}-${f[k]}.webp`} alt="" loading="lazy" />
+              {f.dots?.[k].map(([x, y, w], j) => <span class="ring" style={`--x:${x}%; --y:${y}%; --w:${w}; --j:${j}`} />)}
+              {k === 'm' && f.tap && <><span class="touch" style={`--x:${f.tap[0]}%; --y:${f.tap[1]}%`} /><span class="ripple" style={`--x:${f.tap[0]}%; --y:${f.tap[1]}%`} /></>}
+            </div>
+          ))}
+        </div>
+        <figcaption>{f.cap}</figcaption>
+      </figure>
+    ))}
     </div>
   </section>
 
@@ -187,21 +193,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
 
   <figure class="bleed lens-moment" data-cover>
     <div class="inner"><AppDemo scene="media" still /></div>
-  </figure>
-
-  <section id="screens" class="sec">
-    <h2>Every screen size</h2>
-  </section>
-  <figure class="bleed wall" data-cover aria-label="Final screens at desktop, tablet and phone sizes">
-    <div class="wall-in">
-      {wall.map((c, k) => (
-        <div class:list={['wcol', c.kind]} style={`--dur:${54 + k * 7}s`} data-dir={k % 2 ? 'down' : 'up'}>
-          <div class="wtrack">
-            {[...c.ids, ...c.ids].map((id) => <img src={`${A}/final/${c.kind}-${id}.webp`} alt="" loading="lazy" />)}
-          </div>
-        </div>
-      ))}
-    </div>
   </figure>
 
   <section id="system" class="sec">
@@ -330,21 +321,36 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .dir.on { visibility: visible; }
   .dir.on img { opacity: 1; translate: 0 0; transition-delay: calc(var(--j) * 0.08s); }
 
-  /* first round: a split you move with the cursor */
-  .split { position: relative; border-radius: 14px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
-  .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
-  .before img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-  .split.ease .before, .split.ease .handle { transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
-  .handle i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--ink); font: 13px var(--font-mono); font-style: normal; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
-  .tag { position: absolute; top: 14px; padding: 5px 10px; border-radius: 6px; font: 12px var(--font-mono); background: rgba(255, 255, 255, 0.9); color: var(--ink); }
-  .tag.l { left: 14px; }
-  .tag.r { right: 14px; }
-  .split-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .note { display: flex; flex-direction: column; gap: 6px; transition: opacity 0.4s ease; }
-  .note b { font: 11px/1.4 var(--font-mono); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .note p { margin: 0; font-size: 15px; line-height: 1.5; }
-  .split-notes[data-side='l'] .note.r, .split-notes[data-side='r'] .note.l { opacity: 0.3; }
+  /* final screens: one grey card per screen, its desktop, tablet and phone sizes side by side
+     at one height; wider than the text column, narrower than the window */
+  .fin { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 0 0 0 50%; translate: -50% 0; display: flex; flex-direction: column; gap: 16px; }
+  .fin + .fin { margin-top: 40px; }
+  .fin-card { --p: clamp(14px, 2.2vw, 32px); display: flex; align-items: flex-end; gap: clamp(10px, 1.4vw, 20px); padding: var(--p); border-radius: 20px; background: var(--panel); }
+  .dev { position: relative; overflow: hidden; border-radius: 10px; background: #f9f9f9; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
+  .dev.d { flex: 1280 1080 0; aspect-ratio: 1280 / 1080; }
+  .dev.t { flex: 800 1080 0; aspect-ratio: 800 / 1080; }
+  .dev.m { flex: 375 1080 0; aspect-ratio: 375 / 1080; border-radius: 14px; }
+  .dev img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fin figcaption { padding: 0 var(--p, clamp(14px, 2.2vw, 32px)); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+  /* hotspots: a ring opens out from each red dot */
+  .ring { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * 1%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1.5px solid var(--red); opacity: 0; pointer-events: none; }
+  .ring.go { animation: ring 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--j) * 0.14s); }
+  @keyframes ring { from { opacity: 0.9; scale: 1; } to { opacity: 0; scale: 3.4; } }
+  /* stream: the conversation is uncovered from the top, the way it arrives */
+  [data-final='stream'] .scr { clip-path: inset(0 0 100% 0); transition: clip-path 1.8s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.4s ease; }
+  [data-final='stream'] .dev.on .scr { clip-path: inset(0 0 0 0); }
+  [data-final='stream'] .dev.off .scr { opacity: 0; }
+  /* drawer: the history slides over the chat from the left */
+  [data-final='drawer'] .scr { clip-path: inset(0 100% 0 0); transition: clip-path 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
+  [data-final='drawer'] .dev.on .scr { clip-path: inset(0 0 0 0); }
+  /* a fingertip on the phone */
+  .touch, .ripple { position: absolute; left: var(--x); top: var(--y); width: 22%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+  .touch { background: rgba(42, 53, 111, 0.28); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 6px 18px rgba(0, 0, 0, 0.25); opacity: 0; scale: 1.3; transition: opacity 0.35s ease, scale 0.35s ease; }
+  .touch.show { opacity: 1; scale: 1; }
+  .touch.press { scale: 0.8; }
+  .ripple { border: 1.5px solid rgba(42, 53, 111, 0.6); opacity: 0; }
+  .ripple.go { animation: tap 0.6s ease-out; }
+  @keyframes tap { from { opacity: 0.9; scale: 0.6; } to { opacity: 0; scale: 2.2; } }
 
   /* the chat screen on a grey panel, a hairline from each element to a note above or below it */
   .taken { position: relative; margin: 0; padding: clamp(96px, 11vw, 150px) 0; border-radius: 20px; background: var(--panel); }
@@ -360,18 +366,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .lens-moment { background: var(--paper); }
   .lens-moment .inner { max-width: 1440px; margin: 0 auto; }
 
-  /* every screen size: columns of the final screens drifting past, like a wall of prints */
-  .wall { position: relative; height: min(92svh, 900px); overflow: hidden; background: var(--panel); mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
-  .wall-in { position: absolute; inset: 0 50%; display: flex; justify-content: center; gap: 20px; }
-  .wcol { flex: none; overflow: visible; }
-  .wcol.d { width: 400px; }
-  .wcol.t { width: 270px; }
-  .wcol.m { width: 150px; }
-  .wtrack { display: flex; flex-direction: column; gap: 20px; animation: wall var(--dur) linear infinite; }
-  .wcol[data-dir='down'] .wtrack { animation-direction: reverse; }
-  .wtrack img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 10px 30px rgba(17, 17, 17, 0.08); }
-  .wcol.m img { border-radius: 16px; }
-  @keyframes wall { to { translate: 0 calc(-50% - 10px); } }
 
   /* design system: one tile per element */
   .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; grid-template-areas:
@@ -432,17 +426,15 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   @media (max-width: 720px) {
     :global(header.hero) { height: auto; min-height: 0; }
     .hero { padding: 84px 16px 32px; }
-    .wcol.d { width: 260px; }
-    .wcol.t { width: 180px; }
-    .wcol.m { width: 100px; }
-    .wall-in, .wtrack { gap: 12px; }
   }
   @media (max-width: 860px) {
+    /* phones and small tablets: desktop on top, tablet and phone side by side below */
+    .fin-card { flex-wrap: wrap; }
+    .dev.d { flex-basis: 100%; }
     .equation { grid-template-columns: 1fr; }
     .op { height: auto; }
     .equation { --img: 300px; }
     .result { height: auto; }
-    .split-notes { grid-template-columns: 1fr; }
     .tabs { gap: 18px; }
     .tabs button { font-size: 13px; }
     .top, .goals { grid-template-columns: 1fr; }
@@ -536,23 +528,49 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     });
   });
 
-  // first round: the divider follows the cursor (or a finger); the note for the side that
-  // fills more of the frame comes forward
-  document.querySelectorAll<HTMLElement>('[data-split]').forEach((box) => {
-    const notes = box.parentElement!.querySelector<HTMLElement>('.split-notes');
-    const set = (x: number) => {
-      const pct = Math.min(96, Math.max(4, x));
-      box.style.setProperty('--x', `${pct}%`);
-      if (notes) notes.dataset.side = pct >= 50 ? 'l' : 'r';
+  // final screens: each card plays while on screen, desktop first, then tablet, then phone,
+  // so the three sizes never move at once
+  document.querySelectorAll<HTMLElement>('[data-final]').forEach(async (card) => {
+    const devs = [...card.querySelectorAll<HTMLElement>('.dev')];
+    const kind = card.dataset.final;
+    if (reduced || kind === 'stream') devs.forEach((d) => d.classList.add('on'));
+    if (reduced) return;
+    const io2 = new IntersectionObserver(([e]) => card.toggleAttribute('data-seen', e.intersectionRatio >= 0.45), { threshold: [0, 0.45] });
+    io2.observe(card);
+    const seen = async () => { while (!card.hasAttribute('data-seen')) await sleep(250); };
+    const pulse = (dev: HTMLElement) => dev.querySelectorAll('.ring').forEach((r) => { r.classList.remove('go'); void (r as HTMLElement).offsetWidth; r.classList.add('go'); });
+    const tap = async () => {
+      const t = card.querySelector<HTMLElement>('.touch'), r = card.querySelector<HTMLElement>('.ripple');
+      if (!t || !r) return;
+      t.classList.add('show'); await sleep(500);
+      t.classList.add('press'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
+      await sleep(180); t.classList.remove('press'); await sleep(300); t.classList.remove('show');
     };
-    const fromEvent = (e: PointerEvent) => {
-      const r = box.getBoundingClientRect();
-      set(((e.clientX - r.left) / r.width) * 100);
-    };
-    box.addEventListener('pointermove', (e) => { box.classList.remove('ease'); fromEvent(e); });
-    box.addEventListener('pointerdown', (e) => { box.classList.add('ease'); fromEvent(e); });
-    set(50);
-    notes && (notes.dataset.side = 'both');
+    for (;;) {
+      await seen();
+      if (kind === 'dots') {
+        for (const d of devs) { pulse(d); await sleep(1100); }
+        await tap();
+        await sleep(3200);
+      } else if (kind === 'stream') {
+        // the screens start finished; each round clears them and streams them back in
+        devs.forEach((d) => pulse(d));
+        await sleep(3000);
+        devs.forEach((d) => d.classList.add('off'));
+        await sleep(450);
+        devs.forEach((d) => { d.classList.remove('on'); d.classList.remove('off'); });
+        await sleep(300);
+        for (const d of devs) { d.classList.add('on'); await sleep(700); }
+        await sleep(1600);
+      } else {
+        await sleep(1200);
+        await tap();
+        for (const d of [...devs].reverse()) { d.classList.add('on'); await sleep(260); }
+        await sleep(3600);
+        for (const d of devs) { d.classList.remove('on'); await sleep(200); }
+        await sleep(1400);
+      }
+    }
   });
 
   // the chat screen: a hairline from each element of the chat screen to its note, above the
