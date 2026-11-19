@@ -63,6 +63,13 @@ const states: { key: string; c: string; name: string; desc: string; shots: Shot[
 const pct = (t?: [number, number]) => (t ? `${((t[0] / 2560) * 100).toFixed(2)},${((t[1] / 808) * 100).toFixed(2)}` : undefined);
 const L = `${A}/live`;
 const D = `${A}/detail`; // close-ups of single UI elements, cropped from 2x exports
+// the pieces that lift out of the a2 dashboard: where they sit on it (2560 × 808 px), how
+// far they travel (in % of the stage's width) and how much they grow
+const pops = [
+  { img: 'prompt', note: 'a few words, in the line of sight', x: 744, y: 236, w: 392, tx: -9, ty: -7, s: 1.4 },
+  { img: 'options', note: 'it asks before it acts', x: 1188, y: 88, w: 560, tx: 3, ty: -5, s: 1.3 },
+  { img: 'dock', note: 'always in reach', x: 1180, y: 684, w: 1356, tx: -3, ty: 6, s: 1.08 },
+];
 // hero: the moment each state kicks in, cross-fading on a loop
 const hero = [['a2', 'purple', 'Overwhelmed'], ['b2', 'blue', 'Road rage'], ['c2', 'yellow', 'Drowsy']];
 
@@ -250,8 +257,31 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   <section id="decisions" class="bento" data-cover>
     <div class="bento-in">
       <h2>Design decisions</h2>
+      <!-- the stress-detected dashboard; as it comes into view it dims and the pieces that
+           carry the design lift out of it, each with a small note -->
+      <div class="lift" data-lift>
+        <div class="lift-stage">
+          <img class="lift-base" src={`${A}/a2.webp`} alt="The stress-detected dashboard" loading="lazy" />
+          {pops.map((q, k) => (
+            <figure class="pop" style={`left:${(q.x / 25.6).toFixed(2)}%; top:${(q.y / 8.08).toFixed(2)}%; width:${(q.w / 25.6).toFixed(2)}%; --tx:${q.tx}cqw; --ty:${q.ty}cqw; --s:${q.s}; --k:${k}`}>
+              <img src={`${D}/${q.img}.webp`} alt="" loading="lazy" />
+              <figcaption>({q.note})</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
       <div class="tiles">
-        <figure class="tile t-hero zones" data-reveal data-dual>
+        <figure class="tile t-colour" data-reveal>
+          <div class="orbs3">
+            {swatches.map((w, k) => (
+              <div style={`--a:${w.from}; --b:${w.to}; --k:${k}`}><span class="swatch" /><b>{w.name}</b><small>{w.from}</small></div>
+            ))}
+          </div>
+          <figcaption class="note">(a colour for each state) <span class="todo">[why these three colours]</span></figcaption>
+        </figure>
+
+        <figure class="tile t-dual zones" data-reveal data-dual>
           <div class="dual-img"><img src={`${A}/s00.webp`} alt="Driver display and centre display" loading="lazy" /><span class="half l" /><span class="half r" /></div>
           <figcaption class="dual-cap">
             <div class="l"><b>Easy to view</b><span>The driver display shows real time driving and navigation information, in the driver’s line of sight.</span></div>
@@ -260,38 +290,16 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
         </figure>
 
         <figure class="tile t-speed" data-reveal>
-          <figcaption><b>Speed, front and centre</b><span>The number turns red once it climbs past the limit.</span></figcaption>
           <img src={`${D}/speed.webp`} alt="107 mph in red beside a 65 limit" loading="lazy" />
-        </figure>
-        <figure class="tile t-prompt" data-reveal>
-          <figcaption><b>Short prompts</b><span>A few words in the driver’s line of sight.</span></figcaption>
-          <img src={`${D}/prompt.webp`} alt="Driver display prompt: You seem tense" loading="lazy" />
-        </figure>
-        <figure class="tile t-options" data-reveal>
-          <figcaption><b>Asks before it acts</b><span>Every change waits for a yes, by touch or by voice.</span></figcaption>
-          <img src={`${D}/options.webp`} alt="A calmer route offered, with Switch route, Call Mama and I’m okay" loading="lazy" />
-        </figure>
-
-        <figure class="tile t-colour" data-reveal>
-          <figcaption><b>A colour for each state</b><span class="todo">[Why these three colours]</span></figcaption>
-          <div class="orbs3">
-            {swatches.map((w, k) => (
-              <div style={`--a:${w.from}; --b:${w.to}; --k:${k}`}><span class="swatch" /><b>{w.name}</b><small>{w.from}</small></div>
-            ))}
-          </div>
+          <figcaption class="note">(speed turns red past the limit)</figcaption>
         </figure>
         <figure class="tile t-breathe" data-reveal>
-          <figcaption><b>Breathe together</b><span>A guided count while the report goes out in the background.</span></figcaption>
           <img src={`${D}/breathe.webp`} alt="Breathing exercise: Breathe in, 3" loading="lazy" />
+          <figcaption class="note">(guided breathing)</figcaption>
         </figure>
-
         <figure class="tile t-summary" data-reveal>
-          <figcaption><b>A short summary</b><span>Only once the car is parked.</span></figcaption>
           <img src={`${D}/summary.webp`} alt="Arrival summary: You made it" loading="lazy" />
-        </figure>
-        <figure class="tile t-dock" data-reveal>
-          <figcaption><b>Always in reach</b><span>Climate, navigation, media, the assistant and calls stay in one dock on every screen.</span></figcaption>
-          <img src={`${D}/dock.webp`} alt="The dock: climate, home, navigation, music, assistant, phone, settings" loading="lazy" />
+          <figcaption class="note">(summary, once parked)</figcaption>
         </figure>
       </div>
     </div>
@@ -431,29 +439,36 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .bento { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: 96px var(--gutter) 104px; background: #0a0a0c; color: #f2f2f0; scroll-margin-top: 0; }
   .bento-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
   .bento h2 { border-top-color: rgba(242, 242, 240, 0.85); }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, auto); gap: 12px; }
+  /* the lift: the dashboard dims and its key pieces rise off it, larger, with a note each */
+  .lift { padding: clamp(60px, 9vw, 130px) 0 clamp(80px, 11vw, 160px); border-radius: 24px; background: radial-gradient(70% 90% at 50% 45%, #1b1730, #0f0f12 70%); }
+  .lift-stage { position: relative; width: 74%; margin: 0 auto; aspect-ratio: 2560 / 808; container-type: inline-size; }
+  .lift-base { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); transition: filter 1.2s ease; }
+  .lift.in .lift-base { filter: brightness(0.45) saturate(0.8); }
+  .pop { position: absolute; margin: 0; transform-origin: center; transition: translate 1.3s cubic-bezier(0.2, 0.8, 0.2, 1), scale 1.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 1.3s ease; transition-delay: calc(0.3s + var(--k) * 0.25s); }
+  .pop img { display: block; width: 100%; height: auto; border-radius: 10px; transition: box-shadow 1.3s ease inherit; }
+  .lift.in .pop { translate: var(--tx) var(--ty); scale: var(--s); filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55)); }
+  .pop figcaption { position: absolute; bottom: 100%; left: 0; margin-bottom: 6px; white-space: nowrap; font: calc(10px / var(--s)) var(--font-mono); color: rgba(242, 242, 240, 0.6); opacity: 0; transition: opacity 0.6s ease calc(1.2s + var(--k) * 0.25s); }
+  .lift.in .pop figcaption { opacity: 1; }
+
+  /* below it, an uneven grid: tall colours, a wide pair of displays, three close-ups */
+  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
   .tile { margin: 0; position: relative; overflow: hidden; border-radius: 20px; background: #151518; display: flex; flex-direction: column; }
-  .tile figcaption { display: flex; flex-direction: column; gap: 4px; padding: 22px 24px 0; }
-  .tile figcaption b { font-weight: 500; font-size: 16px; }
-  .tile figcaption span { font-size: 14px; line-height: 1.45; color: rgba(242, 242, 240, 0.55); text-wrap: pretty; }
-  .tile figcaption .todo { color: rgba(242, 242, 240, 0.35); }
-  /* close-ups sit whole at the foot of their tile, never cropped */
-  .tile > img { display: block; width: 100%; height: auto; margin-top: auto; padding-top: 18px; }
-  .t-hero { grid-column: span 4; padding: clamp(14px, 2vw, 28px); gap: 24px; }
-  .t-hero .dual-cap { display: grid; padding: 0; }
-  .t-speed { grid-column: span 2; }
-  .t-colour { grid-column: span 2; }
-  /* the dock is long and thin: its note on the left, the dock beside it */
-  .t-dock { grid-column: span 4; flex-direction: row; align-items: center; gap: 32px; padding: 26px 28px 26px 0; }
-  .t-dock figcaption { flex: 0 0 30%; padding: 0 0 0 24px; }
-  .t-dock > img { flex: 1; min-width: 0; margin: 0; padding: 0; }
-  .orbs3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding: 28px 24px 30px; gap: 12px; }
+  .tile > img { display: block; width: 100%; height: auto; margin-top: auto; }
+  .note { padding: 14px 20px 18px; font: 11px/1.5 var(--font-mono); color: rgba(242, 242, 240, 0.5); }
+  .note .todo { color: rgba(242, 242, 240, 0.3); }
+  .t-colour { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .t-dual { grid-column: 3 / 7; grid-row: 1; padding: clamp(14px, 1.8vw, 24px); gap: 22px; }
+  .t-dual .dual-cap { display: grid; }
+  .t-speed { grid-column: 3 / 5; grid-row: 2; justify-content: center; }
+  .t-speed > img { margin: auto 0 0; }
+  .t-breathe { grid-column: 5 / 6; grid-row: 2; }
+  .t-summary { grid-column: 6 / 7; grid-row: 2; }
+  .orbs3 { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 40px; padding: 40px 24px 10px; }
   .orbs3 > div { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-  .swatch { width: clamp(56px, 6vw, 88px); aspect-ratio: 1; margin-bottom: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--a), var(--b) 75%); box-shadow: 0 0 44px -2px var(--b); animation: orb 4s ease-in-out calc(var(--k) * 0.7s) infinite; }
+  .swatch { width: clamp(60px, 6vw, 92px); aspect-ratio: 1; margin-bottom: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--a), var(--b) 75%); box-shadow: 0 0 44px -2px var(--b); animation: orb 4s ease-in-out calc(var(--k) * 0.7s) infinite; }
   .orbs3 b { font-weight: 500; font-size: 14px; }
   .orbs3 small { font: 11px var(--font-mono); color: rgba(242, 242, 240, 0.45); text-transform: uppercase; }
   @keyframes orb { 50% { scale: 1.06; box-shadow: 0 0 64px 4px var(--b); } }
-  .tiles > .tile { transition-delay: calc(var(--n, 0) * 0.06s); }
 
   /* the two displays: hover a half to bring it forward */
   .dual-img { position: relative; }
@@ -520,16 +535,19 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   @media (max-width: 860px) {
     .top, .cols3 { grid-template-columns: 1fr; }
     .tiles { grid-template-columns: 1fr 1fr; }
-    .t-hero, .t-speed, .t-colour, .t-dock { grid-column: span 2; }
-    .t-dock { flex-direction: column; align-items: stretch; padding: 0 0 22px; gap: 18px; }
-    .t-dock figcaption { padding: 22px 24px 0; }
-    .t-dock > img { padding: 0 16px; }
+    .tiles > .tile { grid-column: auto; grid-row: auto; }
+    .t-dual, .t-speed { grid-column: 1 / -1 !important; }
+    .t-colour { grid-column: 1 / -1 !important; }
+    .orbs3 { flex-direction: row; justify-content: space-around; padding: 28px 12px 0; gap: 12px; }
+    .lift-stage { width: 88%; }
+    .pop figcaption { display: none; }
     .steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .dual-cap { grid-template-columns: 1fr 1fr; gap: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .cols > *, .pill, .twig circle { opacity: 1; translate: none; transition: none; }
     .swatch { animation: none; }
+    .pop, .lift-base, .pop figcaption { transition: none; }
     .twig path { stroke-dashoffset: 0 !important; }
   }
 </style>
@@ -656,6 +674,14 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
       if (e.intersectionRatio >= 0.6) map.classList.add('in');
       else if (!e.isIntersecting) map.classList.remove('in');
     }, { threshold: [0, 0.6] }).observe(map);
+  });
+
+  // design decisions: the dashboard lifts its pieces once most of it is on screen
+  document.querySelectorAll<HTMLElement>('[data-lift]').forEach((el) => {
+    new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.55) el.classList.add('in');
+      else if (!e.isIntersecting) el.classList.remove('in');
+    }, { threshold: [0, 0.55] }).observe(el);
   });
 
   // two displays: the half under the cursor comes forward
