@@ -7,6 +7,7 @@
 // spacing stay true to the design. Runs only while on screen; reduced motion shows one still.
 //   scene: which state to start in (and the only one shown when `still`)
 //   still: no loop, e.g. as an illustration elsewhere on the page
+//   only: play just one conversation on repeat (e.g. "media" for the Breaking down ISO story)
 import '@fontsource-variable/raleway';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/700.css';
@@ -14,15 +15,16 @@ import '@fontsource/ibm-plex-mono/700.css';
 interface Props {
   scene?: 'home' | 'chat' | 'media';
   still?: boolean;
+  only?: 'media';
   class?: string;
 }
-const { scene = 'home', still = false, class: cls } = Astro.props;
+const { scene = 'home', still = false, only, class: cls } = Astro.props;
 const base = '/work/camera-ai';
 // hotspots on the front camera illustration (% of the image box)
 const spots = [[24, 2], [91, 3], [86, 26], [20, 41], [55, 62]];
 ---
 
-<div class:list={['app-wrap', cls]} data-app data-scene={scene} data-still={still ? '' : undefined} aria-hidden="true">
+<div class:list={['app-wrap', cls]} data-app data-scene={scene} data-still={still ? '' : undefined} data-only={only} aria-hidden="true">
   <div class="app">
     <svg class="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
 
@@ -218,6 +220,31 @@ const spots = [[24, 2], [91, 3], [86, 26], [20, 41], [55, 62]];
       requestAnimationFrame(() => { layWire(el); el.classList.add('on-wire'); });
     }
     if (root.hasAttribute('data-still') || reduced) return stillFrame();
+
+    // one story on repeat: the photo is shared, the lens slides over, the answer streams in
+    if (root.dataset.only === 'media') return (async function media() {
+      const m = sec('media');
+      for (;;) {
+        // clear the finished conversation behind a quick fade, then start again
+        m.style.opacity = '0';
+        await wait(700);
+        reset(m); setScene('media');
+        await wait(100);
+        m.style.opacity = '';
+        await wait(1300);
+        await ask('Can you break down this photo?');
+        await wait(300);
+        show(m, 1);
+        await wait(500);
+        m.classList.add('on-illo');
+        await wait(700);
+        layWire(m); m.classList.add('on-wire');
+        await wait(800);
+        show(m, 2);
+        for (const p of m.querySelectorAll<HTMLElement>('[data-stream]')) await stream(p);
+        await wait(4200);
+      }
+    })();
 
     (async function loop() {
       for (;;) {
