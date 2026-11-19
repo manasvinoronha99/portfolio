@@ -30,18 +30,21 @@ const sections = [
   { id: 'outcome', nav: 'Outcome' },
 ];
 
-// the three regulation states, each a drive told in four dashboards
+// the three regulation states, each a drive told in four dashboards. tap: where the driver
+// touches to move on, in 2560 × 808 dashboard pixels (from the V2 frames in Figma); none
+// means the car moves on by itself (stress detected, breathing, arriving)
 const states = [
-  { key: 'a', c: 'purple', name: 'Overwhelmed', title: 'Feeling overwhelmed or tense', shots: [
-    ['a1', 'Plan'], ['a2', 'Stress detected'], ['a3', 'Calming'], ['a4', 'Arrival'],
-  ] },
-  { key: 'b', c: 'blue', name: 'Road rage', title: 'Trouble staying calm while driving', shots: [
-    ['b1', 'Plan'], ['b2', 'Cut off'], ['b3', 'Breathe'], ['b4', 'Back to calm'],
-  ] },
-  { key: 'c', c: 'yellow', name: 'Drowsy', title: 'Trouble staying awake', shots: [
-    ['c1', 'Plan'], ['c2', 'Signs of fatigue'], ['c3', 'Heading there'], ['c4', 'On a break'],
-  ] },
-];
+  { key: 'a', c: 'purple', name: 'Overwhelmed',
+    desc: 'Priya, on a 4-hour drive to visit family. The assistant watches quietly, steps in with a calmer route or a call home, and wraps up the drive.',
+    shots: [['a1', 'Plan', [2140, 596]], ['a2', 'Stress detected', [1468, 532]], ['a3', 'Calming'], ['a4', 'Arrival', [1382, 610]]] },
+  { key: 'b', c: 'blue', name: 'Road rage',
+    desc: 'Jason, on his commute. Someone cuts him off and his speed climbs. The assistant slows things down, takes the report off his hands and helps him breathe.',
+    shots: [['b1', 'Plan', [2140, 596]], ['b2', 'Cut off', [1410, 594]], ['b3', 'Breathe'], ['b4', 'Back to calm', [1468, 530]]] },
+  { key: 'c', c: 'yellow', name: 'Drowsy',
+    desc: 'Priya, two hours into the drive. The assistant notices the signs of fatigue, finds a rest stop on the route and keeps her alert until she gets there.',
+    shots: [['c1', 'Plan', [2140, 596]], ['c2', 'Signs of fatigue', [1982, 602]], ['c3', 'Heading there'], ['c4', 'On a break', [1382, 610]]] },
+] as { key: string; c: string; name: string; desc: string; shots: [string, string, [number, number]?][] }[];
+const pct = (t?: [number, number]) => (t ? `${((t[0] / 2560) * 100).toFixed(2)},${((t[1] / 808) * 100).toFixed(2)}` : undefined);
 // the same moment through each round: wireframe, first hi-fi pass (blue-grey), final (glass)
 const versions = ['Wireframe', 'First pass', 'Final'];
 const rounds = states.map((s) => ({ ...s, imgs: [`${s.key}2-wire`, `${s.key}2-v1`, `${s.key}2`] }));
@@ -143,21 +146,16 @@ const sitemap = [
   <section id="final" class="sec">
     <h2>Final design</h2>
     {states.map((s) => (
-      <article class="player" data-player data-reveal style={`--c: var(--${s.c})`}>
-        <header>
+      <article class="drive" data-drive data-reveal style={`--c: var(--${s.c})`}>
+        <div class="drive-card">
           <span class="state"><i />{s.name}</span>
-          <span class="ptitle">{s.title}</span>
-        </header>
-        <div class="stage">
-          {s.shots.map(([img, t], j) => <img src={`${A}/${img}.webp`} alt={`${s.title}: ${t}`} loading="lazy" class:list={{ on: j === 0 }} />)}
+          <div class="stage">
+            {s.shots.map(([img, t, tap], j) => <img src={`${A}/${img}.webp`} alt={t} loading="lazy" data-tap={pct(tap)} class:list={{ on: j === 0 }} />)}
+            <span class="touch" aria-hidden="true" />
+            <span class="ripple" aria-hidden="true" />
+          </div>
         </div>
-        <ol class="steps">
-          {s.shots.map(([, t], j) => (
-            <li class:list={{ on: j === 0 }}>
-              <button type="button"><span class="bar"><i /></span>{t}</button>
-            </li>
-          ))}
-        </ol>
+        <p class="desc">{s.desc}</p>
       </article>
     ))}
   </section>
@@ -180,7 +178,7 @@ const sitemap = [
       </div>
       <div class="stage">
         {rounds.map((s, k) => s.imgs.map((img, v) => (
-          <img src={`${A}/${img}.webp`} alt={`${s.title}, ${versions[v].toLowerCase()}`} loading="lazy" data-s={k} data-v={v} class:list={{ on: k === 0 && v === 2 }} />
+          <img src={`${A}/${img}.webp`} alt={`${s.name}, ${versions[v].toLowerCase()}`} loading="lazy" data-s={k} data-v={v} class:list={{ on: k === 0 && v === 2 }} />
         )))}
       </div>
     </div>
@@ -293,7 +291,7 @@ const sitemap = [
     <div class="cols3 cols ends" data-reveal>
       {states.map((s, k) => (
         <figure style={`--k:${k}; --c: var(--${s.c})`}>
-          <div class="crop"><img src={`${A}/${s.shots[3][0]}.webp`} alt={`${s.title}: ${s.shots[3][1]}`} loading="lazy" /></div>
+          <div class="crop"><img src={`${A}/${s.shots[3][0]}.webp`} alt={`${s.name}: ${s.shots[3][1]}`} loading="lazy" /></div>
           <figcaption><i />{s.name}</figcaption>
         </figure>
       ))}
@@ -351,10 +349,8 @@ const sitemap = [
 
   /* the players: a dashboard stepping through a drive, with the steps as a timeline below */
   .player { background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
-  .player header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .state { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
   .state i, .ends figcaption i, .seg i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
-  .ptitle { font-size: 13px; color: var(--muted); }
   .stage { position: relative; aspect-ratio: 2560 / 808; border-radius: var(--dash-r); background: #0b0b0d; box-shadow: 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
   .stage img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); opacity: 0; transition: opacity 0.8s ease; }
   .stage img.on { opacity: 1; }
@@ -367,7 +363,20 @@ const sitemap = [
   .steps li.on .bar i { animation: fill var(--dur, 5s) linear forwards; }
   .player.paused .steps li.on .bar i { animation: none; width: 100%; }
   @keyframes fill { to { width: 100%; } }
-  #final .player + .player { margin-top: 8px; }
+
+  /* final design: each card drives itself, a fingertip tapping through the drive */
+  .drive { display: flex; flex-direction: column; gap: 20px; }
+  .drive + .drive { margin-top: 40px; }
+  .drive-card { background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .drive .stage img { transition-duration: 0.45s; } /* a tap answers quickly */
+  .desc { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+  .touch, .ripple { position: absolute; left: var(--x, 88%); top: var(--y, 110%); width: 3.4%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+  .touch { background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(0, 0, 0, 0.45); opacity: 0; transition: left 0.9s cubic-bezier(0.45, 0, 0.2, 1), top 0.9s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.4s ease, scale 0.15s ease; }
+  .touch.show { opacity: 1; }
+  .touch.press { scale: 0.78; background: rgba(255, 255, 255, 0.75); }
+  .ripple { border: 1.5px solid rgba(255, 255, 255, 0.8); opacity: 0; }
+  .ripple.go { animation: ripple 0.6s ease-out; }
+  @keyframes ripple { from { opacity: 0.9; scale: 0.6; } to { opacity: 0; scale: 2.4; } }
 
   /* revisions */
   .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -460,7 +469,6 @@ const sitemap = [
   @media (max-width: 860px) {
     .top, .cols3 { grid-template-columns: 1fr; }
     .grid4, .branches { grid-template-columns: 1fr 1fr; }
-    .player header { flex-direction: column; gap: 4px; }
     .steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .logic { flex-direction: column; align-items: flex-start; }
     .arr { width: 1px; height: 14px; margin-left: 20px; }
@@ -494,6 +502,38 @@ const sitemap = [
       tags.forEach((t, j) => t.classList.toggle('on', j === k));
     }, 4200);
   }
+
+  // final design: each card plays its drive while on screen. A screen holds, then the
+  // fingertip glides in, taps where the driver would and the next screen fades up;
+  // screens without a tap move on by themselves
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const visible = async (el: Element) => { while (!onScreen.has(el)) await wait(300); };
+  document.querySelectorAll<HTMLElement>('[data-drive]').forEach(async (card) => {
+    if (reduced) return;
+    const imgs = [...card.querySelectorAll<HTMLElement>('.stage img')];
+    const touch = card.querySelector<HTMLElement>('.touch')!;
+    const ripple = card.querySelector<HTMLElement>('.ripple')!;
+    const place = (el: HTMLElement, x: string, y: string) => { el.style.setProperty('--x', `${x}%`); el.style.setProperty('--y', `${y}%`); };
+    for (let j = 0; ; j = (j + 1) % imgs.length) {
+      await visible(card);
+      imgs.forEach((im, n) => im.classList.toggle('on', n === j));
+      await wait(2400);
+      const tap = imgs[j].dataset.tap;
+      if (tap) {
+        const [x, y] = tap.split(',');
+        await visible(card);
+        touch.style.transition = 'none'; place(touch, '82', '112'); void touch.offsetWidth; touch.style.transition = '';
+        touch.classList.add('show'); place(touch, x, y);
+        await wait(1100);
+        touch.classList.add('press');
+        place(ripple, x, y); ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
+        await wait(180);
+        touch.classList.remove('press');
+        await wait(220);
+        touch.classList.remove('show');
+      } else await wait(1600);
+    }
+  });
 
   // players: step through the screens while on screen and loop; clicking a step jumps
   // there and pauses
