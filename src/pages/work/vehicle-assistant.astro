@@ -3,11 +3,11 @@
 // (CS 04, 174:2). After a full-bleed hero (the three states cross-fading) it opens on the
 // title, facts down the left and problem/solution on the right, then goes straight to
 // the finished work: one card per regulation state (purple overwhelmed, blue road rage,
-// yellow drowsy), each stepping through its four dashboards. Then only what explains it: the
-// design decisions and why, how it differs from today's assistants, and the structure, and
-// the page closes on the finished system again. Light, technical and quiet: near-white
-// page, cool grey panels, hairlines, mono labels. Screens are exported from the "Vehicle UX Design" Figma page. [brackets] are
-// details only she has.
+// yellow drowsy), each stepping through its four dashboards. Then, in the order the project
+// was made, only what explains it: the competitive analysis, the structure, the design
+// decisions and why; the page closes on the finished system again. Light, technical and
+// quiet: near-white page, cool grey panels, hairlines, mono labels. Screens are exported
+// from the "Vehicle UX Design" Figma page. [brackets] are details only she has.
 import CaseLayout from '../../components/CaseLayout.astro';
 import { PROJECTS } from '../../data/projects';
 
@@ -21,9 +21,9 @@ const sections = [
   { id: 'overview', nav: 'Overview' },
   { id: 'problem', nav: 'Problem' },
   { id: 'final', nav: 'Final design' },
-  { id: 'decisions', nav: 'Design decisions' },
   { id: 'landscape', nav: 'Competitive analysis' },
   { id: 'ia', nav: 'Information architecture' },
+  { id: 'decisions', nav: 'Design decisions' },
   { id: 'outcome', nav: 'Outcome' },
 ];
 
@@ -86,16 +86,53 @@ const compare: [string, string[]][] = [
 ];
 const mark: Record<string, string> = { y: 'Yes', p: 'Partly', n: 'No', u: 'Unknown' };
 
-// site map, from the deck, drawn as a tree: the app, its seven areas, their screens
-const sitemap = [
-  { head: 'Pre-drive setup', items: ['Route input', 'Profile or quick start', 'Preference settings'] },
-  { head: 'Active monitoring', items: ['Real-time emotional state', 'Passive monitoring', 'Emergency handling'] },
-  { head: 'Intervention system', items: ['Breathing exercises', 'Calming audio', 'Gentle haptics', 'Voice-guided support', 'Escalation options'] },
-  { head: 'Alerts & overlays', items: ['Conditional flows', 'Passive alerts', 'Emergency overlays'] },
-  { head: 'Post-drive experience', items: ['Drive summary', 'Pattern insights'] },
-  { head: 'Profile & history', items: ['Pattern tracking', 'Personal insights', 'History overview'] },
-  { head: 'Settings', items: ['Intervention preferences', 'Privacy controls', 'Monitoring sensitivity', 'Audio and haptics', 'Navigation integration'] },
-];
+// information architecture: a condensed site map from the deck, drawn as a mind map read
+// left to right (the concept, its areas, their screens, a few of their parts). Laid out
+// here so the page renders it without script: leaves get a row each, parents sit centred
+// on their children, and each column starts after the widest pill in the one before it
+type Branch = { t: string; kids?: Branch[] };
+const ia: Branch = { t: 'HMI Concept', kids: [
+  { t: 'Pre-drive setup', kids: [{ t: 'Route input' }, { t: 'Profile or quick start' }, { t: 'Preferences' }] },
+  { t: 'Active monitoring', kids: [
+    { t: 'Emotional state' },
+    { t: 'Passive monitoring', kids: [{ t: 'Voice analysis' }, { t: 'Driving behaviour' }] },
+    { t: 'Emergency handling' },
+  ] },
+  { t: 'Interventions', kids: [{ t: 'Breathing exercises' }, { t: 'Calming audio' }, { t: 'Haptic feedback' }, { t: 'Voice-guided support' }] },
+  { t: 'Post-drive', kids: [
+    { t: 'Drive summary', kids: [{ t: 'Emotional overview' }, { t: 'Progress' }] },
+    { t: 'Pattern insights' },
+  ] },
+  { t: 'Settings', kids: [{ t: 'Privacy controls' }, { t: 'Monitoring sensitivity' }, { t: 'Navigation integration' }] },
+] };
+type Pill = { t: string; d: number; x: number; y: number; w: number; px?: number; py?: number; k: number };
+const pills: Pill[] = [];
+{
+  const ROW = 36, GROUP = 14, H = 28;
+  const wOf = (t: string, d: number) => Math.round(t.length * (d === 0 ? 7.6 : 6.9) + 30);
+  const widest: number[] = [];
+  const walk = (n: Branch, d: number) => { widest[d] = Math.max(widest[d] ?? 0, wOf(n.t, d)); n.kids?.forEach((c) => walk(c, d + 1)); };
+  walk(ia, 0);
+  const colX = widest.reduce<number[]>((xs, w, d) => [...xs, d ? xs[d - 1] + widest[d - 1] + 72 : 0], []);
+  let row = 0;
+  const place = (n: Branch, d: number, parent?: Pill): number => {
+    const me: Pill = { t: n.t, d, x: colX[d], y: 0, w: wOf(n.t, d), k: pills.length };
+    pills.push(me);
+    if (n.kids) {
+      const ys = n.kids.map((c, i) => { if (d === 0 && i) row += GROUP / ROW; return place(c, d + 1, me); });
+      me.y = (ys[0] + ys[ys.length - 1]) / 2;
+    } else me.y = row++ * ROW + H / 2;
+    if (parent) { me.px = parent.x + parent.w; }
+    return me.y;
+  };
+  place(ia, 0);
+  // the link to each parent, once every parent has its final height
+  const link = (n: Branch, me: Pill) => n.kids?.forEach((c) => { const kid = pills.find((p) => p.t === c.t && p.d === me.d + 1)!; kid.py = me.y; link(c, kid); });
+  link(ia, pills[0]);
+}
+const iaW = Math.max(...pills.map((p) => p.x + p.w)) + 2;
+const iaH = Math.max(...pills.map((p) => p.y)) + 16;
+const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m = (x2 - x1) * 0.55; return `M${x1} ${y1} C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`; };
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
@@ -170,6 +207,44 @@ const sitemap = [
     ))}
   </section>
 
+  <section id="landscape" class="sec">
+    <h2>Competitive analysis</h2>
+    <p class="lede">Current transportation assistance tools focus only on navigation and autonomy, ignoring the psychological and safety aspects of driving that significantly impact driver wellbeing and road safety.</p>
+    <div class="matrix" data-reveal role="table" aria-label="Features compared with existing in-car assistants">
+      <div class="mrow mhead" role="row">
+        <span role="columnheader" />
+        {rivals.map((r, k) => <span role="columnheader" class:list={{ us: k === 0 }}>{r}</span>)}
+      </div>
+      {compare.map(([label, cells]) => (
+        <div class="mrow" role="row">
+          <span role="rowheader">{label}</span>
+          {cells.map((v, k) => <span role="cell" class:list={{ us: k === 0 }}><i class={`d ${v}`} title={mark[v]} /><span class="sr">{mark[v]}</span></span>)}
+        </div>
+      ))}
+    </div>
+    <p class="legend"><span><i class="d y" />Yes</span><span><i class="d p" />Partly</span><span><i class="d n" />No</span><span><i class="d u" />Unknown</span></p>
+  </section>
+
+  <section id="ia" class="sec">
+    <h2>Information architecture</h2>
+    <div class="mind" data-reveal>
+      <svg viewBox={`-2 -2 ${iaW} ${iaH}`} role="img" aria-label="Site map: the HMI concept branches into pre-drive setup, active monitoring, interventions, post-drive and settings">
+        {pills.filter((p) => p.px !== undefined).map((p) => (
+          <g class="twig" style={`--d:${p.d}; --k:${p.k}`}>
+            <path d={curve(p)} pathLength="1" />
+            <circle cx={p.px} cy={p.py} r="2" /><circle cx={p.x} cy={p.y} r="2" />
+          </g>
+        ))}
+        {pills.map((p) => (
+          <g class:list={['pill', `d${Math.min(p.d, 2)}`]} style={`--d:${p.d}; --k:${p.k}`} transform={`translate(${p.x} ${p.y - 14})`}>
+            <rect width={p.w} height="28" rx="14" />
+            <text x={p.w / 2} y="18.5">{p.t}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </section>
+
   <section id="decisions" class="sec">
     <h2>Design decisions</h2>
 
@@ -211,39 +286,6 @@ const sitemap = [
           <p>Drivers found long audio feedback annoying and wanted an interface they understand at a glance, so prompts on the driver display stay a few words long.</p>
         </figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section id="landscape" class="sec">
-    <h2>Competitive analysis</h2>
-    <p class="lede">Current transportation assistance tools focus only on navigation and autonomy, ignoring the psychological and safety aspects of driving that significantly impact driver wellbeing and road safety.</p>
-    <div class="matrix" data-reveal role="table" aria-label="Features compared with existing in-car assistants">
-      <div class="mrow mhead" role="row">
-        <span role="columnheader" />
-        {rivals.map((r, k) => <span role="columnheader" class:list={{ us: k === 0 }}>{r}</span>)}
-      </div>
-      {compare.map(([label, cells]) => (
-        <div class="mrow" role="row">
-          <span role="rowheader">{label}</span>
-          {cells.map((v, k) => <span role="cell" class:list={{ us: k === 0 }}><i class={`d ${v}`} title={mark[v]} /><span class="sr">{mark[v]}</span></span>)}
-        </div>
-      ))}
-    </div>
-    <p class="legend"><span><i class="d y" />Yes</span><span><i class="d p" />Partly</span><span><i class="d n" />No</span><span><i class="d u" />Unknown</span></p>
-  </section>
-
-  <section id="ia" class="sec">
-    <h2>Information architecture</h2>
-    <div class="tree" data-reveal>
-      <div class="trunk"><span class="root">Mindful Driving Companion</span></div>
-      <ul class="limbs">
-        {sitemap.map((b, k) => (
-          <li style={`--k:${k}`}>
-            <span class="area">{b.head}</span>
-            <ul class="leaves">{b.items.map((t) => <li>{t}</li>)}</ul>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
@@ -432,24 +474,25 @@ const sitemap = [
   .legend i.d { width: 10px; height: 10px; }
   .legend i.d.u { width: 10px; height: 2px; }
 
-  /* information architecture: a tree read left to right, the app, its areas, their screens */
-  .tree { display: grid; grid-template-columns: auto 1fr; align-items: center; background: var(--panel); border-radius: 20px; padding: clamp(18px, 3vw, 40px); }
-  .trunk { position: relative; padding-right: 40px; }
-  .trunk::after { content: ''; position: absolute; right: 0; top: 50%; width: 40px; border-top: 1px solid rgba(17, 17, 17, 0.3); }
-  .root { display: block; padding: 12px 16px; border-radius: 10px; background: var(--ink); color: #fbfbfd; font-size: 14px; font-weight: 500; max-width: 13ch; line-height: 1.3; }
-  .limbs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .limbs > li { position: relative; display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 28px; padding-left: 28px; }
-  /* the spine down the areas, and a twig into each one */
-  .limbs > li::before { content: ''; position: absolute; left: 0; top: -5px; bottom: -5px; border-left: 1px solid rgba(17, 17, 17, 0.3); }
-  .limbs > li:first-child::before { top: 50%; }
-  .limbs > li:last-child::before { bottom: 50%; }
-  .limbs > li::after { content: ''; position: absolute; left: 0; top: 50%; width: 28px; border-top: 1px solid rgba(17, 17, 17, 0.3); }
-  .area { position: relative; padding: 9px 12px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--hair); font-size: 14px; font-weight: 500; }
-  .area::after { content: ''; position: absolute; left: 100%; top: 50%; width: 28px; border-top: 1px dashed rgba(17, 17, 17, 0.25); }
-  .leaves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .leaves li { padding: 5px 10px; border-radius: 999px; font-size: 13px; color: var(--muted); box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.12); }
-  .limbs > li { opacity: 0; translate: -8px 0; transition: opacity 0.6s ease, translate 0.6s ease; transition-delay: calc(var(--k) * 0.06s); }
-  .tree.in .limbs > li { opacity: 1; translate: 0 0; }
+  /* information architecture: a mind map that grows when it comes into view. The concept
+     lights up first, then each level of branches draws out and its pills arrive */
+  .mind { background: var(--panel); border-radius: 20px; padding: clamp(18px, 3vw, 44px); overflow-x: auto; }
+  .mind svg { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .twig path { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .twig circle { fill: rgba(17, 17, 17, 0.45); opacity: 0; }
+  .pill { opacity: 0; }
+  .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
+  .pill text { font-size: 13px; text-anchor: middle; fill: var(--ink); }
+  .pill.d0 rect { fill: var(--ink); stroke: none; }
+  .pill.d0 text { fill: #fbfbfd; font-weight: 500; }
+  .pill.d1 rect { fill: #dcdce0; stroke: none; }
+  .pill.d2 text { fill: #55555a; }
+  /* timing: level d starts at 0.5s + 0.9s × d; siblings follow each other closely */
+  .mind.in .pill { opacity: 1; transition: opacity 0.5s ease calc(0.35s + var(--d) * 0.9s + var(--k) * 0.02s); }
+  .mind.in .pill.d0 { transition-delay: 0s; animation: light 1.4s ease 0.1s; }
+  .mind.in .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 0.9s - 0.45s + var(--k) * 0.02s); }
+  .mind.in .twig circle { opacity: 1; transition: opacity 0.3s ease calc(var(--d) * 0.9s - 0.45s + var(--k) * 0.02s); }
+  @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
   /* outcome */
   .ends figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -459,13 +502,10 @@ const sitemap = [
     .top, .cols3, .pair2, .swatches { grid-template-columns: 1fr; }
     .steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .dual-cap { grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tree { grid-template-columns: 1fr; gap: 20px; }
-    .trunk::after { display: none; }
-    .limbs > li { grid-template-columns: 1fr; gap: 8px; }
-    .area::after { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-reveal], .cols > *, .limbs > li { opacity: 1; translate: none; transition: none; }
+    [data-reveal], .cols > *, .pill, .twig circle { opacity: 1; translate: none; transition: none; }
+    .twig path { stroke-dashoffset: 0; }
   }
 </style>
 
