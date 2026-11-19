@@ -371,7 +371,10 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
   .sec.intro { padding-top: 88px; gap: 80px; }
   h1 { margin: 0; font-size: clamp(48px, 7vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; }
-  h2 { margin: 0 0 8px; padding-top: 14px; border-top: 1px solid var(--ink); font-size: 15px; font-weight: 500; }
+  /* no visible section titles: the nav names the section, a dotted rule opens it. The
+     titles stay in the page for screen readers */
+  h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
   .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .todo { color: var(--muted); }
 
@@ -455,7 +458,6 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
      the UI up close with what it's for. Doubles as the page's second hero shot */
   .bento { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: 96px var(--gutter) 104px; background: #0a0a0c; color: #f2f2f0; scroll-margin-top: 0; }
   .bento-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
-  .bento h2 { border-top-color: rgba(242, 242, 240, 0.85); }
   /* the lift: the dashboard dims and its key pieces rise off it, larger, with a note each */
   .lift { padding: clamp(90px, 12vw, 180px) 0 clamp(80px, 11vw, 160px); border-radius: 24px; background: radial-gradient(70% 90% at 50% 45%, #1b1730, #0f0f12 70%); }
   .lift-stage { position: relative; width: 74%; margin: 0 auto; aspect-ratio: 2560 / 808; container-type: inline-size; }

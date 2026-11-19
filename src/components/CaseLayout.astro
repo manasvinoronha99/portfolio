@@ -2,11 +2,11 @@
 // The frame every case study shares. A case study is read start to finish and left the way
 // you came: there's no site nav, just a "Work" button fixed in the corner that returns to the
 // grid with this project in the spotlight. A full-bleed hero (slot "hero"), then the content
-// in a centred column, with an outline pinned to the left edge under the Work button that
-// lists every section (groups, then numbered sub-sections) and highlights the one you're
-// reading, like a document outline. Anything marked data-cover (the hero, full-bleed
-// moments) makes the outline step aside while it passes. A page can close with its own
-// "end" slot in place of the next-project link.
+// in a centred column, with an outline pinned mid-way down the left edge, in line with the
+// Work button, that tracks where you are: a column of ticks that swells at your place on the
+// page, the current section beside it, and every section on hover. Anything marked
+// data-cover (the hero, full-bleed moments) makes the outline step aside while it passes.
+// A page can close with its own "end" slot in place of the next-project link.
 import Base from '../layouts/Base.astro';
 import type { Project } from '../data/projects';
 
@@ -17,6 +17,7 @@ interface Props {
   next: Project;
 }
 const { project: p, sections, next } = Astro.props;
+const TICKS = 44;
 ---
 
 <Base title={p.title} header={false}>
@@ -27,17 +28,15 @@ const { project: p, sections, next } = Astro.props;
 
   <div class="cs">
     <nav class="outline" aria-label="On this page">
-      {(() => {
-        let n = 0;
-        return sections.map((s, i) => {
-          n = s.sub ? n + 1 : 0;
-          return (
-            <a href={`#${s.id}`} data-for={s.id} class:list={{ sub: s.sub }} aria-current={i === 0 ? 'true' : undefined}>
-              {s.sub && <span class="num">{String(n).padStart(2, '0')}</span>}{s.nav}
-            </a>
-          );
-        });
-      })()}
+      <!-- a column of ticks that swells where you are on the page; beside the swell, the
+           section you're reading. Hover (or tab in) and every section opens up -->
+      <div class="ticks" aria-hidden="true">{Array.from({ length: TICKS }, () => <i />)}</div>
+      <span class="now" aria-hidden="true">{sections[0].nav}</span>
+      <div class="all">
+        {sections.map((s, i) => (
+          <a href={`#${s.id}`} data-for={s.id} aria-current={i === 0 ? 'true' : undefined}>{s.nav}</a>
+        ))}
+      </div>
     </nav>
     <article class="main">
       <slot />
@@ -77,30 +76,24 @@ const { project: p, sections, next } = Astro.props;
 
   .outline {
     position: fixed;
-    top: 84px;
+    top: 50%;
     left: 24px;
     z-index: 20;
-    width: 196px;
+    translate: 0 -50%;
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
-    gap: 1px;
+    gap: 22px;
     transition: opacity 0.3s ease;
   }
-  .outline a {
-    padding: 4px 10px;
-    margin-left: -10px;
-    border-radius: 999px;
-    font-size: 13px;
-    line-height: 1.35;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.2s, background 0.2s;
-  }
-  .outline a.sub { margin-left: 2px; }
-  .outline .num { margin-right: 8px; font: 11px var(--font-mono); opacity: 0.8; }
-  .outline a:hover { color: var(--ink); }
-  .outline a[aria-current] { color: var(--ink); background: rgba(17, 17, 17, 0.07); }
+  .ticks { display: flex; flex-direction: column; gap: 5px; padding: 4px 0; }
+  .ticks i { display: block; height: 1px; width: var(--w, 14px); background: rgba(17, 17, 17, var(--a, 0.22)); transition: width 0.25s ease, background 0.25s ease; }
+  /* collapsed: only the section you're on, level with the swell */
+  .now { position: absolute; left: 62px; top: var(--y, 0); translate: 0 -50%; white-space: nowrap; font-size: 13px; color: var(--ink); transition: top 0.25s ease, opacity 0.2s; }
+  .all { display: flex; flex-direction: column; gap: 10px; padding-top: 2px; opacity: 0; pointer-events: none; translate: -6px 0; transition: opacity 0.25s ease, translate 0.25s ease; }
+  .all a { font-size: 13px; line-height: 1.35; white-space: nowrap; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .all a:hover, .all a[aria-current] { color: var(--ink); }
+  .outline:hover .all, .outline:focus-within .all { opacity: 1; pointer-events: auto; translate: 0 0; }
+  .outline:hover .now, .outline:focus-within .now { opacity: 0; }
   .outline:global(.is-hidden) { opacity: 0; pointer-events: none; }
 
   .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0 96px; padding-top: 20px; border-top: 1px solid var(--line); text-decoration: none; }
@@ -114,23 +107,35 @@ const { project: p, sections, next } = Astro.props;
 
 <script>
   const outline = document.querySelector<HTMLElement>('.outline');
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline a')];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline .all a')];
+  const now = document.querySelector<HTMLElement>('.outline .now');
+  const ticks = [...document.querySelectorAll<HTMLElement>('.outline .ticks i')];
   const secs = links.map((a) => document.getElementById(a.dataset.for!)!).filter(Boolean);
   const covers = [...document.querySelectorAll<HTMLElement>('[data-cover]')];
 
   let ticking = false;
   function update() {
     ticking = false;
-    // highlight the last section whose top has reached the middle of the window; at the
-    // very bottom of the page, the last one (short final sections never reach that line)
+    // the section you're on: the last whose top has reached the middle of the window; at
+    // the very bottom of the page, the last one (short final sections never reach that line)
     let cur = 0;
     secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.5) cur = i; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (scrollY >= max - 4) cur = secs.length - 1;
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (now) now.textContent = links[cur]?.textContent ?? '';
+    // the swell: ticks near your place on the page grow longer and darker
+    const at = (max > 0 ? scrollY / max : 0) * (ticks.length - 1);
+    ticks.forEach((t, i) => {
+      const k = Math.exp(-((i - at) ** 2) / (2 * 2.4 ** 2));
+      t.style.setProperty('--w', `${14 + 24 * k}px`);
+      t.style.setProperty('--a', String(0.22 + 0.6 * k));
+    });
+    if (now && ticks.length) now.style.setProperty('--y', `${4 + at * 6 + 0.5}px`);
     // step aside while a full-bleed image passes beside the outline
     const beside = covers.some((c) => {
       const r = c.getBoundingClientRect();
-      return r.top < innerHeight * 0.8 && r.bottom > 120;
+      return r.top < innerHeight * 0.65 && r.bottom > innerHeight * 0.35;
     });
     outline?.classList.toggle('is-hidden', beside);
   }
