@@ -31,11 +31,12 @@ const sections = [
 
 const mood = Array.from({ length: 10 }, (_, k) => `${A}/mood/m${k + 1}.webp`);
 
-// the three chat directions, each three screens: landing, the camera, a conversation
+// the three chat directions, each three screens (landing, the camera, a conversation), one
+// shown at a time; each is laid out its own way: the screen that says most about it is large
 const directions = [
-  { key: 'Technical Precision', id: 'tp' },
-  { key: 'Atmosphere', id: 'at' },
-  { key: 'Moody', id: 'mo' },
+  { key: 'Technical Precision', id: 'tp', big: 1, side: 'l' },
+  { key: 'Atmosphere', id: 'at', big: 2, side: 'r' },
+  { key: 'Moody', id: 'mo', big: 3, side: 'l' },
 ];
 const ia: Branch = { t: 'Homepage', kids: [
   { t: 'Chat interface', kids: [{ t: 'Message input' }, { t: 'Chatbot response' }, { t: 'Media attachments' }, { t: 'In-chat editing' }] },
@@ -126,19 +127,24 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
 
   <section id="directions" class="sec">
     <h2>Three directions for the chat</h2>
+    <div class="dirs" data-directions>
+      <div class="tabs" role="tablist" aria-label="Directions">
+        {directions.map((d, k) => (
+          <button role="tab" id={`tab-${d.id}`} aria-controls={`dir-${d.id}`} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1}>{d.key}</button>
+        ))}
+      </div>
+      <div class="stage">
+        {directions.map((d, k) => (
+          <div role="tabpanel" id={`dir-${d.id}`} aria-labelledby={`tab-${d.id}`} class:list={['dir', d.side, { on: k === 0 }]}>
+            {[d.big, ...[1, 2, 3].filter((n) => n !== d.big)].map((n, j) => (
+              <img class:list={[{ big: j === 0 }]} style={`--j:${j}`} src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="cap todo">[Which direction moved forward, and why. One line.]</p>
   </section>
-  <div class="wide directions" data-cover data-reveal data-directions>
-    {directions.map((d) => (
-      <figure class="dir">
-        <figcaption><b>{d.key.toUpperCase()}</b></figcaption>
-        <div class="screen">
-          {[1, 2, 3].map((n) => <img src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />)}
-        </div>
-        <span class="steps">{[1, 2, 3].map(() => <i />)}</span>
-      </figure>
-    ))}
-  </div>
-  <p class="cap todo after-wide">[Which direction moved forward, and why. One line.]</p>
 
   <section id="first-round" class="sec">
     <h2>From a dark spec sheet to a field notebook</h2>
@@ -296,24 +302,25 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   /* full-bleed: break out of the column */
   .bleed { width: 100vw; margin: 120px 0 0 calc(50% - 50vw); }
 
-  /* wider than the text column, narrower than the window */
-  .wide { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 32px 0 0 50%; translate: -50% 0; }
-  [data-reveal].wide { translate: -50% 24px; }
-  [data-reveal].wide.in { translate: -50% 0; }
-  .after-wide { margin-top: 16px; }
-
-  /* three directions: each one steps through its screens */
-  .directions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .dir { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-  .dir figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .dir figcaption b { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--muted); }
-  .dir figcaption span { font-size: 12px; color: var(--muted); }
-  .screen { position: relative; aspect-ratio: 1728 / 1117; border-radius: 10px; overflow: hidden; background: #111; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14); }
-  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.02; transition: opacity 0.9s ease, scale 2.6s ease; }
-  .screen img.on { opacity: 1; scale: 1; }
-  .steps { display: flex; gap: 6px; }
-  .steps i { height: 1px; flex: 1; background: var(--hair); transition: background 0.4s; }
-  .steps i.on { background: var(--ink); }
+  /* three directions: one at a time, picked with the tabs; each direction's screens sit on a
+     grid of one large screen and two stacked beside it, the large one on its own side */
+  .dirs { display: flex; flex-direction: column; gap: 16px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--hair); }
+  .tabs button { position: relative; padding: 0 0 12px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+  .tabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--ink); scale: 0 1; transform-origin: left; transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected='true'] { color: var(--ink); }
+  .tabs button[aria-selected='true']::after { scale: 1 1; }
+  .stage { display: grid; }
+  .dir { grid-area: 1 / 1; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; visibility: hidden; }
+  .dir.r { grid-template-columns: 1fr 2fr; }
+  .dir img { display: block; width: 100%; height: auto; aspect-ratio: 1728 / 1117; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 14px 36px -18px rgba(10, 10, 20, 0.35); opacity: 0; translate: 0 10px; transition: opacity 0.5s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* the large screen fills the height of the two beside it (a few px cropped) */
+  .dir img.big { grid-row: 1 / 3; height: 100%; aspect-ratio: auto; }
+  .dir.r img.big { grid-column: 2; }
+  .dir.r img:not(.big) { grid-column: 1; }
+  .dir.on { visibility: visible; }
+  .dir.on img { opacity: 1; translate: 0 0; transition-delay: calc(var(--j) * 0.08s); }
 
   /* first round: a split you move with the cursor */
   .split { position: relative; border-radius: 14px; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }
@@ -427,7 +434,9 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     .op { height: auto; }
     .equation { --img: 300px; }
     .result { height: auto; }
-    .directions, .split-notes { grid-template-columns: 1fr; }
+    .split-notes { grid-template-columns: 1fr; }
+    .tabs { gap: 18px; }
+    .tabs button { font-size: 13px; }
     .top, .goals { grid-template-columns: 1fr; }
     .callout, .taken .lines { display: none; }
     .shot { width: 88%; }
@@ -446,7 +455,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
-    [data-reveal].wide { translate: -50% 0; }
       .fade img:first-child { opacity: 1; }
     .sw { background-size: 100% 100%; transition: none; }
   }
@@ -500,23 +508,23 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     for (const ch of text) { p.textContent += ch; await sleep(18); }
   });
 
-  // three directions: each steps through its three screens, a beat apart from the others
+  // three directions: the tabs switch which direction is shown; arrow keys move between them
   document.querySelectorAll<HTMLElement>('[data-directions]').forEach((box) => {
-    [...box.querySelectorAll('.dir')].forEach(async (dir, n) => {
-      const imgs = [...dir.querySelectorAll('.screen img')];
-      const ticks = [...dir.querySelectorAll('.steps i')];
-      const show = (k: number) => {
-        imgs.forEach((im, j) => im.classList.toggle('on', j === k));
-        ticks.forEach((t, j) => t.classList.toggle('on', j <= k));
-      };
-      show(reduced ? 2 : 0);
-      if (reduced) return;
-      await sleep(n * 700);
-      for (let k = 0; ; k = (k + 1) % 3) {
-        await whenVisible(box);
-        show(k);
-        await sleep(k === 2 ? 4200 : 2400);
-      }
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...box.querySelectorAll<HTMLElement>('.dir')];
+    const show = (k: number) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === k)); t.tabIndex = j === k ? 0 : -1; });
+      panels.forEach((p, j) => p.classList.toggle('on', j === k));
+    };
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => show(k));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = (k + d + tabs.length) % tabs.length;
+        show(n);
+        tabs[n].focus();
+      });
     });
   });
 
