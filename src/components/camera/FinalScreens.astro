@@ -1,0 +1,350 @@
+---
+// One final screen of Yashica AI at desktop, tablet and phone size, put back together from its
+// Figma layers (see finals.ts) and played the way it works: a question typed into the input and
+// sent, the answer streaming in while the illustration slides over and its wire draws to the
+// part, the history drawer opening, the Discover cards being swiped. A cursor on the desktop and
+// a fingertip on the tablet and phone mark every press, and the pressed control lights up.
+// The three sizes play the same story a beat apart. Reduced motion shows each finished screen.
+//   screen: home | chat | iso | history | discover
+import '@fontsource/ibm-plex-mono/400.css';
+import { SCREENS, SIZE } from './finals';
+
+interface Props { screen: keyof typeof SCREENS }
+const { screen } = Astro.props;
+const devs = SCREENS[screen];
+const U = '/work/camera-ai/ui';
+const order = ['d', 't', 'm'] as const;
+const field = (inp: { ph: number[]; line: number[] }, cls = '') =>
+  `left:${inp.line[0]}px;top:${inp.ph[1] - 2}px;width:${inp.line[2]}px;height:${inp.ph[3] + 4}px;font-size:${inp.ph[4]}px;line-height:${inp.ph[3] + 4}px`;
+---
+
+<div class="fs" data-fs={screen}>
+  {order.map((k) => {
+    const d = devs[k];
+    const [W, H] = SIZE[k];
+    // the wire sits under the illustration it runs to; the open history sits over the chat
+    const before = (r: string) => r === 'illo' || r === 'base-illo';
+    return (
+      <div class:list={['dev', k]} style={`--w:${W};--h:${H}`} data-dev={k}>
+        <div class="scr" style={`width:${W}px;height:${H}px`}>
+          {d.layers.map((l) => (
+            <>
+              {before(l.r) && d.wire && (
+                <svg class="wire" viewBox={`0 0 ${W} ${H}`} width={W} height={H}><path d={d.wire.d} transform={`matrix(${d.wire.m.join(' ')})`} /></svg>
+              )}
+              <img class="ly" data-r={l.r} data-side={l.side} src={`${U}/${l.f}.webp`} alt="" loading="lazy" decoding="async"
+                style={`left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${l.h}px`} />
+              {before(l.r) && d.illodot && <i class="idot" style={`left:${d.illodot[0]}px;top:${d.illodot[1]}px;width:${d.illodot[2]}px`} />}
+              {l.r === 'base-input' && d.input && <div class="field base" style={field(d.input)}><span class="ph">Ask a question...</span><span class="typed" /></div>}
+              {l.r === 'input' && d.input && <div class="field" style={field(d.input)}><span class="ph">Ask a question...</span><span class="typed" /></div>}
+              {l.r === 'open' && d.openInput && l.y > 600 && <div class="field open" style={field(d.openInput)}><span class="ph">Ask a question...</span></div>}
+              {l.r === 'open-illo' && d.openDot && <i class="idot open" style={`left:${d.openDot[0]}px;top:${d.openDot[1]}px;width:${d.openDot[2]}px`} />}
+            </>
+          ))}
+          {d.dots?.map(([x, y, s], j) => <i class="ping" style={`left:${x}px;top:${y}px;width:${s}px;--j:${j}`} />)}
+          <i class="hl" />
+          <i class="ripple" />
+          <i class:list={['touch', { cursor: k === 'd' }]}>
+            {k === 'd' && <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" /></svg>}
+          </i>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .fs { display: flex; align-items: flex-end; gap: clamp(10px, 1.4vw, 20px); }
+  /* the three sizes stand at one height, each as wide as its screen's shape */
+  .dev { position: relative; flex: calc(var(--w) / var(--h)) 1 0; aspect-ratio: calc(var(--w) / var(--h)); min-width: 0; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
+  .dev.t { border-radius: 14px; }
+  .dev.m { border-radius: 18px; }
+  .scr {
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; scale: var(--k, 0.3); overflow: hidden;
+    background: #f9f9f9 radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  }
+  .ly { position: absolute; display: block; max-width: none; transition: opacity 0.5s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ly.hid { opacity: 0; translate: 0 14px; }
+  .ly[data-r$='illo'].hid { translate: 80px 0; }
+  .ly[data-r='drawer'] { transition: translate 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .ly[data-r='drawer'].hid { opacity: 1; translate: -101% 0; }
+  .ly[data-r='dim'].hid, .ly[data-r^='open'].hid, .ly[data-r^='base'].hid { translate: 0 0; }
+  .ly[data-r='card'] { transition: translate 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
+
+  .wire { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .wire path { fill: none; stroke: #2a356f; stroke-width: 2; }
+  .idot { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #ee1c26; transition: scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.4s; }
+  .idot.hid { scale: 0; }
+  .idot.open.hid { scale: 1; opacity: 0; }
+  /* the camera's hotspots keep breathing, one after another */
+  .ping { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #ee1c26; opacity: 0; pointer-events: none; animation: ping 2.8s ease-out infinite; animation-delay: calc(var(--j) * 0.45s); }
+  @keyframes ping { 0% { opacity: 0.55; scale: 1; } 70%, 100% { opacity: 0; scale: 2.8; } }
+
+  .field { position: absolute; overflow: hidden; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; color: #2a356f; }
+  .ph { color: #a2a6d3; }
+  .typed:not(:empty) { display: inline-block; }
+  .field:has(.typed:not(:empty)) .ph { display: none; }
+  .field.hid { opacity: 0; }
+
+  /* presses: the control lights up, a ring opens from the point */
+  .hl { position: absolute; border-radius: 6px; background: rgba(42, 53, 111, 0.16); box-shadow: 0 0 0 2px rgba(42, 53, 111, 0.35); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .hl.on { opacity: 1; }
+  .hl.light { background: rgba(255, 255, 255, 0.18); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45); }
+  .ripple, .touch { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .ripple { width: var(--t); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(42, 53, 111, 0.55); opacity: 0; }
+  .ripple.go { animation: tap 0.6s ease-out; }
+  @keyframes tap { from { opacity: 0.9; scale: 0.5; } to { opacity: 0; scale: 2.2; } }
+  .touch { width: var(--t); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: rgba(42, 53, 111, 0.22); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 6px 18px rgba(0, 0, 0, 0.22); opacity: 0; transition: left 0.8s cubic-bezier(0.45, 0, 0.2, 1), top 0.8s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.3s ease, scale 0.14s ease; }
+  .touch.show { opacity: 1; }
+  .touch.press { scale: 0.8; }
+  .dev.d { --t: 26px; }
+  .dev.t { --t: 64px; }
+  .dev.m { --t: 40px; }
+  .touch.cursor { translate: -4px -2px; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+  .touch.cursor svg { width: 100%; height: 100%; fill: #111; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+  .touch.cursor.press { scale: 0.88; }
+  /* phones: the desktop on its own row, the tablet and phone side by side below */
+  @media (max-width: 860px) { .fs { flex-wrap: wrap; } .dev.d { flex-basis: 100%; } }
+</style>
+
+<script>
+  import { SCREENS } from './finals';
+  type Ctx = ReturnType<typeof make> & { scr: () => HTMLElement; open: (on: boolean) => Promise<void>; baseShown: (on: boolean) => void };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+  const Q1 = 'I keep hearing about "half-pressing" the shutter. Does that actually matter on the GSN, or is it just a habit from digital cameras?';
+  const Q2 = 'What do the slow and fast warning lights actually mean for my shot?';
+  const QP = 'Shot this last night. Can you break down what happened?';
+
+  // everything one device's screen needs: its parts by role, and the moves it can make
+  function make(dev: HTMLElement, data: any, card: { live: () => boolean }) {
+    const scr = dev.querySelector<HTMLElement>('.scr')!;
+    new ResizeObserver(() => dev.style.setProperty('--k', String(dev.clientWidth / +getComputedStyle(dev).getPropertyValue('--w')))).observe(dev);
+    const all = (r: string) => [...scr.querySelectorAll<HTMLElement>(`.ly[data-r="${r}"]`)];
+    const has = (r: string) => all(r).length > 0;
+    const field = scr.querySelector<HTMLElement>('.field:not(.base):not(.open)') ?? scr.querySelector<HTMLElement>('.field.base');
+    const typed = field?.querySelector<HTMLElement>('.typed');
+    const touch = scr.querySelector<HTMLElement>('.touch')!, ripple = scr.querySelector<HTMLElement>('.ripple')!, hl = scr.querySelector<HTMLElement>('.hl')!;
+    const path = scr.querySelector<SVGPathElement>('.wire path');
+    const idot = scr.querySelector<HTMLElement>('.idot:not(.open)');
+    const W = scr.offsetWidth, H = scr.offsetHeight;
+    // waits also hold while the card is off screen, so nothing plays unseen
+    const wait = async (ms: number) => { await sleep(ms); while (!card.live()) await sleep(200); };
+    const hide = (r: string, on = true) => all(r).forEach((e) => e.classList.toggle('hid', on));
+    const place = (x: number, y: number) => { touch.style.left = `${x}px`; touch.style.top = `${y}px`; };
+    place(W * 0.82, H * 1.08);
+
+    return {
+      data, all, has, hide, field, W, H,
+      async tap(x: number, y: number, box?: number[], light = false) {
+        touch.classList.add('show'); place(x, y);
+        await wait(850);
+        touch.classList.add('press');
+        if (box) { Object.assign(hl.style, { left: `${box[0] - 4}px`, top: `${box[1] - 4}px`, width: `${box[2] + 8}px`, height: `${box[3] + 8}px` }); hl.classList.toggle('light', light); hl.classList.add('on'); }
+        ripple.style.left = `${x}px`; ripple.style.top = `${y}px`;
+        ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
+        await wait(170);
+        touch.classList.remove('press');
+        await wait(260);
+        hl.classList.remove('on');
+      },
+      away() { touch.classList.remove('show'); },
+      drag(x0: number, y0: number, x1: number, y1: number, ms: number) {
+        touch.style.transition = 'none'; place(x0, y0); void touch.offsetWidth; touch.style.transition = '';
+        touch.classList.add('show', 'press');
+        touch.style.transitionDuration = `${ms}ms, ${ms}ms, 0.3s, 0.14s`;
+        place(x1, y1);
+      },
+      undrag() { touch.classList.remove('press'); touch.style.transitionDuration = ''; },
+      async type(text: string) {
+        if (!typed || !field) return;
+        typed.textContent = '';
+        for (const ch of text) { typed.textContent += ch; field.scrollLeft = field.scrollWidth; await wait(ch === ' ' ? 45 : 26); }
+      },
+      clear() { if (typed) typed.textContent = ''; },
+      async stream(r: string) {
+        for (const e of all(r)) {
+          e.classList.remove('hid');
+          await e.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: Math.max(900, e.offsetHeight * 14), easing: 'linear', fill: 'none' }).finished;
+        }
+      },
+      async drawWire(show = true) {
+        if (!path) return;
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = `${len}`;
+        if (!show) { path.style.strokeDashoffset = `${len}`; return; }
+        await path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' }).finished;
+        path.style.strokeDashoffset = '0';
+        path.getAnimations().forEach((a) => a.cancel());
+      },
+      dot(on: boolean) { idot?.classList.toggle('hid', !on); },
+      sendBox() { const s = data.input?.send; return s as number[] | undefined; },
+      fieldBox() { const i = data.input; return i ? [i.line[0] - 20, i.ph[1] - 18, i.line[2] + 40, i.ph[3] + 36] : undefined; },
+      async send() {
+        const s = data.input?.send; if (!s) return;
+        await this.tap(s[0] + s[2] / 2, s[1] + s[3] / 2, s);
+        this.clear();
+      },
+      async ask(text: string) {
+        const i = data.input; if (!i) return;
+        await this.tap(i.line[0] + i.line[2] * 0.45, i.ph[1] + i.ph[3] / 2, this.fieldBox());
+        // the finger lifts off the field while the question is typed
+        this.away();
+        await this.type(text);
+        await wait(300);
+        await this.send();
+      },
+      wait,
+    };
+  }
+
+  // the story each screen tells, the same on every size
+  const plays: Record<string, { set: (c: Ctx) => void; end: (c: Ctx) => void; run: (c: Ctx) => Promise<void> }> = {
+    home: {
+      set: (c) => c.clear(),
+      end: () => {},
+      async run(c) {
+        await c.wait(1600);
+        await c.ask(Q1);
+        c.away();
+        await c.wait(2400);
+      },
+    },
+    chat: {
+      set(c) { ['q1', 'a1', 'q2', 'a2', 'typing', 'illo'].forEach((r) => c.hide(r)); c.dot(false); c.drawWire(false); c.clear(); },
+      end(c) { ['q1', 'a1', 'q2', 'a2', 'illo'].forEach((r) => c.hide(r, false)); c.dot(true); c.drawWire(); },
+      async run(c) {
+        await c.wait(700);
+        await c.ask(Q1);
+        c.away();
+        c.hide('q1', false);
+        await c.wait(600);
+        c.hide('illo', false);
+        await c.wait(800);
+        c.dot(true);
+        await c.drawWire();
+        await c.wait(300);
+        await c.stream('a1');
+        if (c.has('q2')) {
+          await c.wait(700);
+          await c.ask(Q2);
+          c.away();
+          c.hide('q2', false);
+          await c.wait(700);
+          if (c.has('typing')) { c.hide('typing', false); await c.wait(1800); }
+          if (c.has('a2')) await c.stream('a2');
+        }
+        await c.wait(3200);
+      },
+    },
+    iso: {
+      set(c) { ['q1', 'a1', 'illo', 'chev'].forEach((r) => c.hide(r)); c.dot(false); c.drawWire(false); c.clear(); },
+      end(c) { ['q1', 'a1', 'illo', 'chev'].forEach((r) => c.hide(r, false)); c.dot(true); c.drawWire(); },
+      async run(c) {
+        await c.wait(700);
+        // attach a photo with the photo button, then ask about it
+        const ic = c.data.input.icons[1];
+        await c.tap(ic[0] + ic[2] / 2, ic[1] + ic[3] / 2, ic);
+        await c.type(QP);
+        await c.wait(300);
+        await c.send();
+        c.away();
+        c.hide('q1', false);
+        await c.wait(700);
+        c.hide('illo', false);
+        await c.wait(800);
+        if (c.has('chev')) c.hide('chev', false);
+        c.dot(true);
+        await c.drawWire();
+        await c.wait(300);
+        await c.stream('a1');
+        await c.wait(3400);
+      },
+    },
+    history: {
+      set(c) { ['open', 'open-illo', 'dim', 'drawer'].forEach((r) => c.hide(r)); c.field?.parentElement?.querySelector('.field.open')?.classList.add('hid'); c.scr().querySelector('.idot.open')?.classList.add('hid'); c.baseShown(true); },
+      end(c) { ['open', 'open-illo', 'dim', 'drawer'].forEach((r) => c.hide(r, false)); c.baseShown(false); },
+      async run(c) {
+        await c.wait(1400);
+        const m = c.data.menu;
+        await c.tap(m[0] + m[2] / 2, m[1] + m[3] / 2, m);
+        await c.open(true);
+        await c.wait(1500);
+        // pick the current conversation in the list, and the drawer closes onto it
+        const r = c.data.row;
+        await c.tap(r[0] + 150, r[1] + r[3] / 2, r, true);
+        c.away();
+        await c.open(false);
+        await c.wait(2200);
+      },
+    },
+    discover: {
+      set(c) { c.all('call').forEach((e) => (e.style.clipPath = e.dataset.side === 'r' ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)')); c.all('card').forEach((e) => (e.style.translate = '0 0')); },
+      end(c) { c.all('call').forEach((e) => (e.style.clipPath = '')); },
+      async run(c) {
+        await c.wait(600);
+        for (const e of c.all('call')) {
+          e.animate([{ clipPath: e.style.clipPath }, { clipPath: 'inset(0 0 0 0)' }], { duration: 700, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' });
+          await c.wait(260);
+        }
+        await c.wait(1200);
+        // swipe the question cards along, then open one
+        const cards = c.all('card');
+        const y = cards[0].offsetTop + cards[0].offsetHeight / 2;
+        const shift = c.data.shift;
+        c.drag(c.W * 0.8, y, c.W * 0.8 - shift * 1.6, y, 900);
+        cards.forEach((e) => (e.style.translate = `${-shift}px 0`));
+        await c.wait(950);
+        c.undrag();
+        await c.wait(500);
+        const pick = cards[1];
+        await c.tap(pick.offsetLeft - shift + pick.offsetWidth / 2, y, [pick.offsetLeft - shift, pick.offsetTop, pick.offsetWidth, pick.offsetHeight]);
+        c.away();
+        await c.wait(1600);
+        cards.forEach((e) => (e.style.translate = '0 0'));
+        await c.wait(1200);
+        c.all('call').forEach((e) => { e.getAnimations().forEach((a) => a.cancel()); e.style.transition = 'opacity 0.4s'; e.style.opacity = '0'; });
+        await c.wait(450);
+        c.all('call').forEach((e) => { e.style.opacity = ''; e.style.transition = ''; });
+      },
+    },
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-fs]').forEach((card) => {
+    const key = card.dataset.fs!;
+    const play = plays[key];
+    let live = false;
+    new IntersectionObserver(([e]) => (live = e.intersectionRatio >= 0.4), { threshold: [0, 0.4] }).observe(card);
+    const state = { live: () => live };
+    [...card.querySelectorAll<HTMLElement>('[data-dev]')].forEach(async (dev, n) => {
+      const base = make(dev, SCREENS[key][dev.dataset.dev as 'd' | 't' | 'm'], state);
+      const scr = dev.querySelector<HTMLElement>('.scr')!;
+      // history: the chat underneath gives way to the open drawer and back
+      const c = Object.assign(base, {
+        scr: () => scr,
+        baseShown(on: boolean) { scr.querySelectorAll<HTMLElement>('.ly[data-r^="base"], .field.base, .wire, .idot:not(.open)').forEach((e) => { if (dev.dataset.dev !== 'm') e.style.opacity = on ? '' : '0'; }); },
+        async open(on: boolean) {
+          const d = dev.dataset.dev;
+          base.hide('drawer', !on);
+          base.hide('dim', !on);
+          if (d !== 'm') {
+            scr.querySelectorAll<HTMLElement>('.ly[data-r^="base"], .field.base, .wire, .idot:not(.open)').forEach((e) => { e.style.transition = 'opacity 0.5s ease'; e.style.opacity = on ? '0' : ''; });
+            base.hide('open', !on); base.hide('open-illo', !on);
+            scr.querySelector('.field.open')?.classList.toggle('hid', !on);
+            scr.querySelector('.idot.open')?.classList.toggle('hid', !on);
+          }
+          await base.wait(600);
+        },
+      });
+      if (reduced) { play.end(c); return; }
+      play.set(c);
+      await sleep(n * 650);
+      for (;;) {
+        while (!live) await sleep(200);
+        await play.run(c);
+        play.set(c);
+      }
+    });
+  });
+</script>

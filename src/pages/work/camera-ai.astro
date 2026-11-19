@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/700.css';
 import CaseLayout from '../../components/CaseLayout.astro';
 import AppDemo from '../../components/camera/AppDemo.astro';
+import FinalScreens from '../../components/camera/FinalScreens.astro';
 import MindMap, { type Branch } from '../../components/case/MindMap.astro';
 import { PROJECTS } from '../../data/projects';
 
@@ -55,25 +56,15 @@ const callouts = [
   { t: 'Ties the question to the camera', target: '.chat [data-wire-to]' },
   { t: 'Text, links, photos, files or video', target: '.input' },
 ];
-// final screens from WK12: five screens, each at desktop, tablet and phone size, shown together
-// in a grey card. `dots` are the red hotspots in each image (x, y and size as % of the image,
-// found from the exports), so the rings land exactly on them. `anim` says how a card plays:
-// dots pulse the hotspots, stream reveals the conversation top to bottom, drawer slides the
-// history over the chat
-type Dot = number[];
-const finals: { key: string; d: string; t: string; m: string; anim: 'dots' | 'stream' | 'drawer'; cap: string; dots?: { d: Dot[]; t: Dot[]; m: Dot[] }; tap?: number[] }[] = [
-  { key: 'home', d: '25580', t: '25558', m: '25536', anim: 'dots', tap: [55.06, 41.52],
-    cap: 'Start from the camera itself: every red dot is a part you can ask about.', dots: {d: [[37.69, 18.95, 1.56], [69.49, 19.92, 1.56], [66.82, 28.08, 1.41], [36.81, 34.2, 1.41], [52.75, 41.77, 1.41]], t: [[29.51, 35.64, 2.5], [82.44, 36.67, 2.5], [77.96, 45.16, 2.5], [28.07, 51.51, 2.5], [54.61, 59.41, 2.75]], m: [[26.79, 28.96, 2.93], [86.45, 29.52, 2.93], [81.4, 33.99, 2.67], [25.16, 37.36, 2.93], [55.06, 41.52, 2.93]]} },
-  { key: 'chat', d: '25658', t: '25627', m: '25603', anim: 'stream',
-    cap: 'Each answer draws a line back to the exact control it’s about.', dots: {d: [[43.29, 10.94, 1.25], [72.68, 30.58, 1.25], [43.29, 33.16, 1.25]], t: [[44.27, 13.28, 2.0], [76.76, 48.53, 2.0], [75.81, 74.04, 2.0]], m: [[38.13, 8.52, 2.67], [88.35, 34.22, 4.8]]} },
-  { key: 'iso', d: '25746', t: '25719', m: '25692', anim: 'stream',
-    cap: 'Share a photo from the roll and get a read on how it was exposed.', dots: {d: [[42.47, 9.28, 1.41], [93.76, 41.08, 1.25]], t: [[79.93, 27.25, 2.25]], m: [[88.92, 25.29, 3.73]]} },
-  { key: 'history', d: '25858', t: '25802', m: '25775', anim: 'drawer', tap: [6, 2.2],
-    cap: 'Past conversations stay in the history drawer, each under its own topic.' },
-  { key: 'discover', d: '25905', t: '25955', m: '25994', anim: 'dots', tap: [55.12, 41.62],
-    cap: 'Discover shows what other photographers are learning about their cameras.', dots: {d: [[41.18, 25.6, 0.78], [61.17, 26.22, 0.78], [59.49, 31.4, 0.78], [40.62, 35.23, 0.94], [50.7, 39.91, 0.78]], t: [[35.39, 38.27, 1.25], [67.4, 38.92, 1.25], [64.67, 44.04, 1.25], [34.52, 47.88, 1.5], [50.62, 52.69, 1.25]], m: [[26.88, 29.07, 2.67], [86.38, 29.68, 2.13], [81.34, 34.15, 2.67], [25.28, 37.5, 2.67], [55.12, 41.62, 2.67]]} },
+// final screens from WK12: five screens, each at desktop, tablet and phone size in a grey card,
+// rebuilt from the Figma layers and played the way they work (see FinalScreens)
+const finals: { key: 'home' | 'chat' | 'iso' | 'history' | 'discover'; cap: string }[] = [
+  { key: 'home', cap: 'Start from the camera itself: every red dot is a part you can ask about.' },
+  { key: 'chat', cap: 'Each answer draws a line back to the exact control it’s about.' },
+  { key: 'iso', cap: 'Share a photo from the roll and get a read on how it was exposed.' },
+  { key: 'history', cap: 'Past conversations stay in the history drawer, each under its own topic.' },
+  { key: 'discover', cap: 'Discover shows what other photographers are learning about their cameras.' },
 ];
-const chatShot = { d: '25658', t: '25627', m: '25603' };
 const icons = [
   { n: 'Menu', d: '<path d="M3 6h18M3 12h18M3 18h18" />' },
   { n: 'Link', d: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />' },
@@ -160,17 +151,8 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     <!-- wider than the column, so the nav steps aside while the cards pass -->
     <div class="fins" data-cover>
     {finals.map((f) => (
-      <figure class="fin" data-final={f.anim}>
-        <div class="fin-card">
-          {(['d', 't', 'm'] as const).map((k) => (
-            <div class:list={['dev', k]}>
-              {f.anim === 'drawer' && <img class="base" src={`${A}/final/${k}-${chatShot[k]}.webp`} alt="" loading="lazy" />}
-              <img class="scr" src={`${A}/final/${k}-${f[k]}.webp`} alt="" loading="lazy" />
-              {f.dots?.[k].map(([x, y, w], j) => <span class="ring" style={`--x:${x}%; --y:${y}%; --w:${w}; --j:${j}`} />)}
-              {k === 'm' && f.tap && <><span class="touch" style={`--x:${f.tap[0]}%; --y:${f.tap[1]}%`} /><span class="ripple" style={`--x:${f.tap[0]}%; --y:${f.tap[1]}%`} /></>}
-            </div>
-          ))}
-        </div>
+      <figure class="fin">
+        <div class="fin-card"><FinalScreens screen={f.key} /></div>
         <figcaption>{f.cap}</figcaption>
       </figure>
     ))}
@@ -325,32 +307,8 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
      at one height; wider than the text column, narrower than the window */
   .fin { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 0 0 0 50%; translate: -50% 0; display: flex; flex-direction: column; gap: 16px; }
   .fin + .fin { margin-top: 40px; }
-  .fin-card { --p: clamp(14px, 2.2vw, 32px); display: flex; align-items: flex-end; gap: clamp(10px, 1.4vw, 20px); padding: var(--p); border-radius: 20px; background: var(--panel); }
-  .dev { position: relative; overflow: hidden; border-radius: 10px; background: #f9f9f9; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
-  .dev.d { flex: 1280 1080 0; aspect-ratio: 1280 / 1080; }
-  .dev.t { flex: 800 1080 0; aspect-ratio: 800 / 1080; }
-  .dev.m { flex: 375 1080 0; aspect-ratio: 375 / 1080; border-radius: 14px; }
-  .dev img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .fin figcaption { padding: 0 var(--p, clamp(14px, 2.2vw, 32px)); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
-  /* hotspots: a ring opens out from each red dot */
-  .ring { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * 1%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1.5px solid var(--red); opacity: 0; pointer-events: none; }
-  .ring.go { animation: ring 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--j) * 0.14s); }
-  @keyframes ring { from { opacity: 0.9; scale: 1; } to { opacity: 0; scale: 3.4; } }
-  /* stream: the conversation is uncovered from the top, the way it arrives */
-  [data-final='stream'] .scr { clip-path: inset(0 0 100% 0); transition: clip-path 1.8s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.4s ease; }
-  [data-final='stream'] .dev.on .scr { clip-path: inset(0 0 0 0); }
-  [data-final='stream'] .dev.off .scr { opacity: 0; }
-  /* drawer: the history slides over the chat from the left */
-  [data-final='drawer'] .scr { clip-path: inset(0 100% 0 0); transition: clip-path 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
-  [data-final='drawer'] .dev.on .scr { clip-path: inset(0 0 0 0); }
-  /* a fingertip on the phone */
-  .touch, .ripple { position: absolute; left: var(--x); top: var(--y); width: 22%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
-  .touch { background: rgba(42, 53, 111, 0.28); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 6px 18px rgba(0, 0, 0, 0.25); opacity: 0; scale: 1.3; transition: opacity 0.35s ease, scale 0.35s ease; }
-  .touch.show { opacity: 1; scale: 1; }
-  .touch.press { scale: 0.8; }
-  .ripple { border: 1.5px solid rgba(42, 53, 111, 0.6); opacity: 0; }
-  .ripple.go { animation: tap 0.6s ease-out; }
-  @keyframes tap { from { opacity: 0.9; scale: 0.6; } to { opacity: 0; scale: 2.2; } }
+  .fin-card { --p: clamp(14px, 2.2vw, 32px); padding: var(--p); border-radius: 20px; background: var(--panel); }
+  .fin figcaption { padding: 0 clamp(14px, 2.2vw, 32px); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
 
   /* the chat screen on a grey panel, a hairline from each element to a note above or below it */
   .taken { position: relative; margin: 0; padding: clamp(96px, 11vw, 150px) 0; border-radius: 20px; background: var(--panel); }
@@ -428,9 +386,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     .hero { padding: 84px 16px 32px; }
   }
   @media (max-width: 860px) {
-    /* phones and small tablets: desktop on top, tablet and phone side by side below */
-    .fin-card { flex-wrap: wrap; }
-    .dev.d { flex-basis: 100%; }
     .equation { grid-template-columns: 1fr; }
     .op { height: auto; }
     .equation { --img: 300px; }
@@ -526,51 +481,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
         tabs[n].focus();
       });
     });
-  });
-
-  // final screens: each card plays while on screen, desktop first, then tablet, then phone,
-  // so the three sizes never move at once
-  document.querySelectorAll<HTMLElement>('[data-final]').forEach(async (card) => {
-    const devs = [...card.querySelectorAll<HTMLElement>('.dev')];
-    const kind = card.dataset.final;
-    if (reduced || kind === 'stream') devs.forEach((d) => d.classList.add('on'));
-    if (reduced) return;
-    const io2 = new IntersectionObserver(([e]) => card.toggleAttribute('data-seen', e.intersectionRatio >= 0.45), { threshold: [0, 0.45] });
-    io2.observe(card);
-    const seen = async () => { while (!card.hasAttribute('data-seen')) await sleep(250); };
-    const pulse = (dev: HTMLElement) => dev.querySelectorAll('.ring').forEach((r) => { r.classList.remove('go'); void (r as HTMLElement).offsetWidth; r.classList.add('go'); });
-    const tap = async () => {
-      const t = card.querySelector<HTMLElement>('.touch'), r = card.querySelector<HTMLElement>('.ripple');
-      if (!t || !r) return;
-      t.classList.add('show'); await sleep(500);
-      t.classList.add('press'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
-      await sleep(180); t.classList.remove('press'); await sleep(300); t.classList.remove('show');
-    };
-    for (;;) {
-      await seen();
-      if (kind === 'dots') {
-        for (const d of devs) { pulse(d); await sleep(1100); }
-        await tap();
-        await sleep(3200);
-      } else if (kind === 'stream') {
-        // the screens start finished; each round clears them and streams them back in
-        devs.forEach((d) => pulse(d));
-        await sleep(3000);
-        devs.forEach((d) => d.classList.add('off'));
-        await sleep(450);
-        devs.forEach((d) => { d.classList.remove('on'); d.classList.remove('off'); });
-        await sleep(300);
-        for (const d of devs) { d.classList.add('on'); await sleep(700); }
-        await sleep(1600);
-      } else {
-        await sleep(1200);
-        await tap();
-        for (const d of [...devs].reverse()) { d.classList.add('on'); await sleep(260); }
-        await sleep(3600);
-        for (const d of devs) { d.classList.remove('on'); await sleep(200); }
-        await sleep(1400);
-      }
-    }
   });
 
   // the chat screen: a hairline from each element of the chat screen to its note, above the
