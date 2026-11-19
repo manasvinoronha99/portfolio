@@ -337,11 +337,10 @@ const sitemap = [
   .hs.on i { opacity: 1; box-shadow: 0 0 10px var(--c); }
 
   /* overview: the facts down the left, problem and solution on the right */
-  /* the last fact sits on the baseline of the solution's last line */
-  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: end; align-items: last baseline; }
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
   .facts { margin: 0; display: flex; flex-direction: column; }
   .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
-  .facts div:first-child { border-top-color: var(--ink); }
+  .facts div:first-child { border-top: 0; padding-top: 0; }
   .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
   .lede { margin: 0; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; letter-spacing: -0.005em; }
 
