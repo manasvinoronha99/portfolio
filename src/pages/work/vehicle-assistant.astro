@@ -417,7 +417,9 @@ const sitemap = [
   .drive .stage img.centre.on { filter: none; }
   .drive-card .state { display: flex; margin-bottom: 18px; }
   /* the caption sits on the same left edge as the screens inside the card */
-  .desc { padding: 0 clamp(14px, 2.2vw, 28px); margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+  /* the caption runs from the screens' left edge to the settings icon in the dock (82% of
+     the dashboard's width), so it reads as part of the card, not a narrow column */
+  .desc { --p: clamp(14px, 2.2vw, 28px); padding: 0 calc(var(--p) + (100% - 2 * var(--p)) * 0.18) 0 var(--p); margin: 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
 
   /* the live layer: lane markings that move with the speed, traffic, the speedo, the orbs */
   .live { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
