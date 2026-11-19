@@ -230,7 +230,7 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   [data-reveal].in { opacity: 1; translate: 0 0; }
 
   /* keyword equation */
-  .equation { --img: 360px; display: grid; grid-template-columns: 1fr auto 1fr auto 1.15fr; align-items: start; gap: 14px; }
+  .equation { --img: 360px; display: grid; grid-template-columns: 1fr auto 1fr auto 1.45fr; align-items: start; gap: 14px; }
   .op { height: var(--img); display: grid; place-items: center; font: 300 34px var(--font-mono); color: var(--muted); }
   /* each keyword: its moodboard images, then the word and its definition as a caption */
   .kw { margin: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -245,7 +245,9 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   /* the sum: plain black text, level with the images */
   .result { height: var(--img); justify-content: center; }
   .result b { font: 700 20px/1.2 'IBM Plex Mono', monospace; }
-  .result p { margin: 0; font: 400 17px/1.5 'Raleway Variable', sans-serif; min-height: 7.5em; text-wrap: pretty; }
+  .result p { margin: 0; font: 400 17px/1.5 'Raleway Variable', sans-serif; text-wrap: pretty; }
+  .result p :global(.w) { opacity: 0; transition: opacity 0.45s ease; }
+  .result p :global(.w.on) { opacity: 1; }
 
   /* three directions: one at a time, picked with the tabs; each direction's screens sit on a
      grid of one large screen and two stacked beside it, the large one on its own side */
@@ -403,14 +405,19 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
   const whenVisible = async (el: Element) => { while (!onScreen.has(el)) await sleep(250); };
 
-  // keyword result: type the definition once
+  // keyword result: the definition writes itself in once, word by word. Every word is laid out
+  // from the start and only fades up, so the lines never reflow while it plays
   document.querySelectorAll<HTMLElement>('[data-type]').forEach(async (p) => {
     if (reduced) return;
-    const text = p.textContent ?? '';
-    p.textContent = '';
+    const words = (p.textContent ?? '').split(' ');
+    p.replaceChildren(...words.flatMap((w, k) => {
+      const span = document.createElement('span');
+      span.className = 'w'; span.textContent = w;
+      return k ? [document.createTextNode(' '), span] : [span];
+    }));
     await whenVisible(p.closest('[data-reveal]')!);
-    await sleep(900);
-    for (const ch of text) { p.textContent += ch; await sleep(18); }
+    await sleep(700);
+    for (const w of p.querySelectorAll('.w')) { w.classList.add('on'); await sleep(70); }
   });
 
   // three directions: the tabs switch which direction is shown; arrow keys move between them
