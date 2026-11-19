@@ -10,7 +10,6 @@ import '@fontsource/ibm-plex-mono/700.css';
 import CaseLayout from '../../components/CaseLayout.astro';
 import AppDemo from '../../components/camera/AppDemo.astro';
 import FinalScreens from '../../components/camera/FinalScreens.astro';
-import MindMap, { type Branch } from '../../components/case/MindMap.astro';
 import { PROJECTS } from '../../data/projects';
 
 const live = PROJECTS.filter((p) => p.status === 'live');
@@ -24,8 +23,6 @@ const sections = [
   { id: 'keywords', nav: 'Keywords' },
   { id: 'directions', nav: 'Three directions' },
   { id: 'final', nav: 'Final screens' },
-  { id: 'structure', nav: 'Structure' },
-  { id: 'chat', nav: 'The chat screen' },
   { id: 'system', nav: 'Design system' },
 ];
 
@@ -40,21 +37,6 @@ const directions = [
     cap: 'Drawn from the Atmosphere keyword, the second direction works like an art gallery: photos drift across a pale wall at loose angles, the moodboard hangs as an exhibit, and answers arrive on a soft fog-blue panel.' },
   { key: 'Moody', id: 'mo', big: 3, side: 'l',
     cap: 'Moody pushes Atmosphere into a darkroom: prints hang from lines on black, film negatives run beside the chat, and safelight red with italic serif notes reads like markings on a contact sheet.' },
-];
-const ia: Branch = { t: 'Homepage', kids: [
-  { t: 'Chat interface', kids: [{ t: 'Message input' }, { t: 'Chatbot response' }, { t: 'Media attachments' }, { t: 'In-chat editing' }] },
-  { t: 'Discovery page', kids: [{ t: 'Camera specs' }, { t: 'Suggested topics' }, { t: 'Film techniques and tips' }] },
-  { t: 'Chat history', kids: [{ t: 'Past chats' }, { t: 'Resume session' }, { t: 'New chat' }] },
-  { t: 'Photo gallery', kids: [{ t: 'All uploads' }, { t: 'Filter by roll or date' }, { t: 'Single photo view', kids: [{ t: 'EXIF and shot notes' }, { t: 'Ask about this photo' }] }] },
-] };
-// the chat screen: a note for each element, on a hairline from it, on a hairline from the element, above the
-// screen for the top half and below it for the bottom half
-const callouts = [
-  { t: 'A title for every conversation', target: '.chat .topic' },
-  { t: 'The part, in navy line work', target: '.chat .illo img' },
-  { t: 'A quiet dot for the assistant', target: '.chat .msg.bot .ldot' },
-  { t: 'Ties the question to the camera', target: '.chat [data-wire-to]' },
-  { t: 'Text, links, photos, files or video', target: '.input' },
 ];
 // final screens from WK12: five screens, each at desktop, tablet and phone size in a grey card,
 // rebuilt from the Figma layers and played the way they work (see FinalScreens)
@@ -159,24 +141,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     </div>
   </section>
 
-  <section id="structure" class="sec">
-    <h2>Information architecture</h2>
-    <MindMap tree={ia} label="Site map: the homepage branches into the chat interface, a discovery page, chat history and a photo gallery" />
-  </section>
-
-  <section id="chat" class="sec">
-    <h2>The chat screen</h2>
-    <figure class="taken" data-anatomy>
-      <div class="shot"><AppDemo scene="chat" still /></div>
-      <svg class="lines" aria-hidden="true" />
-      {callouts.map((c, k) => <span class="callout" data-target={c.target} style={`--k:${k}`}>{c.t}</span>)}
-    </figure>
-  </section>
-
-  <figure class="bleed lens-moment" data-cover>
-    <div class="inner"><AppDemo scene="media" still /></div>
-  </figure>
-
   <section id="system" class="sec">
     <h2>Design system</h2>
     <div class="bento" data-reveal>
@@ -277,9 +241,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .result b { font: 700 20px/1.2 'IBM Plex Mono', monospace; }
   .result p { margin: 0; font: 400 17px/1.5 'Raleway Variable', sans-serif; min-height: 7.5em; text-wrap: pretty; }
 
-  /* full-bleed: break out of the column */
-  .bleed { width: 100vw; margin: 120px 0 0 calc(50% - 50vw); }
-
   /* three directions: one at a time, picked with the tabs; each direction's screens sit on a
      grid of one large screen and two stacked beside it, the large one on its own side */
   .dirs { display: flex; flex-direction: column; gap: 16px; }
@@ -309,20 +270,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .fin + .fin { margin-top: 40px; }
   .fin-card { --p: clamp(14px, 2.2vw, 32px); padding: var(--p); border-radius: 20px; background: var(--panel); }
   .fin figcaption { padding: 0 clamp(14px, 2.2vw, 32px); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
-
-  /* the chat screen on a grey panel, a hairline from each element to a note above or below it */
-  .taken { position: relative; margin: 0; padding: clamp(96px, 11vw, 150px) 0; border-radius: 20px; background: var(--panel); }
-  .shot { width: 62%; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
-  .taken .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .taken .lines :global(path) { fill: none; stroke: rgba(17, 17, 20, 0.45); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.7s ease calc(0.3s + var(--k) * 0.2s); }
-  .taken .lines :global(circle) { fill: var(--ink); opacity: 0; transition: opacity 0.4s ease calc(0.3s + var(--k) * 0.2s); }
-  .taken.in .lines :global(path) { stroke-dashoffset: 0; }
-  .taken.in .lines :global(circle) { opacity: 1; }
-  .callout { position: absolute; white-space: nowrap; font-size: 12px; color: var(--muted); translate: -50% 0; opacity: 0; transition: opacity 0.6s ease calc(0.9s + var(--k) * 0.2s); }
-  .taken.in .callout { opacity: 1; }
-
-  .lens-moment { background: var(--paper); }
-  .lens-moment .inner { max-width: 1440px; margin: 0 auto; }
 
 
   /* design system: one tile per element */
@@ -393,8 +340,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     .tabs { gap: 18px; }
     .tabs button { font-size: 13px; }
     .top, .goals { grid-template-columns: 1fr; }
-    .callout, .taken .lines { display: none; }
-    .shot { width: 88%; }
     .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas:
       'g g g g'
       'c1 c1 c2 c2'
@@ -483,53 +428,4 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
     });
   });
 
-  // the chat screen: a hairline from each element of the chat screen to its note, above the
-  // screen for elements in its top half and below it for the bottom half; the notes are
-  // spread out along each edge so they never overlap
-  document.querySelectorAll<HTMLElement>('[data-anatomy]').forEach((fig) => {
-    const svg = fig.querySelector('svg.lines')!;
-    const shot = fig.querySelector<HTMLElement>('.shot')!;
-    const notes = [...fig.querySelectorAll<HTMLElement>('.callout')];
-    const NS = 'http://www.w3.org/2000/svg';
-    function lay() {
-      const F = fig.getBoundingClientRect(), S = shot.getBoundingClientRect();
-      svg.setAttribute('viewBox', `0 0 ${F.width} ${F.height}`);
-      svg.replaceChildren();
-      const items = notes.map((n) => {
-        const t = fig.querySelector<HTMLElement>(n.dataset.target!);
-        if (!t) return null;
-        const T = t.getBoundingClientRect();
-        const ax = T.left + T.width / 2 - F.left, ay = T.top + T.height / 2 - F.top;
-        return { n, ax, ay, up: ay < S.top - F.top + S.height / 2 };
-      }).filter((x) => x !== null);
-      for (const up of [true, false]) {
-        const row = items.filter((x) => x.up === up).sort((a, b) => a.ax - b.ax);
-        // keep notes at least 190px apart along the edge
-        let last = -Infinity;
-        for (const it of row) {
-          const x = Math.max(it.ax, last + 190);
-          last = x;
-          const edge = up ? S.top - F.top - 34 : S.bottom - F.top + 34;
-          it.n.style.left = `${x}px`;
-          it.n.style.top = up ? `${edge - 26}px` : `${edge + 8}px`;
-          const path = document.createElementNS(NS, 'path');
-          path.setAttribute('d', `M${it.ax} ${it.ay} V${(it.ay + edge) / 2} H${x} V${edge}`);
-          const dot = document.createElementNS(NS, 'circle');
-          dot.setAttribute('cx', String(it.ax)); dot.setAttribute('cy', String(it.ay)); dot.setAttribute('r', '2.5');
-          svg.append(path, dot);
-          path.style.setProperty('--len', String(path.getTotalLength()));
-          path.style.setProperty('--k', getComputedStyle(it.n).getPropertyValue('--k'));
-          dot.style.setProperty('--k', getComputedStyle(it.n).getPropertyValue('--k'));
-        }
-      }
-    }
-    document.fonts.ready.then(() => requestAnimationFrame(lay));
-    new ResizeObserver(() => requestAnimationFrame(lay)).observe(fig);
-    // draw the notes in once most of the screen is in view, and again on every return
-    if (reduced) { fig.classList.add('in'); return; }
-    new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio >= 0.5) fig.classList.add('in');
-      else if (!e.isIntersecting) fig.classList.remove('in');
-    }, { threshold: [0, 0.5] }).observe(fig);
-  });
 </script>
