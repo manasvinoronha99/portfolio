@@ -25,7 +25,7 @@ const sections = [
   { id: 'ia', nav: 'Information architecture' },
   { id: 'colour', nav: 'Colour' },
   { id: 'decisions', nav: 'Design decisions' },
-  { id: 'outcome', nav: 'Outcome' },
+  { id: 'process', nav: 'Process' },
 ];
 
 // the three regulation states, each a drive told in four dashboards. Per screen, from the
@@ -63,6 +63,13 @@ const states: { key: string; c: string; name: string; desc: string; shots: Shot[
 ];
 const pct = (t?: [number, number]) => (t ? `${((t[0] / 2560) * 100).toFixed(2)},${((t[1] / 808) * 100).toFixed(2)}` : undefined);
 const L = `${A}/live`;
+// the process wall: every flow as a wireframe and as the first hi-fi pass, in drive order
+const P = `${A}/process`;
+const walls = ([['s', 2], ['a', 4], ['b', 4], ['c', 4]] as [string, number][]).flatMap(([k, n]) =>
+  ['w', 'v'].flatMap((r) => Array.from({ length: n }, (_, i) => `${k}${i + 1}-${r}`)));
+const round1 = ['r1-checkin', 'r1-call', 'r1-nav', 'r1-slow'];
+// [link to the full process book]
+const book = '';
 const D = `${A}/detail`; // close-ups of single UI elements, cropped from 2x exports
 // the pieces that lift out of the a2 dashboard: where they sit on it (2560 × 808 px), how
 // far they travel (in % of the stage's width) and how much they grow
@@ -328,27 +335,22 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     </div>
   </section>
 
-  <section id="outcome" class="sec">
-    <h2>Outcome</h2>
-    <article class="player" data-player data-reveal>
-      <div class="stage">
-        <img src={`${A}/s00.webp`} alt="Start-up" loading="lazy" class="on" />
-        <img src={`${A}/s01.webp`} alt="Check-in: What can I assist you with today?" loading="lazy" />
+  <section id="process" class="wall" data-cover>
+    <div class="wall-in">
+      <h2>Process</h2>
+      <div class="wall-grid" data-reveal>
+        <div class="wall-left">
+          <img class="board" src={`${A}/wf-board.webp`} alt="First wireframes: driver display, road view, assistant prompts and centre screen" loading="lazy" />
+          <div class="concepts">{round1.map((f) => <img src={`${A}/${f}.webp`} alt="" loading="lazy" />)}</div>
+        </div>
+        <div class="screens">{walls.map((f, k) => <img src={`${P}/${f}.webp`} alt="" loading="lazy" style={`--k:${k}`} />)}</div>
       </div>
-      <ol class="steps">
-        <li class="on"><button type="button"><span class="bar"><i /></span>Start-up</button></li>
-        <li><button type="button"><span class="bar"><i /></span>Check-in</button></li>
-      </ol>
-    </article>
-    <div class="cols3 cols ends" data-reveal>
-      {states.map((s, k) => (
-        <figure style={`--k:${k}; --c: var(--${s.c})`}>
-          <div class="crop"><img src={`${A}/${s.shots[3].img}.webp`} alt={`${s.name}: ${s.shots[3].alt}`} loading="lazy" /></div>
-          <figcaption><i />{s.name}</figcaption>
-        </figure>
-      ))}
     </div>
   </section>
+
+  <a class:list={['book', { todo: !book }]} href={book || undefined} target="_blank" rel="noopener">
+    <span>View the full process book</span><span aria-hidden="true">↗</span>
+  </a>
 </CaseLayout>
 
 <style>
@@ -400,21 +402,6 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .pair p { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; }
 
   /* the players: a dashboard stepping through a drive, with the steps as a timeline below */
-  .player { background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
-  .state { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
-  .state i, .ends figcaption i, .seg i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
-  .stage { position: relative; aspect-ratio: 2560 / 808; border-radius: var(--dash-r); background: #0b0b0d; box-shadow: 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); opacity: 0; transition: opacity 0.8s ease; }
-  .stage img.on { opacity: 1; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
-  .steps button { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 10px; width: 100%; font-size: 13px; color: var(--muted); transition: color 0.3s; }
-  .steps li.on button { color: var(--ink); }
-  .steps .bar { height: 2px; background: var(--hair); overflow: hidden; }
-  .steps .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
-  .steps li.done .bar i { width: 100%; }
-  .steps li.on .bar i { animation: fill var(--dur, 5s) linear forwards; }
-  .player.paused .steps li.on .bar i { animation: none; width: 100%; }
-  @keyframes fill { to { width: 100%; } }
 
   /* final design: each card drives itself, a fingertip tapping through the drive */
   .drive { display: flex; flex-direction: column; gap: 20px; }
@@ -598,12 +585,24 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .mind.in .twig circle { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); } /* the dots land with the line */
   @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
-  /* outcome */
-  /* just the centre display out of the 2560 × 808 dashboard export */
-  .crop { position: relative; aspect-ratio: 1360 / 760; overflow: hidden; border-radius: 12px; background: #0b0b0d; }
-  .crop img { position: absolute; top: -3.16%; left: -86.47%; width: 188.24%; max-width: none; height: auto; }
-  .ends figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-  .ends figcaption { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  /* process: the wall of everything before the final, sketches and first round on the left,
+     every flow as a wireframe and a first pass on the right */
+  .wall { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: 96px var(--gutter) 104px; background: #f0f0f3; scroll-margin-top: 0; }
+  .wall-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  .wall-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; align-items: start; }
+  .wall-left { display: flex; flex-direction: column; gap: 12px; }
+  .board { width: 100%; height: auto; border-radius: 8px; background: #fff; }
+  .concepts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } /* one row, so the left column ends with the screens */
+  .concepts img { width: 100%; height: auto; border-radius: 6px; }
+  .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+  .screens img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); transition: scale 0.3s ease, box-shadow 0.3s ease; }
+  .screens img:hover { scale: 1.9; position: relative; z-index: 2; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
+
+  /* the process book: one quiet link under the wall */
+  .book { display: flex; justify-content: space-between; align-items: baseline; margin-top: 64px; padding: 22px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); font-size: clamp(20px, 2vw, 26px); text-decoration: none; }
+  .book:hover span:last-child { translate: 3px -3px; }
+  .book span:last-child { transition: translate 0.2s; }
+  .book.todo { color: var(--muted); }
 
   @media (max-width: 860px) {
     .top, .cols3 { grid-template-columns: 1fr; }
@@ -614,7 +613,8 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     .fields { grid-template-columns: repeat(3, 1fr); }
     .lift-stage { width: 88%; }
     .pop figcaption { display: none; }
-    .steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .wall-grid { grid-template-columns: 1fr; }
+    .screens { grid-template-columns: repeat(2, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .cols > *, .pill, .twig circle { opacity: 1; translate: none; transition: none; }
@@ -707,33 +707,6 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
         touch.classList.remove('show');
       } else await wait(1600);
     }
-  });
-
-  // players: step through the screens while on screen and loop; clicking a step jumps
-  // there and pauses
-  document.querySelectorAll<HTMLElement>('[data-player]').forEach((card) => {
-    const imgs = [...card.querySelectorAll('.stage img')];
-    const items = [...card.querySelectorAll<HTMLElement>('.steps li')];
-    const DUR = 4200;
-    card.style.setProperty('--dur', `${DUR}ms`);
-    let step = 0, timer = 0, paused = reduced;
-    const show = (j: number) => {
-      step = j;
-      imgs.forEach((im, n) => im.classList.toggle('on', n === j));
-      items.forEach((li, n) => {
-        li.classList.toggle('on', n === j); li.classList.toggle('done', n < j);
-        const bar = li.querySelector<HTMLElement>('.bar i')!; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
-      });
-      clearTimeout(timer);
-      if (!paused) timer = window.setTimeout(tick, DUR);
-    };
-    const tick = () => {
-      if (!onScreen.has(card)) { timer = window.setTimeout(tick, 400); return; }
-      show((step + 1) % imgs.length);
-    };
-    items.forEach((li, j) => li.querySelector('button')!.addEventListener('click', () => { paused = true; card.classList.add('paused'); show(j); }));
-    if (paused) card.classList.add('paused');
-    show(0);
   });
 
   // information architecture: measure each line so it can draw itself (in px, which Safari
