@@ -14,7 +14,12 @@ const { screen } = Astro.props;
 const devs = SCREENS[screen];
 const U = '/work/camera-ai/ui';
 const order = ['d', 't', 'm'] as const;
-const field = (inp: { ph: number[]; line: number[] }, cls = '') =>
+// the drawer and the dimmed page were drawn 1080 tall; on the taller iPad they run on to the
+// foot of the screen in their own colour
+const fill: Record<string, string> = { drawer: '#2a356e', dim: 'rgba(255, 255, 255, 0.76)' };
+const tall = (l: { r: string; y: number; h: number }, H: number) =>
+  fill[l.r] && l.y + l.h < H ? `;height:${H - l.y}px;object-fit:contain;object-position:top;background:${fill[l.r]}` : '';
+const field = (inp: { ph: number[]; line: number[] }) =>
   `left:${inp.line[0]}px;top:${inp.ph[1] - 2}px;width:${inp.line[2]}px;height:${inp.ph[3] + 4}px;font-size:${inp.ph[4]}px;line-height:${inp.ph[3] + 4}px`;
 ---
 
@@ -33,7 +38,7 @@ const field = (inp: { ph: number[]; line: number[] }, cls = '') =>
                 <svg class="wire" viewBox={`0 0 ${W} ${H}`} width={W} height={H}><path d={d.wire.d} transform={`matrix(${d.wire.m.join(' ')})`} /></svg>
               )}
               <img class="ly" data-r={l.r} data-side={l.side} src={`${U}/${l.f}.webp`} alt="" loading="lazy" decoding="async"
-                style={`left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${l.h}px`} />
+                style={`left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${l.h}px${tall(l, H)}`} />
               {before(l.r) && d.illodot && <i class="idot" style={`left:${d.illodot[0]}px;top:${d.illodot[1]}px;width:${d.illodot[2]}px`} />}
               {l.r === 'base-input' && d.input && <div class="field base" style={field(d.input)}><span class="ph">Ask a question...</span><span class="typed" /></div>}
               {l.r === 'input' && d.input && <div class="field" style={field(d.input)}><span class="ph">Ask a question...</span><span class="typed" /></div>}
@@ -74,6 +79,8 @@ const field = (inp: { ph: number[]; line: number[] }, cls = '') =>
   .wire { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
   .wire path { fill: none; stroke: #2a356f; stroke-width: 2; }
   .idot { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #ee1c26; transition: scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.4s; }
+  /* the part's red dot breathes too: it's the thing to press */
+  .idot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #ee1c26; animation: ping 2.8s ease-out infinite; }
   .idot.hid { scale: 0; }
   .idot.open.hid { scale: 1; opacity: 0; }
   /* the camera's hotspots keep breathing, one after another */
@@ -212,17 +219,18 @@ const field = (inp: { ph: number[]; line: number[] }, cls = '') =>
       },
     },
     chat: {
-      set(c) { ['q1', 'a1', 'q2', 'a2', 'typing', 'illo'].forEach((r) => c.hide(r)); c.dot(false); c.drawWire(false); c.clear(); },
+      // it opens on the drawing of the part: pressing its red dot is what starts the conversation
+      set(c) { ['q1', 'a1', 'q2', 'a2', 'typing'].forEach((r) => c.hide(r)); c.dot(true); c.drawWire(false); c.clear(); },
       end(c) { ['q1', 'a1', 'q2', 'a2', 'illo'].forEach((r) => c.hide(r, false)); c.dot(true); c.drawWire(); },
       async run(c) {
-        await c.wait(700);
+        await c.wait(1400);
+        const d = c.data.illodot;
+        await c.tap(d[0], d[1], [d[0] - d[2], d[1] - d[2], d[2] * 2, d[2] * 2]);
+        c.away();
         await c.ask(Q1);
         c.away();
         c.hide('q1', false);
-        await c.wait(600);
-        c.hide('illo', false);
-        await c.wait(800);
-        c.dot(true);
+        await c.wait(500);
         await c.drawWire();
         await c.wait(300);
         await c.stream('a1');
