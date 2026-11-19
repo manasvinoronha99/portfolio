@@ -87,7 +87,7 @@ const TICKS = 44;
   }
   .ticks { display: flex; flex-direction: column; gap: 5px; width: 38px; flex: none; }
   /* 1px ticks every 6px; the names below sit every 30px, so each name has a tick level with it */
-  .ticks i { display: block; height: 1px; width: var(--w, 14px); background: rgba(17, 17, 17, var(--a, 0.22)); transition: width 0.12s linear, background 0.12s linear; }
+  .ticks i { display: block; height: 1px; width: var(--w, 14px); background: rgba(17, 17, 17, var(--a, 0.22)); }
   /* the list never moves: every section keeps its place, and only the current one shows
      until you hover */
   .all { display: flex; flex-direction: column; gap: 12px; }
@@ -127,6 +127,27 @@ const TICKS = 44;
   }
   align();
 
+  // the swell's peak moves smoothly between ticks: it eases toward its target fast enough to
+  // keep up with quick scrolling, and lands exactly on the tick
+  let pos = -1, goal = 0, last = 0, running = false;
+  const draw = () => ticks.forEach((t, i) => {
+    const k = Math.exp(-((i - pos) ** 2) / (2 * 2.2 ** 2));
+    t.style.setProperty('--w', `${14 + 24 * k}px`);
+    t.style.setProperty('--a', String(0.22 + 0.6 * k));
+  });
+  const step = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    pos += (goal - pos) * Math.min(1, dt * 14);
+    if (Math.abs(goal - pos) < 0.02) pos = goal;
+    draw();
+    if (pos !== goal) requestAnimationFrame(step); else running = false;
+  };
+  function glide(to: number) {
+    goal = to;
+    if (pos < 0) { pos = to; draw(); return; }
+    if (!running && pos !== goal) { running = true; last = performance.now(); requestAnimationFrame(step); }
+  }
+
   let ticking = false;
   function update() {
     ticking = false;
@@ -137,15 +158,8 @@ const TICKS = 44;
     const max = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= max - 4) cur = secs.length - 1;
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    // the swell sits on the current section's name, at the tick level with it
-    if (ticks.length) {
-      const at = tickFor[cur] ?? 0;
-      ticks.forEach((t, i) => {
-        const k = Math.exp(-((i - at) ** 2) / (2 * 2.2 ** 2));
-        t.style.setProperty('--w', `${14 + 24 * k}px`);
-        t.style.setProperty('--a', String(0.22 + 0.6 * k));
-      });
-    }
+    // the swell glides to the tick level with the current section's name
+    glide(tickFor[cur] ?? 0);
     // step aside while a full-bleed image passes beside the outline
     const beside = covers.some((c) => {
       const r = c.getBoundingClientRect();
