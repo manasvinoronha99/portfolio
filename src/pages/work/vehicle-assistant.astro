@@ -30,21 +30,41 @@ const sections = [
   { id: 'outcome', nav: 'Outcome' },
 ];
 
-// the three regulation states, each a drive told in four dashboards. tap: where the driver
-// touches to move on, in 2560 × 808 dashboard pixels (from the V2 frames in Figma); none
-// means the car moves on by itself (stress detected, breathing, arriving)
-const states = [
+// the three regulation states, each a drive told in four dashboards. Per screen, from the
+// V2 frames in Figma (2560 × 808 dashboard pixels):
+//   tap: where the driver touches to move on (none: the car moves on by itself)
+//   mph: the speed on the driver display, counted live (0 = parked, the road stands still)
+//   orbs: the assistant's orbs as [cx, cy, r], which breathe
+type Shot = { img: string; alt: string; tap?: [number, number]; mph: number; hot?: boolean; orbs: [number, number, number][] };
+const nav: [number, number, number] = [1904, 730, 20];
+const states: { key: string; c: string; name: string; desc: string; shots: Shot[] }[] = [
   { key: 'a', c: 'purple', name: 'Overwhelmed',
-    desc: 'Priya, on a 4-hour drive to visit family. The assistant watches quietly, steps in with a calmer route or a call home, and wraps up the drive.',
-    shots: [['a1', 'Plan', [2140, 596]], ['a2', 'Stress detected', [1468, 532]], ['a3', 'Calming'], ['a4', 'Arrival', [1382, 610]]] },
+    desc: 'When a drive starts to feel like too much, the interface notices the stress building before the driver does. It offers a calmer route or a call to someone they trust, answers by voice, and closes with a short summary once the car is parked.',
+    shots: [
+      { img: 'a1', alt: 'Plan', tap: [2140, 596], mph: 0, orbs: [[1292, 188, 60], nav] },
+      { img: 'a2', alt: 'Stress detected', tap: [1468, 532], mph: 64, orbs: [[818, 310, 26], [1262, 162, 26], nav] },
+      { img: 'a3', alt: 'Calmer route', mph: 42, orbs: [[818, 310, 26], nav] },
+      { img: 'a4', alt: 'Arrival', tap: [1382, 610], mph: 0, orbs: [[1280, 176, 48], nav] },
+    ] },
   { key: 'b', c: 'blue', name: 'Road rage',
-    desc: 'Jason, on his commute. Someone cuts him off and his speed climbs. The assistant slows things down, takes the report off his hands and helps him breathe.',
-    shots: [['b1', 'Plan', [2140, 596]], ['b2', 'Cut off', [1410, 594]], ['b3', 'Breathe'], ['b4', 'Back to calm', [1468, 530]]] },
+    desc: 'When the driver gets cut off and their speed climbs, the driver display says only what matters right now. The incident is saved and reported in the background, and a guided breath brings the pace back down.',
+    shots: [
+      { img: 'b1', alt: 'Plan', tap: [2140, 596], mph: 0, orbs: [[1292, 188, 60], nav] },
+      { img: 'b2', alt: 'Cut off', tap: [1410, 594], mph: 107, hot: true, orbs: [[818, 310, 26], [1284, 436, 24], nav] },
+      { img: 'b3', alt: 'Breathe', mph: 72, orbs: [[818, 310, 26], [1856, 348, 120], nav] },
+      { img: 'b4', alt: 'Back to calm', tap: [1468, 530], mph: 63, orbs: [[1268, 168, 32], nav] },
+    ] },
   { key: 'c', c: 'yellow', name: 'Drowsy',
-    desc: 'Priya, two hours into the drive. The assistant notices the signs of fatigue, finds a rest stop on the route and keeps her alert until she gets there.',
-    shots: [['c1', 'Plan', [2140, 596]], ['c2', 'Signs of fatigue', [1982, 602]], ['c3', 'Heading there'], ['c4', 'On a break', [1382, 610]]] },
-] as { key: string; c: string; name: string; desc: string; shots: [string, string, [number, number]?][] }[];
+    desc: 'When signs of fatigue show up, the interface asks one yes-or-no question and finds a rest stop already on the route. The cabin cools and the music picks up until the driver gets there.',
+    shots: [
+      { img: 'c1', alt: 'Plan', tap: [2140, 596], mph: 0, orbs: [[1292, 188, 60], nav] },
+      { img: 'c2', alt: 'Signs of fatigue', tap: [1982, 602], mph: 68, orbs: [[818, 310, 26], [1280, 176, 48], nav] },
+      { img: 'c3', alt: 'Heading to a rest stop', mph: 61, orbs: [nav] },
+      { img: 'c4', alt: 'On a break', tap: [1382, 610], mph: 0, orbs: [[818, 310, 26], nav] },
+    ] },
+];
 const pct = (t?: [number, number]) => (t ? `${((t[0] / 2560) * 100).toFixed(2)},${((t[1] / 808) * 100).toFixed(2)}` : undefined);
+const L = `${A}/live`;
 // the same moment through each round: wireframe, first hi-fi pass (blue-grey), final (glass)
 const versions = ['Wireframe', 'First pass', 'Final'];
 const rounds = states.map((s) => ({ ...s, imgs: [`${s.key}2-wire`, `${s.key}2-v1`, `${s.key}2`] }));
@@ -148,14 +168,37 @@ const sitemap = [
     {states.map((s) => (
       <article class="drive" data-drive data-reveal style={`--c: var(--${s.c})`}>
         <div class="drive-card">
-          <span class="state"><i />{s.name}</span>
           <div class="stage">
-            {s.shots.map(([img, t, tap], j) => <img src={`${A}/${img}.webp`} alt={t} loading="lazy" data-tap={pct(tap)} class:list={{ on: j === 0 }} />)}
+            {s.shots.map((sh, j) => (
+              <img src={`${L}/${sh.img}.webp`} alt={`${s.name}: ${sh.alt}`} loading="lazy" data-tap={pct(sh.tap)} data-mph={sh.mph} data-hot={sh.hot ? '' : undefined} class:list={{ on: j === 0 }} />
+            ))}
+            <svg class="live" viewBox="0 0 2560 808" aria-hidden="true">
+              <defs>
+                <clipPath id={`road-${s.key}`}><rect x="24" y="260" width="1120" height="524" /></clipPath>
+                <radialGradient id={`glow-${s.key}`}><stop offset="0" stop-color="var(--c)" stop-opacity="0.9" /><stop offset="0.45" stop-color="var(--c)" stop-opacity="0.35" /><stop offset="1" stop-color="var(--c)" stop-opacity="0" /></radialGradient>
+              </defs>
+              <g clip-path={`url(#road-${s.key})`}>
+                <path class="dash" d="M571 260 L374 784" />
+                <path class="dash" d="M597 260 L794 784" />
+                <image class="car t1" href={`${L}/t1.webp`} x="539" y="303" width="90" height="78" />
+                <image class="car t2" href={`${L}/t2.webp`} x="302" y="363" width="161" height="140" />
+                <image href={`${L}/car.webp`} x="439" y="504" width="290" height="251" />
+              </g>
+              <text class="mph" x="584" y="184">0</text>
+              {s.shots.map((sh, j) => (
+                <g class:list={['orbs', { on: j === 0 }]}>
+                  {sh.orbs.map(([x, y, r], k) => <circle class:list={['orb', { big: r >= 100 }]} cx={x} cy={y} r={r * 1.9} fill={`url(#glow-${s.key})`} style={`--d:${k * 0.6}s`} />)}
+                </g>
+              ))}
+            </svg>
             <span class="touch" aria-hidden="true" />
             <span class="ripple" aria-hidden="true" />
           </div>
         </div>
-        <p class="desc">{s.desc}</p>
+        <div class="cap">
+          <span class="state"><i />{s.name}</span>
+          <p class="desc">{s.desc}</p>
+        </div>
       </article>
     ))}
   </section>
@@ -291,7 +334,7 @@ const sitemap = [
     <div class="cols3 cols ends" data-reveal>
       {states.map((s, k) => (
         <figure style={`--k:${k}; --c: var(--${s.c})`}>
-          <div class="crop"><img src={`${A}/${s.shots[3][0]}.webp`} alt={`${s.name}: ${s.shots[3][1]}`} loading="lazy" /></div>
+          <div class="crop"><img src={`${A}/${s.shots[3].img}.webp`} alt={`${s.name}: ${s.shots[3].alt}`} loading="lazy" /></div>
           <figcaption><i />{s.name}</figcaption>
         </figure>
       ))}
@@ -367,9 +410,23 @@ const sitemap = [
   /* final design: each card drives itself, a fingertip tapping through the drive */
   .drive { display: flex; flex-direction: column; gap: 20px; }
   .drive + .drive { margin-top: 40px; }
-  .drive-card { background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .drive-card { background: var(--panel); border-radius: 20px; padding: clamp(14px, 2.2vw, 28px); }
   .drive .stage img { transition-duration: 0.45s; } /* a tap answers quickly */
+  /* the caption sits on the same left edge as the screens inside the card */
+  .cap { display: flex; flex-direction: column; gap: 10px; padding: 0 clamp(14px, 2.2vw, 28px); }
   .desc { margin: 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--muted); }
+
+  /* the live layer: lane markings that move with the speed, traffic, the speedo, the orbs */
+  .live { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .dash { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 2; stroke-dasharray: 28 26; }
+  .car { transform-box: fill-box; transform-origin: 50% 100%; }
+  .mph { font: 274 128px 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif; letter-spacing: -3.84px; text-anchor: middle; fill: #f2f2f0; transition: fill 0.4s; }
+  .mph.hot { fill: #ff7a6e; }
+  .orbs { opacity: 0; transition: opacity 0.45s; }
+  .orbs.on { opacity: 1; }
+  .orb { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; animation: breathe 3.2s ease-in-out var(--d) infinite; }
+  .orb.big { animation-duration: 5s; } /* the breathing exercise: in for 2.5s, out for 2.5s */
+  @keyframes breathe { 0%, 100% { opacity: 0.15; scale: 0.8; } 50% { opacity: 0.7; scale: 1.08; } }
   .touch, .ripple { position: absolute; left: var(--x, 88%); top: var(--y, 110%); width: 3.4%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
   .touch { background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(0, 0, 0, 0.45); opacity: 0; transition: left 0.9s cubic-bezier(0.45, 0, 0.2, 1), top 0.9s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.4s ease, scale 0.15s ease; }
   .touch.show { opacity: 1; }
@@ -514,9 +571,35 @@ const sitemap = [
     const touch = card.querySelector<HTMLElement>('.touch')!;
     const ripple = card.querySelector<HTMLElement>('.ripple')!;
     const place = (el: HTMLElement, x: string, y: string) => { el.style.setProperty('--x', `${x}%`); el.style.setProperty('--y', `${y}%`); };
+    const orbs = [...card.querySelectorAll('.orbs')];
+    const dashes = [...card.querySelectorAll<SVGPathElement>('.dash')];
+    const cars = [...card.querySelectorAll<SVGImageElement>('.car')];
+    const mph = card.querySelector<SVGTextElement>('.mph')!;
+
+    // driving: the speed eases toward the screen's number, the lane markings stream past at
+    // that speed and the cars ahead drift a little in their lanes
+    let speed = 0, target = 0, travelled = 0, last = performance.now();
+    const drive = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (onScreen.has(card)) {
+        speed += (target - speed) * Math.min(1, dt * 1.6);
+        if (Math.abs(target - speed) < 0.5) speed = target;
+        travelled += speed * dt * 9;
+        dashes.forEach((d) => d.style.strokeDashoffset = String(-travelled % 54));
+        const moving = Math.min(1, speed / 40), t = now / 1000;
+        cars.forEach((c, k) => c.style.transform = `translate(${Math.sin(t * 0.7 + k * 2) * 6 * moving}px, ${Math.sin(t * 0.45 + k) * 10 * moving}px)`);
+        mph.textContent = String(Math.round(speed));
+      }
+      requestAnimationFrame(drive);
+    };
+    requestAnimationFrame(drive);
+
     for (let j = 0; ; j = (j + 1) % imgs.length) {
       await visible(card);
       imgs.forEach((im, n) => im.classList.toggle('on', n === j));
+      orbs.forEach((o, n) => o.classList.toggle('on', n === j));
+      target = +imgs[j].dataset.mph!;
+      mph.classList.toggle('hot', 'hot' in imgs[j].dataset);
       await wait(2400);
       const tap = imgs[j].dataset.tap;
       if (tap) {
