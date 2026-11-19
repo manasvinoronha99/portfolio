@@ -63,10 +63,11 @@ const states: { key: string; c: string; name: string; desc: string; shots: Shot[
 ];
 const pct = (t?: [number, number]) => (t ? `${((t[0] / 2560) * 100).toFixed(2)},${((t[1] / 808) * 100).toFixed(2)}` : undefined);
 const L = `${A}/live`;
-// the process wall: every flow as a wireframe and as the first hi-fi pass, in drive order
+// the process wall: every screen of every flow as a wireframe beside its first hi-fi pass,
+// in drive order
 const P = `${A}/process`;
 const walls = ([['s', 2], ['a', 4], ['b', 4], ['c', 4]] as [string, number][]).flatMap(([k, n]) =>
-  ['w', 'v'].flatMap((r) => Array.from({ length: n }, (_, i) => `${k}${i + 1}-${r}`)));
+  Array.from({ length: n }, (_, i) => [`${k}${i + 1}-w`, `${k}${i + 1}-v`]).flat());
 const round1 = ['r1-checkin', 'r1-call', 'r1-nav', 'r1-slow'];
 // [link to the full process book]
 const book = '';
@@ -335,15 +336,11 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     </div>
   </section>
 
-  <section id="process" class="sec">
+  <section id="process" class="sec bare">
     <h2>Process</h2>
-    <div class="wall-grid" data-reveal>
-      <div class="wall-left">
-        <img class="board" src={`${A}/wf-board.webp`} alt="First wireframes: driver display, road view, assistant prompts and centre screen" loading="lazy" />
-        <div class="concepts">{round1.map((f) => <img src={`${A}/${f}.webp`} alt="" loading="lazy" />)}</div>
-      </div>
-      <div class="screens">{walls.map((f, k) => <img src={`${P}/${f}.webp`} alt="" loading="lazy" style={`--k:${k}`} />)}</div>
-    </div>
+    <img class="board" src={`${A}/wf-board.webp`} alt="First wireframes: driver display, road view, assistant prompts and centre screen" loading="lazy" data-reveal />
+    <div class="concepts" data-reveal>{round1.map((f) => <img src={`${A}/${f}.webp`} alt="" loading="lazy" />)}</div>
+    <div class="screens" data-reveal>{walls.map((f) => <img src={`${P}/${f}.webp`} alt="" loading="lazy" />)}</div>
   </section>
 
   <div slot="end" class="end">
@@ -592,17 +589,15 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .mind.in .twig circle { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); } /* the dots land with the line */
   @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
-  /* process: everything before the final, in the page column like the other sections:
-     sketches and the first round on the left, every flow as a wireframe and a first pass
-     on the right */
-  .wall-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
-  .wall-left { display: flex; flex-direction: column; gap: 12px; }
-  .board { width: 100%; height: auto; border-radius: 8px; background: #fff; }
-  .concepts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } /* one row, so the left column ends with the screens */
-  .concepts img { width: 100%; height: auto; border-radius: 6px; }
-  .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .screens img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); transition: scale 0.3s ease, box-shadow 0.3s ease; }
-  .screens img:hover { scale: 2.4; position: relative; z-index: 2; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
+  /* process: everything before the final at the column's full width so it can be read:
+     the first wireframe board, the first-round concepts, then every screen as a wireframe
+     beside its first hi-fi pass */
+  .sec.bare::before { display: none; }
+  .board { width: 100%; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+  .concepts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .concepts img { width: 100%; height: auto; border-radius: 8px; }
+  .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .screens img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); }
 
   /* the page closes on one line: the process book on the left, the next project on the right */
   .end { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -621,8 +616,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     .fields { grid-template-columns: repeat(3, 1fr); }
     .lift-stage { width: 88%; }
     .pop figcaption { display: none; }
-    .wall-grid { grid-template-columns: 1fr; }
-    .screens { grid-template-columns: repeat(2, 1fr); }
+    .concepts { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .cols > *, .pill, .twig circle { opacity: 1; translate: none; transition: none; }
