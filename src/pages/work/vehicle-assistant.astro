@@ -288,12 +288,14 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
         </div>
       </div>
 
-      <div class="row3">
-        <figure class="tile t-small t-stress" data-reveal>
-          <img src={`${D}/stress.webp`} alt="Stress over the last 20 minutes: rising" loading="lazy" />
-          <span class="ping" aria-hidden="true" />
+      <div class="mosaic">
+        <figure class="tile t-dual zones" data-reveal data-dual>
+          <div class="dual-img">
+            <img src={`${A}/s00.webp`} alt="Driver display (easy to view) and centre display (easy to touch)" loading="lazy" />
+            <span class="half l"><b>Easy to view</b></span><span class="half r"><b>Easy to touch</b></span>
+          </div>
         </figure>
-        <figure class="tile t-small t-breathe" data-reveal data-breathe aria-label="Guided breathing: the ring fills as the driver breathes in and out">
+        <figure class="tile t-breathe" data-reveal data-breathe aria-label="Guided breathing: the ring fills as the driver breathes in and out">
           <div class="breathe">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle class="track" cx="60" cy="60" r="54" />
@@ -303,19 +305,14 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
             <span class="core"><b>Breathe in</b><em>4</em></span>
           </div>
         </figure>
-        <figure class="tile t-small t-dashcam" data-reveal>
+        <figure class="tile t-stress" data-reveal>
+          <img src={`${D}/stress.webp`} alt="Stress over the last 20 minutes: rising" loading="lazy" />
+          <span class="ping" aria-hidden="true" />
+        </figure>
+        <figure class="tile t-dashcam" data-reveal>
           <img src={`${D}/dashcam.webp`} alt="Dashcam: clip saved, nothing is sent without your OK" loading="lazy" />
           <span class="rec" aria-hidden="true" />
           <span class="scan" aria-hidden="true" />
-        </figure>
-      </div>
-
-      <div class="row2">
-        <figure class="tile t-dual zones" data-reveal data-dual>
-          <div class="dual-img">
-            <img src={`${A}/s00.webp`} alt="Driver display (easy to view) and centre display (easy to touch)" loading="lazy" />
-            <span class="half l"><b>Easy to view</b></span><span class="half r"><b>Easy to touch</b></span>
-          </div>
         </figure>
         <figure class="tile t-reply" data-reveal data-reply aria-label="Voice request and the assistant's reply">
           <p class="said">“Can you call the cops on the guy that just cut me off?”</p>
@@ -483,13 +480,18 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .pop.b figcaption i { left: 0; top: 0; width: 1px; height: calc(26px / var(--s)); }
   .lift.in .pop figcaption { opacity: 1; }
 
-  /* below it: three small close-ups spread across, then the displays wide beside the voice
-     reply. Every tile moves a little, the way the screens would in the car */
+  /* below it, one mosaic with even gaps and staggered widths: the displays and the
+     breathing ring, then the stress chart, the dashcam and the voice reply. Every tile moves
+     a little, the way the screens would in the car */
   .tile { margin: 0; position: relative; overflow: hidden; border-radius: 20px; background: #151518; display: flex; flex-direction: column; justify-content: center; }
   .tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .row3 { display: flex; justify-content: space-between; margin-top: 12px; }
-  .t-small { width: 24%; aspect-ratio: 1 / 0.9; }
-  .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px; }
+  .mosaic { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 12px; }
+  .t-dual { grid-column: 1 / 9; }
+  .t-breathe { grid-column: 9 / 13; }
+  /* the bottom row in thirds, each the shape of its close-up, so nothing is cropped */
+  .t-stress { grid-column: 1 / 5; aspect-ratio: 1.11; }
+  .t-dashcam { grid-column: 5 / 9; aspect-ratio: 1.11; }
+  .t-reply { grid-column: 9 / 13; }
   .t-dual { padding: clamp(14px, 2vw, 32px); }
 
   /* stress: the latest reading pings at the end of the line */
@@ -498,7 +500,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
 
   /* breathing, rebuilt: the ripples swell, the ring sweeps all the way round once per breath */
   .t-breathe { background: radial-gradient(70% 70% at 50% 55%, #123a37, #0e1514 75%); }
-  .breathe { position: relative; width: 74%; aspect-ratio: 1; margin: auto; display: grid; place-items: center; }
+  .breathe { position: relative; width: min(72%, 19vw); aspect-ratio: 1; margin: auto; display: grid; place-items: center; } /* sized to fit the row's height too */
   .breathe svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
   .breathe .track { fill: none; stroke: rgba(164, 220, 214, 0.18); stroke-width: 1; stroke-dasharray: 2 4; }
   .breathe .sweep { fill: none; stroke: #cfeee9; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 340; stroke-dashoffset: 340; animation: sweep 8s linear infinite; }
@@ -605,9 +607,9 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
 
   @media (max-width: 860px) {
     .top, .cols3 { grid-template-columns: 1fr; }
-    .row3 { flex-wrap: wrap; gap: 12px; }
-    .t-small { width: 100%; }
-    .row2 { grid-template-columns: 1fr; }
+    .mosaic { grid-template-columns: 1fr; }
+    .mosaic > .tile { grid-column: auto; min-height: 300px; }
+    .breathe { width: min(72%, 300px); }
     .palette, .fields { grid-template-columns: 1fr; }
     .fields { grid-template-columns: repeat(3, 1fr); }
     .lift-stage { width: 88%; }
