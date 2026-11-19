@@ -86,11 +86,12 @@ const TICKS = 44;
     transition: opacity 0.3s ease;
   }
   .ticks { display: flex; flex-direction: column; gap: 5px; width: 38px; flex: none; }
-  .ticks i { display: block; height: 1px; width: var(--w, 14px); background: rgba(17, 17, 17, var(--a, 0.22)); transition: width 0.25s ease, background 0.25s ease; }
+  /* 1px ticks every 6px; the names below sit every 30px, so each name has a tick level with it */
+  .ticks i { display: block; height: 1px; width: var(--w, 14px); background: rgba(17, 17, 17, var(--a, 0.22)); transition: width 0.12s linear, background 0.12s linear; }
   /* the list never moves: every section keeps its place, and only the current one shows
      until you hover */
   .all { display: flex; flex-direction: column; gap: 12px; }
-  .all a { font-size: 13px; line-height: 1.35; white-space: nowrap; color: var(--muted); text-decoration: none; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, color 0.2s; }
+  .all a { font-size: 13px; line-height: 18px; white-space: nowrap; color: var(--muted); text-decoration: none; opacity: 0; pointer-events: none; transition: opacity 0.12s linear, color 0.12s linear; }
   .all a[aria-current] { color: var(--ink); opacity: 1; pointer-events: auto; }
   .all a:hover { color: var(--ink); }
   .outline:hover .all a, .outline:focus-within .all a { opacity: 1; pointer-events: auto; }
@@ -112,6 +113,20 @@ const TICKS = 44;
   const secs = links.map((a) => document.getElementById(a.dataset.for!)!).filter(Boolean);
   const covers = [...document.querySelectorAll<HTMLElement>('[data-cover]')];
 
+  const mid = (el: Element) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+  let tickFor: number[] = [];
+  function align() {
+    const col = ticks[0]?.parentElement;
+    if (!col || !links.length) return;
+    col.style.marginTop = '0px';
+    const pitch = ticks.length > 1 ? mid(ticks[1]) - mid(ticks[0]) : 6;
+    const off = (mid(links[0]) - mid(ticks[0])) % pitch;
+    const shift = off > pitch / 2 ? off - pitch : off;
+    col.style.marginTop = `${shift * 2}px`; // the column is centred, so half of this moves it
+    tickFor = links.map((a) => Math.round((mid(a) - mid(ticks[0])) / pitch));
+  }
+  align();
+
   let ticking = false;
   function update() {
     ticking = false;
@@ -122,21 +137,11 @@ const TICKS = 44;
     const max = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= max - 4) cur = secs.length - 1;
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    // the swell sits level with the current section's name and eases toward the next name
-    // as you read through the section, so the ticks and the text always line up
-    const top = (el: Element) => el.getBoundingClientRect().top;
-    const mid = (el: Element) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
-    let y = mid(links[cur]);
-    if (cur < secs.length - 1 && scrollY < max - 4) {
-      const from = top(secs[cur]), to = top(secs[cur + 1]);
-      const f = Math.min(1, Math.max(0, (innerHeight * 0.5 - from) / (to - from || 1)));
-      y += (mid(links[cur + 1]) - y) * f;
-    }
+    // the swell sits on the current section's name, at the tick level with it
     if (ticks.length) {
-      const first = mid(ticks[0]), pitch = ticks.length > 1 ? mid(ticks[1]) - first : 1;
-      const at = (y - first) / pitch;
+      const at = tickFor[cur] ?? 0;
       ticks.forEach((t, i) => {
-        const k = Math.exp(-((i - at) ** 2) / (2 * 2.4 ** 2));
+        const k = Math.exp(-((i - at) ** 2) / (2 * 2.2 ** 2));
         t.style.setProperty('--w', `${14 + 24 * k}px`);
         t.style.setProperty('--a', String(0.22 + 0.6 * k));
       });
@@ -149,6 +154,6 @@ const TICKS = 44;
     outline?.classList.toggle('is-hidden', beside);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
+  addEventListener('resize', () => { align(); update(); });
   update();
 </script>
