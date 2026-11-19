@@ -127,26 +127,11 @@ const TICKS = 44;
   }
   align();
 
-  // the swell's peak moves smoothly between ticks: it eases toward its target fast enough to
-  // keep up with quick scrolling, and lands exactly on the tick
-  let pos = -1, goal = 0, last = 0, running = false;
-  const draw = () => ticks.forEach((t, i) => {
+  const draw = (pos: number) => ticks.forEach((t, i) => {
     const k = Math.exp(-((i - pos) ** 2) / (2 * 2.2 ** 2));
     t.style.setProperty('--w', `${14 + 24 * k}px`);
     t.style.setProperty('--a', String(0.22 + 0.6 * k));
   });
-  const step = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    pos += (goal - pos) * Math.min(1, dt * 14);
-    if (Math.abs(goal - pos) < 0.02) pos = goal;
-    draw();
-    if (pos !== goal) requestAnimationFrame(step); else running = false;
-  };
-  function glide(to: number) {
-    goal = to;
-    if (pos < 0) { pos = to; draw(); return; }
-    if (!running && pos !== goal) { running = true; last = performance.now(); requestAnimationFrame(step); }
-  }
 
   let ticking = false;
   function update() {
@@ -158,8 +143,19 @@ const TICKS = 44;
     const max = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= max - 4) cur = secs.length - 1;
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    // the swell glides to the tick level with the current section's name
-    glide(tickFor[cur] ?? 0);
+    // the swell moves with the scroll itself, like a scrollbar: it rests on the current
+    // name's tick for most of the section, then flows to the next name over the section's
+    // last stretch, arriving just as that section begins
+    if (ticks.length) {
+      let pos = tickFor[cur] ?? 0;
+      if (cur < secs.length - 1 && scrollY < max - 4) {
+        const from = secs[cur].getBoundingClientRect().top, to = secs[cur + 1].getBoundingClientRect().top;
+        const f = Math.min(1, Math.max(0, (innerHeight * 0.5 - from) / (to - from || 1)));
+        const g = Math.min(1, Math.max(0, (f - 0.55) / 0.45));
+        pos += ((tickFor[cur + 1] ?? pos) - pos) * (g * g * (3 - 2 * g));
+      }
+      draw(pos);
+    }
     // step aside while a full-bleed image passes beside the outline
     const beside = covers.some((c) => {
       const r = c.getBoundingClientRect();
