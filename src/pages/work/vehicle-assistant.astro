@@ -412,6 +412,12 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .drive .stage img.cluster { opacity: 1; }
   .drive .stage img.centre { clip-path: inset(0 0 0 45.2%); filter: blur(6px); transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .drive .stage img.centre.on { filter: none; }
+  /* the state label and the dashboard stage the final-design cards play in */
+  .state { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+  .state i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .stage { position: relative; aspect-ratio: 2560 / 808; border-radius: var(--dash-r); background: #0b0b0d; box-shadow: 0 24px 48px -24px rgba(10, 10, 20, 0.35); }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); opacity: 0; transition: opacity 0.8s ease; }
+  .stage img.on { opacity: 1; }
   .drive-card .state { display: flex; margin-bottom: 18px; }
   /* the caption sits on the same left edge as the screens inside the card */
   /* the caption runs from the screens' left edge to the settings icon in the dock (82% of
