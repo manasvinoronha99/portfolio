@@ -227,11 +227,11 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
 
   <section id="ia" class="sec">
     <h2>Information architecture</h2>
-    <div class="mind" data-reveal>
+    <div class="mind" data-grow>
       <svg viewBox={`-2 -2 ${iaW} ${iaH}`} role="img" aria-label="Site map: the HMI concept branches into pre-drive setup, active monitoring, interventions, post-drive and settings">
         {pills.filter((p) => p.px !== undefined).map((p) => (
           <g class="twig" style={`--d:${p.d}; --k:${p.k}`}>
-            <path d={curve(p)} pathLength="1" />
+            <path d={curve(p)} />
             <circle cx={p.px} cy={p.py} r="2" /><circle cx={p.x} cy={p.y} r="2" />
           </g>
         ))}
@@ -478,7 +478,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
      lights up first, then each level of branches draws out and its pills arrive */
   .mind { background: var(--panel); border-radius: 20px; padding: clamp(18px, 3vw, 44px); overflow-x: auto; }
   .mind svg { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; font-family: var(--font-sans); }
-  .twig path { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .twig path { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); }
   .twig circle { fill: rgba(17, 17, 17, 0.45); opacity: 0; }
   .pill { opacity: 0; }
   .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
@@ -487,11 +487,12 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .pill.d0 text { fill: #fbfbfd; font-weight: 500; }
   .pill.d1 rect { fill: #dcdce0; stroke: none; }
   .pill.d2 text { fill: #55555a; }
-  /* timing: level d starts at 0.5s + 0.9s × d; siblings follow each other closely */
-  .mind.in .pill { opacity: 1; transition: opacity 0.5s ease calc(0.35s + var(--d) * 0.9s + var(--k) * 0.02s); }
-  .mind.in .pill.d0 { transition-delay: 0s; animation: light 1.4s ease 0.1s; }
-  .mind.in .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 0.9s - 0.45s + var(--k) * 0.02s); }
-  .mind.in .twig circle { opacity: 1; transition: opacity 0.3s ease calc(var(--d) * 0.9s - 0.45s + var(--k) * 0.02s); }
+  /* timing: the concept lights up, then level d grows from 0.6s + 1.2s × (d - 1): its lines
+     draw out for 0.9s and its pills arrive as the lines land */
+  .mind.in .pill { opacity: 1; transition: opacity 0.5s ease calc(var(--d) * 1.2s + 0.3s + var(--k) * 0.025s); }
+  .mind.in .pill.d0 { transition-delay: 0s; animation: light 1.6s ease 0.1s; }
+  .mind.in .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 1.2s - 0.6s + var(--k) * 0.025s); }
+  .mind.in .twig circle { opacity: 1; transition: opacity 0.3s ease calc(var(--d) * 1.2s + var(--k) * 0.025s); } /* the dots land with the line */
   @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
   /* outcome */
@@ -505,7 +506,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .cols > *, .pill, .twig circle { opacity: 1; translate: none; transition: none; }
-    .twig path { stroke-dashoffset: 0; }
+    .twig path { stroke-dashoffset: 0 !important; }
   }
 </style>
 
@@ -619,6 +620,18 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     items.forEach((li, j) => li.querySelector('button')!.addEventListener('click', () => { paused = true; card.classList.add('paused'); show(j); }));
     if (paused) card.classList.add('paused');
     show(0);
+  });
+
+  // information architecture: measure each line so it can draw itself (in px, which Safari
+  // handles more reliably than pathLength), then grow the map once most of it is on screen
+  // and reset it once it has left, so it grows again on the way back
+  document.querySelectorAll<HTMLElement>('[data-grow]').forEach((map) => {
+    map.querySelectorAll<SVGPathElement>('.twig path').forEach((p) => p.style.setProperty('--len', String(Math.ceil(p.getTotalLength()))));
+    if (reduced) { map.classList.add('in'); return; }
+    new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.6) map.classList.add('in');
+      else if (!e.isIntersecting) map.classList.remove('in');
+    }, { threshold: [0, 0.6] }).observe(map);
   });
 
   // two displays: the half under the cursor comes forward
