@@ -335,16 +335,14 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     </div>
   </section>
 
-  <section id="process" class="wall" data-cover>
-    <div class="wall-in">
-      <h2>Process</h2>
-      <div class="wall-grid" data-reveal>
-        <div class="wall-left">
-          <img class="board" src={`${A}/wf-board.webp`} alt="First wireframes: driver display, road view, assistant prompts and centre screen" loading="lazy" />
-          <div class="concepts">{round1.map((f) => <img src={`${A}/${f}.webp`} alt="" loading="lazy" />)}</div>
-        </div>
-        <div class="screens">{walls.map((f, k) => <img src={`${P}/${f}.webp`} alt="" loading="lazy" style={`--k:${k}`} />)}</div>
+  <section id="process" class="sec">
+    <h2>Process</h2>
+    <div class="wall-grid" data-reveal>
+      <div class="wall-left">
+        <img class="board" src={`${A}/wf-board.webp`} alt="First wireframes: driver display, road view, assistant prompts and centre screen" loading="lazy" />
+        <div class="concepts">{round1.map((f) => <img src={`${A}/${f}.webp`} alt="" loading="lazy" />)}</div>
       </div>
+      <div class="screens">{walls.map((f, k) => <img src={`${P}/${f}.webp`} alt="" loading="lazy" style={`--k:${k}`} />)}</div>
     </div>
   </section>
 
@@ -594,18 +592,17 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .mind.in .twig circle { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); } /* the dots land with the line */
   @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
-  /* process: the wall of everything before the final, sketches and first round on the left,
-     every flow as a wireframe and a first pass on the right */
-  .wall { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: 96px var(--gutter) 104px; background: #f0f0f3; scroll-margin-top: 0; }
-  .wall-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
-  .wall-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; align-items: start; }
+  /* process: everything before the final, in the page column like the other sections:
+     sketches and the first round on the left, every flow as a wireframe and a first pass
+     on the right */
+  .wall-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
   .wall-left { display: flex; flex-direction: column; gap: 12px; }
   .board { width: 100%; height: auto; border-radius: 8px; background: #fff; }
   .concepts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } /* one row, so the left column ends with the screens */
   .concepts img { width: 100%; height: auto; border-radius: 6px; }
-  .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+  .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .screens img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); transition: scale 0.3s ease, box-shadow 0.3s ease; }
-  .screens img:hover { scale: 1.9; position: relative; z-index: 2; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
+  .screens img:hover { scale: 2.4; position: relative; z-index: 2; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
 
   /* the page closes on one line: the process book on the left, the next project on the right */
   .end { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0; padding-top: 20px; border-top: 1px solid var(--line); }
