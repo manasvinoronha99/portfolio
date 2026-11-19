@@ -190,8 +190,11 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   :global(body) { --panel: #f0f0f3; --hair: rgba(17, 17, 20, 0.09); --navy: #2a356f; --red: #ee1c26; --paper: #f9f9f9; }
   :global(.back) { background: #fff !important; }
 
-  .hero { height: 100%; background: var(--navy); display: grid; place-items: center; padding: 72px clamp(16px, 4vw, 64px) 48px; }
-  .hero-app { width: min(1180px, 100%, calc((100svh - 140px) * 1200 / 760)); border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); view-transition-name: cam-window; }
+  /* the hero is the app itself, full bleed: its dotted paper runs edge to edge and the screen sits
+     on it as large as the window allows, below the Work button, so nothing is cropped */
+  .hero { --top: 64px; position: relative; height: 100%; overflow: hidden; background: #f9f9f9 radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+  .hero-app { position: absolute; left: 50%; top: var(--top); translate: -50% 0; width: min(100%, (100% - var(--top)) * 1200 / 760); aspect-ratio: 1200 / 760; view-transition-name: cam-window; }
+  .hero-app :global(.app) { background: none; }
   .hero-app :global(.cam) { view-transition-name: cam-photo; }
   .hero-app.no-vt, .hero-app.no-vt :global(.cam) { view-transition-name: none; }
 
@@ -329,8 +332,9 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .to-next { font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; text-decoration: none; text-align: right; }
 
   @media (max-width: 720px) {
-    :global(header.hero) { height: auto; min-height: 0; }
-    .hero { padding: 84px 16px 32px; }
+    :global(header.hero.hero) { height: auto; min-height: 0; }
+    .hero { height: auto; padding-top: var(--top); }
+    .hero-app { position: static; translate: none; width: 100%; }
   }
   @media (max-width: 860px) {
     .equation { grid-template-columns: 1fr; }
