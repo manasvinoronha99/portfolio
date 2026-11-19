@@ -229,9 +229,9 @@ const spots = [[24, 2], [91, 3], [86, 26], [20, 41], [55, 62]];
         m.style.opacity = '0';
         await wait(700);
         reset(m); setScene('media');
-        await wait(100);
+        await wait(1200); // the wire draws back while hidden
         m.style.opacity = '';
-        await wait(1300);
+        await wait(900);
         await ask('Can you break down this photo?');
         await wait(300);
         show(m, 1);
