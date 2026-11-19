@@ -126,7 +126,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'camera-ai',
-    title: 'Camera AI Chat Assistant',
+    title: 'Yashica AI',
     kind: '[category]',
     year: '[year]',
     status: 'live',
