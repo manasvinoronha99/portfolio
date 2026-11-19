@@ -9,6 +9,8 @@
 // quiet: near-white page, cool grey panels, hairlines, mono labels. Screens are exported
 // from the "Vehicle UX Design" Figma page. [brackets] are details only she has.
 import CaseLayout from '../../components/CaseLayout.astro';
+import MindMap, { type Branch } from '../../components/case/MindMap.astro';
+import Loupe from '../../components/case/Loupe.astro';
 import { PROJECTS } from '../../data/projects';
 
 const live = PROJECTS.filter((p) => p.status === 'live');
@@ -103,11 +105,7 @@ const compare: [string, string[]][] = [
 ];
 const mark: Record<string, string> = { y: 'Yes', p: 'Partly', n: 'No', u: 'Unknown' };
 
-// information architecture: a condensed site map from the deck, drawn as a mind map read
-// left to right (the concept, its areas, their screens, a few of their parts). Laid out
-// here so the page renders it without script: leaves get a row each, parents sit centred
-// on their children, and each column starts after the widest pill in the one before it
-type Branch = { t: string; kids?: Branch[] };
+// information architecture: a condensed site map from the deck
 const ia: Branch = { t: 'HMI Concept', kids: [
   { t: 'Pre-drive setup', kids: [{ t: 'Route input' }, { t: 'Profile or quick start' }, { t: 'Preferences' }] },
   { t: 'Active monitoring', kids: [
@@ -122,35 +120,6 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   ] },
   { t: 'Settings', kids: [{ t: 'Privacy controls' }, { t: 'Monitoring sensitivity' }, { t: 'Navigation integration' }] },
 ] };
-type Pill = { t: string; d: number; x: number; y: number; w: number; px?: number; py?: number; k: number; i: number };
-const pills: Pill[] = [];
-{
-  const ROW = 36, GROUP = 14, H = 28;
-  const wOf = (t: string, d: number) => Math.round(t.length * (d === 0 ? 7.6 : 6.9) + 30);
-  const widest: number[] = [];
-  const walk = (n: Branch, d: number) => { widest[d] = Math.max(widest[d] ?? 0, wOf(n.t, d)); n.kids?.forEach((c) => walk(c, d + 1)); };
-  walk(ia, 0);
-  const colX = widest.reduce<number[]>((xs, w, d) => [...xs, d ? xs[d - 1] + widest[d - 1] + 72 : 0], []);
-  let row = 0;
-  // i: position among its siblings, so each family arrives one after another
-  const place = (n: Branch, d: number, parent?: Pill, i = 0): number => {
-    const me: Pill = { t: n.t, d, x: colX[d], y: 0, w: wOf(n.t, d), k: pills.length, i };
-    pills.push(me);
-    if (n.kids) {
-      const ys = n.kids.map((c, i) => { if (d === 0 && i) row += GROUP / ROW; return place(c, d + 1, me, i); });
-      me.y = (ys[0] + ys[ys.length - 1]) / 2;
-    } else me.y = row++ * ROW + H / 2;
-    if (parent) { me.px = parent.x + parent.w; }
-    return me.y;
-  };
-  place(ia, 0);
-  // the link to each parent, once every parent has its final height
-  const link = (n: Branch, me: Pill) => n.kids?.forEach((c) => { const kid = pills.find((p) => p.t === c.t && p.d === me.d + 1)!; kid.py = me.y; link(c, kid); });
-  link(ia, pills[0]);
-}
-const iaW = Math.max(...pills.map((p) => p.x + p.w)) + 2;
-const iaH = Math.max(...pills.map((p) => p.y)) + 16;
-const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m = (x2 - x1) * 0.55; return `M${x1} ${y1} C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`; };
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
@@ -245,22 +214,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
 
   <section id="ia" class="sec">
     <h2>Information architecture</h2>
-    <div class="mind" data-grow>
-      <svg viewBox={`-2 -2 ${iaW} ${iaH}`} role="img" aria-label="Site map: the HMI concept branches into pre-drive setup, active monitoring, interventions, post-drive and settings">
-        {pills.filter((p) => p.px !== undefined).map((p) => (
-          <g class="twig" style={`--d:${p.d}; --i:${p.i}`}>
-            <path d={curve(p)} />
-            <circle cx={p.px} cy={p.py} r="2" /><circle cx={p.x} cy={p.y} r="2" />
-          </g>
-        ))}
-        {pills.map((p) => (
-          <g class:list={['pill', `d${Math.min(p.d, 2)}`]} style={`--d:${p.d}; --i:${p.i}`} transform={`translate(${p.x} ${p.y - 14})`}>
-            <rect width={p.w} height="28" rx="14" />
-            <text x={p.w / 2} y="18.5">{p.t}</text>
-          </g>
-        ))}
-      </svg>
-    </div>
+    <MindMap tree={ia} label="Site map: the HMI concept branches into pre-drive setup, active monitoring, interventions, post-drive and settings" />
   </section>
 
   <section id="colour" class="sec">
@@ -337,14 +291,13 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
 
   <section id="process" class="sec bare">
     <h2>Process</h2>
-    <div class="wall-grid" data-reveal data-loupe>
+    <Loupe class="wall-grid">
       <div class="wall-left">
         <img class="board" src={`${A}/wf-board.webp`} alt="First wireframes: driver display, road view, assistant prompts and centre screen" loading="lazy" />
         <div class="concepts">{round1.map((f) => <img src={`${A}/${f}.webp`} alt="" loading="lazy" />)}</div>
       </div>
       <div class="screens">{walls.map((f) => <img src={`${P}/${f}.webp`} alt="" loading="lazy" />)}</div>
-      <span class="loupe" aria-hidden="true" />
-    </div>
+    </Loupe>
   </section>
 
   <div slot="end" class="end">
@@ -571,45 +524,18 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
   .legend i.d { width: 10px; height: 10px; }
   .legend i.d.u { width: 10px; height: 2px; }
 
-  /* information architecture: a mind map that grows when it comes into view. The concept
-     lights up first, then each level of branches draws out and its pills arrive */
-  .mind { background: var(--panel); border-radius: 20px; padding: clamp(18px, 3vw, 44px); overflow-x: auto; }
-  .mind svg { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; font-family: var(--font-sans); }
-  .twig path { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); }
-  .twig circle { fill: rgba(17, 17, 17, 0.45); opacity: 0; }
-  .pill { opacity: 0; }
-  .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
-  .pill text { font-size: 13px; text-anchor: middle; fill: var(--ink); }
-  .pill.d0 rect { fill: var(--ink); stroke: none; }
-  .pill.d0 text { fill: #fbfbfd; font-weight: 500; }
-  .pill.d1 rect { fill: #dcdce0; stroke: none; }
-  .pill.d2 text { fill: #55555a; }
-  /* timing: the concept lights up, then each level grows 1.8s after the one before; within
-     a family the lines draw out one after another (0.18s apart) over 1.2s, and each pill
-     arrives as its line lands, so the map builds up branch by branch */
-  .mind.in .pill { opacity: 1; transition: opacity 0.6s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); }
-  .mind.in .pill.d0 { transition-delay: 0s; animation: light 1.8s ease 0.1s; }
-  .mind.in .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 1.8s - 1.5s + var(--i) * 0.18s); }
-  .mind.in .twig circle { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); } /* the dots land with the line */
-  @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
 
   /* process: everything before the final, as one dense wall in the page column: sketches and
      the first round on the left, every flow as a wireframe and a first pass on the right.
      The cursor becomes a magnifying glass over it */
   .sec.bare::before { display: none; }
-  .wall-grid { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
+  :global(.wall-grid) { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
   .wall-left { display: flex; flex-direction: column; gap: 8px; }
   .board { width: 100%; height: auto; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px var(--hair); }
   .concepts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .concepts img { width: 100%; height: auto; border-radius: 6px; }
   .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .screens img { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06); }
-  @media (hover: hover) { .wall-grid { cursor: none; } }
-  .loupe { position: absolute; left: 0; top: 0; width: 260px; height: 260px; border-radius: 50%; pointer-events: none; opacity: 0; scale: 0.85; overflow: hidden; background: #fbfbfd; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 18px 40px rgba(17, 17, 17, 0.25); transition: opacity 0.15s ease, scale 0.15s ease; z-index: 3; }
-  .loupe.on { opacity: 1; scale: 1; }
-  /* the wall's copy inside the lens (made by the script, so global): same layout, scaled
-     from its top-left corner */
-  :global(.loupe-copy) { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; transform-origin: 0 0; }
 
   /* the page closes on one line: the process book on the left, the next project on the right */
   .end { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -628,7 +554,7 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     .fields { grid-template-columns: repeat(3, 1fr); }
     .lift-stage { width: 88%; }
     .pop figcaption { display: none; }
-    .wall-grid { grid-template-columns: 1fr; }
+    :global(.wall-grid) { grid-template-columns: 1fr; }
     .screens { grid-template-columns: repeat(2, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -724,18 +650,6 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
     }
   });
 
-  // information architecture: measure each line so it can draw itself (in px, which Safari
-  // handles more reliably than pathLength), then grow the map once most of it is on screen
-  // and reset it once it has left, so it grows again on the way back
-  document.querySelectorAll<HTMLElement>('[data-grow]').forEach((map) => {
-    map.querySelectorAll<SVGPathElement>('.twig path').forEach((p) => p.style.setProperty('--len', String(Math.ceil(p.getTotalLength()))));
-    if (reduced) { map.classList.add('in'); return; }
-    new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio >= 0.6) map.classList.add('in');
-      else if (!e.isIntersecting) map.classList.remove('in');
-    }, { threshold: [0, 0.6] }).observe(map);
-  });
-
   // design decisions: the dashboard lifts its pieces once most of it is on screen
   document.querySelectorAll<HTMLElement>('[data-lift]').forEach((el) => {
     new IntersectionObserver(([e]) => {
@@ -767,31 +681,6 @@ const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m
       for (const ch of full) { p.textContent += ch; await wait(ch === ' ' ? 28 : 18); }
       await wait(5000);
     }
-  });
-
-  // process: a magnifying glass that follows the cursor anywhere over the wall, gaps
-  // included. The lens holds a copy of the whole wall at four times the size, shifted so the
-  // spot under the cursor sits in its centre
-  document.querySelectorAll<HTMLElement>('[data-loupe]').forEach((wall) => {
-    const lens = wall.querySelector<HTMLElement>('.loupe')!;
-    const ZOOM = 4, R = 130;
-    const copy = document.createElement('div');
-    copy.className = 'loupe-copy';
-    [...wall.children].filter((c) => c !== lens).forEach((c) => copy.appendChild(c.cloneNode(true)));
-    copy.querySelectorAll('img').forEach((im) => (im.loading = 'eager'));
-    lens.appendChild(copy);
-    const size = () => { copy.style.width = `${wall.clientWidth}px`; };
-    size();
-    addEventListener('resize', size);
-    wall.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      const w = wall.getBoundingClientRect();
-      const x = e.clientX - w.left, y = e.clientY - w.top;
-      lens.style.translate = `${x - R}px ${y - R}px`;
-      copy.style.transform = `translate(${R - x * ZOOM}px, ${R - y * ZOOM}px) scale(${ZOOM})`;
-      lens.classList.add('on');
-    });
-    wall.addEventListener('pointerleave', () => lens.classList.remove('on'));
   });
 
   // two displays: the half under the cursor comes forward

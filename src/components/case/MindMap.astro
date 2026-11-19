@@ -1,0 +1,95 @@
+---
+// A site map drawn as a mind map read left to right: the product, its areas, their screens
+// (and a few of their parts). Laid out here so it renders without script: leaves get a row
+// each, parents sit centred on their children, and each column starts after the widest pill
+// in the one before it. When most of it is on screen the root lights up, then each level of
+// branches draws out and its pills arrive; it resets once it has left, so it grows again.
+export type Branch = { t: string; kids?: Branch[] };
+interface Props { tree: Branch; label: string }
+const { tree, label } = Astro.props;
+
+type Pill = { t: string; d: number; x: number; y: number; w: number; px?: number; py?: number; i: number };
+const pills: Pill[] = [];
+const ROW = 36, GROUP = 14, H = 28;
+const wOf = (t: string, d: number) => Math.round(t.length * (d === 0 ? 7.6 : 6.9) + 30);
+const widest: number[] = [];
+const walk = (n: Branch, d: number) => { widest[d] = Math.max(widest[d] ?? 0, wOf(n.t, d)); n.kids?.forEach((c) => walk(c, d + 1)); };
+walk(tree, 0);
+const colX = widest.reduce<number[]>((xs, w, d) => [...xs, d ? xs[d - 1] + widest[d - 1] + 72 : 0], []);
+let row = 0;
+// i: position among its siblings, so each family arrives one after another
+const place = (n: Branch, d: number, parent?: Pill, i = 0): number => {
+  const me: Pill = { t: n.t, d, x: colX[d], y: 0, w: wOf(n.t, d), i };
+  pills.push(me);
+  if (n.kids) {
+    const ys = n.kids.map((c, j) => { if (d === 0 && j) row += GROUP / ROW; return place(c, d + 1, me, j); });
+    me.y = (ys[0] + ys[ys.length - 1]) / 2;
+  } else me.y = row++ * ROW + H / 2;
+  if (parent) me.px = parent.x + parent.w;
+  return me.y;
+};
+place(tree, 0);
+// the link to each parent, once every parent has its final height
+const link = (n: Branch, me: Pill) => n.kids?.forEach((c) => { const kid = pills.find((p) => p.t === c.t && p.d === me.d + 1)!; kid.py = me.y; link(c, kid); });
+link(tree, pills[0]);
+const W = Math.max(...pills.map((p) => p.x + p.w)) + 2;
+const Hh = Math.max(...pills.map((p) => p.y)) + 16;
+const curve = (p: Pill) => { const x1 = p.px!, y1 = p.py!, x2 = p.x, y2 = p.y, m = (x2 - x1) * 0.55; return `M${x1} ${y1} C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`; };
+---
+
+<div class="mind" data-grow>
+  <svg viewBox={`-2 -2 ${W} ${Hh}`} role="img" aria-label={label}>
+    {pills.filter((p) => p.px !== undefined).map((p) => (
+      <g class="twig" style={`--d:${p.d}; --i:${p.i}`}>
+        <path d={curve(p)} />
+        <circle cx={p.px} cy={p.py} r="2" /><circle cx={p.x} cy={p.y} r="2" />
+      </g>
+    ))}
+    {pills.map((p) => (
+      <g class:list={['pill', `d${Math.min(p.d, 2)}`]} style={`--d:${p.d}; --i:${p.i}`} transform={`translate(${p.x} ${p.y - 14})`}>
+        <rect width={p.w} height="28" rx="14" />
+        <text x={p.w / 2} y="18.5">{p.t}</text>
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .mind { background: var(--panel, #f0f0f3); border-radius: 20px; padding: clamp(18px, 3vw, 44px); overflow-x: auto; }
+  .mind svg { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .twig path { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); }
+  .twig circle { fill: rgba(17, 17, 17, 0.45); opacity: 0; }
+  .pill { opacity: 0; }
+  .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
+  .pill text { font-size: 13px; text-anchor: middle; fill: var(--ink); }
+  .pill.d0 rect { fill: var(--ink); stroke: none; }
+  .pill.d0 text { fill: #fbfbfd; font-weight: 500; }
+  .pill.d1 rect { fill: #dcdce0; stroke: none; }
+  .pill.d2 text { fill: #55555a; }
+  /* timing: the root lights up, then each level grows 1.8s after the one before; within a
+     family the lines draw out one after another (0.18s apart) over 1.2s, and each pill
+     arrives as its line lands, so the map builds up branch by branch */
+  .mind:global(.in) .pill { opacity: 1; transition: opacity 0.6s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); }
+  .mind:global(.in) .pill.d0 { transition-delay: 0s; animation: light 1.8s ease 0.1s; }
+  .mind:global(.in) .twig path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--d) * 1.8s - 1.5s + var(--i) * 0.18s); }
+  .mind:global(.in) .twig circle { opacity: 1; transition: opacity 0.4s ease calc(var(--d) * 1.8s - 0.4s + var(--i) * 0.18s); }
+  @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(17, 17, 17, 0.45)); } 100% { filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .pill, .twig circle { opacity: 1; transition: none; }
+    .twig path { stroke-dashoffset: 0 !important; }
+  }
+</style>
+
+<script>
+  // measure each line so it can draw itself (in px, which Safari handles more reliably than
+  // pathLength), then grow the map once most of it is on screen
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-grow]').forEach((map) => {
+    map.querySelectorAll<SVGPathElement>('.twig path').forEach((p) => p.style.setProperty('--len', String(Math.ceil(p.getTotalLength()))));
+    if (reduced) { map.classList.add('in'); return; }
+    new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.6) map.classList.add('in');
+      else if (!e.isIntersecting) map.classList.remove('in');
+    }, { threshold: [0, 0.6] }).observe(map);
+  });
+</script>

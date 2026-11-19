@@ -1,0 +1,46 @@
+---
+// A magnifying glass over a wall of process images: the cursor becomes a round lens that
+// shows whatever is under it, gaps included, at four times the size. The lens holds a copy
+// of the whole wall, shifted so the spot under the cursor sits in its centre. Off on touch.
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+
+<div class:list={['loupe-wall', cls]} data-loupe>
+  <slot />
+  <span class="loupe" aria-hidden="true" />
+</div>
+
+<style>
+  .loupe-wall { position: relative; }
+  @media (hover: hover) { .loupe-wall { cursor: none; } }
+  .loupe { position: absolute; left: 0; top: 0; width: 260px; height: 260px; border-radius: 50%; overflow: hidden; pointer-events: none; opacity: 0; scale: 0.85; background: #fbfbfd; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 18px 40px rgba(17, 17, 17, 0.25); transition: opacity 0.15s ease, scale 0.15s ease; z-index: 3; }
+  .loupe:global(.on) { opacity: 1; scale: 1; }
+  /* the copy inside the lens (made by the script, so global) is scaled from its top-left */
+  :global(.loupe-copy) { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-loupe]').forEach((wall) => {
+    const lens = wall.querySelector<HTMLElement>(':scope > .loupe')!;
+    const ZOOM = 4, R = 130;
+    const copy = wall.cloneNode(true) as HTMLElement;
+    copy.querySelector(':scope > .loupe')?.remove();
+    copy.removeAttribute('data-loupe');
+    copy.classList.add('loupe-copy');
+    copy.querySelectorAll('img').forEach((im) => (im.loading = 'eager'));
+    lens.appendChild(copy);
+    const size = () => { copy.style.width = `${wall.clientWidth}px`; };
+    size();
+    addEventListener('resize', size);
+    wall.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const w = wall.getBoundingClientRect();
+      const x = e.clientX - w.left, y = e.clientY - w.top;
+      lens.style.translate = `${x - R}px ${y - R}px`;
+      copy.style.transform = `translate(${R - x * ZOOM}px, ${R - y * ZOOM}px) scale(${ZOOM})`;
+      lens.classList.add('on');
+    });
+    wall.addEventListener('pointerleave', () => lens.classList.remove('on'));
+  });
+</script>
