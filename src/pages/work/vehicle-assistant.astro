@@ -128,11 +128,11 @@ const sitemap = [
         <div><dt>Type</dt><dd>In-vehicle HMI · Voice assistant</dd></div>
       </dl>
       <div id="problem" class="pair">
-        <div class="card">
+        <div>
           <span class="label">Problem</span>
           <p>Assistants help you get somewhere, not get there calmly. Stress, road rage and fatigue go unnoticed until they affect safety.</p>
         </div>
-        <div class="card">
+        <div>
           <span class="label">Solution</span>
           <p>Passive stress detection, calming interventions that work with eyes on the road, and a post-drive summary.</p>
         </div>
@@ -337,7 +337,8 @@ const sitemap = [
   .hs.on i { opacity: 1; box-shadow: 0 0 10px var(--c); }
 
   /* overview: the facts down the left, problem and solution on the right */
-  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
+  /* the last fact sits on the baseline of the solution's last line */
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: end; align-items: last baseline; }
   .facts { margin: 0; display: flex; flex-direction: column; }
   .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
   .facts div:first-child { border-top-color: var(--ink); }
@@ -345,8 +346,8 @@ const sitemap = [
   .lede { margin: 0; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; letter-spacing: -0.005em; }
 
   .card { background: var(--panel); border-radius: 16px; padding: 24px; }
-  .pair { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
-  .pair .card { display: flex; flex-direction: column; gap: 40px; justify-content: space-between; min-height: 180px; }
+  .pair { display: flex; flex-direction: column; gap: 40px; scroll-margin-top: 24px; }
+  .pair > div { display: flex; flex-direction: column; gap: 12px; }
   .pair p { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; }
 
   /* the players: a dashboard stepping through a drive, with the steps as a timeline below */
