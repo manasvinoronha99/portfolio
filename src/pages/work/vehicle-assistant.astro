@@ -37,9 +37,9 @@ const sections = [
 //   orbs: the assistant's orbs as [cx, cy, r], which breathe
 type Shot = { img: string; alt: string; tap?: [number, number]; mph: number; hot?: boolean; orbs: [number, number, number][] };
 const nav: [number, number, number] = [1904, 730, 20];
-const states: { key: string; c: string; name: string; desc: string; shots: Shot[] }[] = [
+const states: { key: string; c: string; name: string; desc: [string, string]; shots: Shot[] }[] = [
   { key: 'a', c: 'purple', name: 'Overwhelmed',
-    desc: 'When a drive starts to feel like too much, the interface notices the stress building before the driver does. It offers a calmer route or a call to someone they trust, answers by voice, and closes with a short summary once the car is parked.',
+    desc: ['The interface notices the stress building before the driver does.', 'It offers a calmer route or a call to someone they trust, then a summary once parked.'],
     shots: [
       { img: 'a1', alt: 'Plan', tap: [2140, 596], mph: 0, orbs: [[1292, 188, 60], nav] },
       { img: 'a2', alt: 'Stress detected', tap: [1468, 532], mph: 64, orbs: [[818, 310, 26], [1262, 162, 26], nav] },
@@ -47,7 +47,7 @@ const states: { key: string; c: string; name: string; desc: string; shots: Shot[
       { img: 'a4', alt: 'Arrival', tap: [1382, 610], mph: 0, orbs: [[1280, 176, 48], nav] },
     ] },
   { key: 'b', c: 'blue', name: 'Road rage',
-    desc: 'When the driver gets cut off and their speed climbs, the driver display says only what matters right now. The incident is saved and reported in the background, and a guided breath brings the pace back down.',
+    desc: ['If someone cuts the driver off, the driver display shows only what matters right now.', 'The incident is reported in the background and a guided breath brings the pace down.'],
     shots: [
       { img: 'b1', alt: 'Plan', tap: [2140, 596], mph: 0, orbs: [[1292, 188, 60], nav] },
       { img: 'b2', alt: 'Cut off', tap: [1410, 594], mph: 107, hot: true, orbs: [[818, 310, 26], [1284, 436, 24], nav] },
@@ -55,7 +55,7 @@ const states: { key: string; c: string; name: string; desc: string; shots: Shot[
       { img: 'b4', alt: 'Back to calm', tap: [1468, 530], mph: 63, orbs: [[1268, 168, 32], nav] },
     ] },
   { key: 'c', c: 'yellow', name: 'Drowsy',
-    desc: 'When signs of fatigue show up, the interface asks one yes-or-no question and finds a rest stop already on the route. The cabin cools and the music picks up until the driver gets there.',
+    desc: ['At the first signs of fatigue, the interface asks one question and finds a rest stop.', 'The cabin cools and the music picks up until the driver gets there.'],
     shots: [
       { img: 'c1', alt: 'Plan', tap: [2140, 596], mph: 0, orbs: [[1292, 188, 60], nav] },
       { img: 'c2', alt: 'Signs of fatigue', tap: [1982, 602], mph: 68, orbs: [[818, 310, 26], [1280, 176, 48], nav] },
@@ -197,7 +197,7 @@ const sitemap = [
             <span class="ripple" aria-hidden="true" />
           </div>
         </div>
-        <p class="desc">{s.desc}</p>
+        <p class="desc">{s.desc.map((t) => <span>{t}</span>)}</p>
       </article>
     ))}
   </section>
@@ -419,6 +419,9 @@ const sitemap = [
   /* the caption sits on the same left edge as the screens inside the card */
   /* the caption runs from the screens' left edge to the settings icon in the dock (82% of
      the dashboard's width), so it reads as part of the card, not a narrow column */
+  /* two sentences, one line each on desktop */
+  .desc span { display: block; text-wrap: pretty; }
+  @media (max-width: 1400px) { .desc { padding-right: var(--p) !important; } } /* narrower windows: use the full width so each sentence still fits on one line */
   .desc { --p: clamp(14px, 2.2vw, 28px); padding: 0 calc(var(--p) + (100% - 2 * var(--p)) * 0.18) 0 var(--p); margin: 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
 
   /* the live layer: lane markings that move with the speed, traffic, the speedo, the orbs */
