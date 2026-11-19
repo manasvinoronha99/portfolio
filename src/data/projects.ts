@@ -1,7 +1,7 @@
 // The work shown on the landing grid and the case study pages.
 // Copy comes from Manasvi's own project files (Figma "Case Studies" page). Two kinds of
 // stand-in text, styled differently on the page until they're replaced:
-//   "~…"  a draft I suggested to fill a gap (shown in gold)
+//   "~…"  a draft I suggested to fill a gap (shown as plain text)
 //   "[…]" information only Manasvi has (shown in grey)
 // Image blocks are labelled with the Figma frame they should come from.
 
