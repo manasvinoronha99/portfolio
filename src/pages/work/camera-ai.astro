@@ -34,9 +34,12 @@ const mood = Array.from({ length: 10 }, (_, k) => `${A}/mood/m${k + 1}.webp`);
 // the three chat directions, each three screens (landing, the camera, a conversation), one
 // shown at a time; each is laid out its own way: the screen that says most about it is large
 const directions = [
-  { key: 'Technical Precision', id: 'tp', big: 1, side: 'l' },
-  { key: 'Atmosphere', id: 'at', big: 2, side: 'r' },
-  { key: 'Moody', id: 'mo', big: 3, side: 'l' },
+  { key: 'Technical Precision', id: 'tp', big: 1, side: 'l',
+    cap: 'Taking the Technical Precision keyword literally, this direction is built around the physical camera: the Electro 35 photographed on black, framed by a red circle and a dial of shutter speeds, with each part labelled like a spec sheet.' },
+  { key: 'Atmospheric', id: 'at', big: 2, side: 'r',
+    cap: 'Drawn from the Atmosphere keyword, the second direction works like an art gallery: photos drift across a pale wall at loose angles, the moodboard hangs as an exhibit, and answers arrive on a soft fog-blue panel.' },
+  { key: 'Moody', id: 'mo', big: 3, side: 'l',
+    cap: 'Moody pushes Atmosphere into a darkroom: prints hang from lines on black, film negatives run beside the chat, and safelight red with italic serif notes reads like markings on a contact sheet.' },
 ];
 const ia: Branch = { t: 'Homepage', kids: [
   { t: 'Chat interface', kids: [{ t: 'Message input' }, { t: 'Chatbot response' }, { t: 'Media attachments' }, { t: 'In-chat editing' }] },
@@ -136,14 +139,16 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
       <div class="stage">
         {directions.map((d, k) => (
           <div role="tabpanel" id={`dir-${d.id}`} aria-labelledby={`tab-${d.id}`} class:list={['dir', d.side, { on: k === 0 }]}>
-            {[d.big, ...[1, 2, 3].filter((n) => n !== d.big)].map((n, j) => (
-              <img class:list={[{ big: j === 0 }]} style={`--j:${j}`} src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />
-            ))}
+            <div class="shots">
+              {[d.big, ...[1, 2, 3].filter((n) => n !== d.big)].map((n, j) => (
+                <img class:list={[{ big: j === 0 }]} style={`--j:${j}`} src={`${A}/concepts/${d.id}-${n}.webp`} alt="" loading="lazy" />
+              ))}
+            </div>
+            <p class="dir-cap">{d.cap}</p>
           </div>
         ))}
       </div>
     </div>
-    <p class="cap todo">[Which direction moved forward, and why. One line.]</p>
   </section>
 
   <section id="first-round" class="sec">
@@ -312,8 +317,11 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   .tabs button[aria-selected='true'] { color: var(--ink); }
   .tabs button[aria-selected='true']::after { scale: 1 1; }
   .stage { display: grid; }
-  .dir { grid-area: 1 / 1; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; visibility: hidden; }
-  .dir.r { grid-template-columns: 1fr 2fr; }
+  .dir { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 16px; visibility: hidden; }
+  .shots { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  .dir.r .shots { grid-template-columns: 1fr 2fr; }
+  .dir-cap { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); text-wrap: pretty; opacity: 0; transition: opacity 0.5s ease; }
+  .dir.on .dir-cap { opacity: 1; transition-delay: 0.2s; }
   .dir img { display: block; width: 100%; height: auto; aspect-ratio: 1728 / 1117; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 14px 36px -18px rgba(10, 10, 20, 0.35); opacity: 0; translate: 0 10px; transition: opacity 0.5s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
   /* the large screen fills the height of the two beside it (a few px cropped) */
   .dir img.big { grid-row: 1 / 3; height: 100%; aspect-ratio: auto; }
