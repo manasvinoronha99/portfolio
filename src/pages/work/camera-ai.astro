@@ -30,13 +30,6 @@ const sections = [
 ];
 
 const mood = Array.from({ length: 10 }, (_, k) => `${A}/mood/m${k + 1}.webp`);
-// the moodboard reel uses different images from the keyword cards above it: the rest of
-// Manasvi's keyword collages (c*) and public-domain / CC0 photos from Wikimedia Commons (w*)
-const reel = [
-  ...Array.from({ length: 8 }, (_, k) => `${A}/mood/c${k + 1}.webp`),
-  ...Array.from({ length: 9 }, (_, k) => `${A}/mood/w${k + 1}.webp`),
-];
-const reelRows = [reel.filter((_, k) => k % 2 === 0), reel.filter((_, k) => k % 2 === 1)];
 
 // the three chat directions, each three screens: landing, the camera, a conversation
 const directions = [
@@ -130,14 +123,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
       </figure>
     </div>
   </section>
-
-  <figure class="bleed reel" data-cover aria-label="Keyword moodboard">
-    {reelRows.map((row, r) => (
-      <div class:list={['row', { rev: r === 1 }]}>
-        {[...row, ...row].map((m, k) => <img src={m} alt="" loading="lazy" style={`--h:${(k + r) % 3 === 0 ? 300 : 240}px`} />)}
-      </div>
-    ))}
-  </figure>
 
   <section id="directions" class="sec">
     <h2>Three directions for the chat</h2>
@@ -310,11 +295,6 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
 
   /* full-bleed: break out of the column */
   .bleed { width: 100vw; margin: 120px 0 0 calc(50% - 50vw); }
-  .reel { background: #0a0a0c; padding: 56px 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
-  .reel .row { display: flex; gap: 14px; width: max-content; animation: reel 70s linear infinite; align-items: center; }
-  .reel .row.rev { animation-direction: reverse; animation-duration: 80s; }
-  .reel img { height: var(--h); width: auto; border-radius: 6px; }
-  @keyframes reel { to { translate: -50% 0; } }
 
   /* wider than the text column, narrower than the window */
   .wide { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 32px 0 0 50%; translate: -50% 0; }
@@ -467,8 +447,7 @@ const colors = [['#2A356F', 'Primary'], ['#EE1C26', 'Secondary'], ['#F9F9F9', 'B
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
     [data-reveal].wide { translate: -50% 0; }
-    .reel .row, .wtrack, .gcols i, .grows i, .fade img { animation: none; }
-    .fade img:first-child { opacity: 1; }
+      .fade img:first-child { opacity: 1; }
     .sw { background-size: 100% 100%; transition: none; }
   }
 </style>
