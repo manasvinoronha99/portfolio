@@ -4,8 +4,9 @@
 // grid with this project in the spotlight. A full-bleed hero (slot "hero"), then the content
 // in a centred column, with an outline pinned mid-way down the left edge, in line with the
 // Work button, that tracks where you are: a column of ticks that swells at your place on the
-// page, the current section beside it, and every section on hover. Anything marked
-// data-cover (the hero, full-bleed moments) makes the outline step aside while it passes.
+// page, centred beside the list of sections, of which only the current one shows until you
+// hover. Anything marked data-cover (the hero, full-bleed moments) makes the outline step
+// aside while it passes.
 // A page can close with its own "end" slot in place of the next-project link.
 import Base from '../layouts/Base.astro';
 import type { Project } from '../data/projects';
@@ -28,10 +29,9 @@ const TICKS = 44;
 
   <div class="cs">
     <nav class="outline" aria-label="On this page">
-      <!-- a column of ticks that swells where you are on the page; beside the swell, the
-           section you're reading. Hover (or tab in) and every section opens up -->
+      <!-- a column of ticks that swells where you are on the page, centred beside the list
+           of sections. Only the section you're reading shows; hover (or tab in) for all -->
       <div class="ticks" aria-hidden="true">{Array.from({ length: TICKS }, () => <i />)}</div>
-      <span class="now" aria-hidden="true">{sections[0].nav}</span>
       <div class="all">
         {sections.map((s, i) => (
           <a href={`#${s.id}`} data-for={s.id} aria-current={i === 0 ? 'true' : undefined}>{s.nav}</a>
@@ -81,19 +81,19 @@ const TICKS = 44;
     z-index: 20;
     translate: 0 -50%;
     display: flex;
-    align-items: flex-start;
-    gap: 22px;
+    align-items: center;
+    gap: 24px;
     transition: opacity 0.3s ease;
   }
-  .ticks { display: flex; flex-direction: column; gap: 5px; padding: 4px 0; }
+  .ticks { display: flex; flex-direction: column; gap: 5px; width: 38px; flex: none; }
   .ticks i { display: block; height: 1px; width: var(--w, 14px); background: rgba(17, 17, 17, var(--a, 0.22)); transition: width 0.25s ease, background 0.25s ease; }
-  /* collapsed: only the section you're on, level with the swell */
-  .now { position: absolute; left: 62px; top: var(--y, 0); translate: 0 -50%; white-space: nowrap; font-size: 13px; color: var(--ink); transition: top 0.25s ease, opacity 0.2s; }
-  .all { display: flex; flex-direction: column; gap: 10px; padding-top: 2px; opacity: 0; pointer-events: none; translate: -6px 0; transition: opacity 0.25s ease, translate 0.25s ease; }
-  .all a { font-size: 13px; line-height: 1.35; white-space: nowrap; color: var(--muted); text-decoration: none; transition: color 0.2s; }
-  .all a:hover, .all a[aria-current] { color: var(--ink); }
-  .outline:hover .all, .outline:focus-within .all { opacity: 1; pointer-events: auto; translate: 0 0; }
-  .outline:hover .now, .outline:focus-within .now { opacity: 0; }
+  /* the list never moves: every section keeps its place, and only the current one shows
+     until you hover */
+  .all { display: flex; flex-direction: column; gap: 12px; }
+  .all a { font-size: 13px; line-height: 1.35; white-space: nowrap; color: var(--muted); text-decoration: none; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, color 0.2s; }
+  .all a[aria-current] { color: var(--ink); opacity: 1; pointer-events: auto; }
+  .all a:hover { color: var(--ink); }
+  .outline:hover .all a, .outline:focus-within .all a { opacity: 1; pointer-events: auto; }
   .outline:global(.is-hidden) { opacity: 0; pointer-events: none; }
 
   .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin: 96px 0 96px; padding-top: 20px; border-top: 1px solid var(--line); text-decoration: none; }
@@ -108,7 +108,6 @@ const TICKS = 44;
 <script>
   const outline = document.querySelector<HTMLElement>('.outline');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline .all a')];
-  const now = document.querySelector<HTMLElement>('.outline .now');
   const ticks = [...document.querySelectorAll<HTMLElement>('.outline .ticks i')];
   const secs = links.map((a) => document.getElementById(a.dataset.for!)!).filter(Boolean);
   const covers = [...document.querySelectorAll<HTMLElement>('[data-cover]')];
@@ -123,7 +122,6 @@ const TICKS = 44;
     const max = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= max - 4) cur = secs.length - 1;
     links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    if (now) now.textContent = links[cur]?.textContent ?? '';
     // the swell: ticks near your place on the page grow longer and darker
     const at = (max > 0 ? scrollY / max : 0) * (ticks.length - 1);
     ticks.forEach((t, i) => {
@@ -131,7 +129,6 @@ const TICKS = 44;
       t.style.setProperty('--w', `${14 + 24 * k}px`);
       t.style.setProperty('--a', String(0.22 + 0.6 * k));
     });
-    if (now && ticks.length) now.style.setProperty('--y', `${4 + at * 6 + 0.5}px`);
     // step aside while a full-bleed image passes beside the outline
     const beside = covers.some((c) => {
       const r = c.getBoundingClientRect();
