@@ -19,11 +19,16 @@ interface Props {
 }
 const { project: p, sections, next } = Astro.props;
 const TICKS = 44;
+// opening a case study from its Work tile, the tile grows into the hero (a cross-page view
+// transition). These pages name their own hero image to match the tile's picture; the rest
+// grow the tile into the whole hero band
+const OWN_MORPH = ['camera-ai', 'vehicle-assistant'];
+const morph = OWN_MORPH.includes(p.slug) ? undefined : `view-transition-name: cs-${p.slug}`;
 ---
 
 <Base title={p.title} header={false}>
   <a class="back" href={`/?spot=${p.slug}#work`}>← Work</a>
-  <header class="hero" data-cover>
+  <header class="hero" data-cover style={morph}>
     <slot name="hero" />
   </header>
 
@@ -106,7 +111,25 @@ const TICKS = 44;
   }
 </style>
 
+<style is:global>
+  /* every case study opts in to the page transition from the Work grid: the tile's picture
+     morphs into the hero while the rest of the page fades across */
+  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  ::view-transition-group(*) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.9s; height: 100%; object-fit: cover; }
+  ::view-transition-old(root) { animation: 0.45s ease both cs-vt-out; }
+  ::view-transition-new(root) { animation: 0.7s 0.15s ease both cs-vt-in; }
+  @keyframes cs-vt-out { to { opacity: 0; } }
+  @keyframes cs-vt-in { from { opacity: 0; } }
+</style>
+
 <script>
+  // leaving for the Work grid with the hero scrolled away: don't morph it back into the tile
+  addEventListener('pageswap', () => {
+    const hero = document.querySelector<HTMLElement>('header.hero');
+    if (hero?.style.viewTransitionName && hero.getBoundingClientRect().bottom < 0) hero.style.viewTransitionName = 'none';
+  });
   const outline = document.querySelector<HTMLElement>('.outline');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline .all a')];
   const ticks = [...document.querySelectorAll<HTMLElement>('.outline .ticks i')];

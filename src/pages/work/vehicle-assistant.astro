@@ -331,8 +331,6 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   .hero { position: relative; height: 100%; overflow: hidden; background: #0b0c0e; }
   .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; view-transition-name: ev9-hero; }
   .hero-shot.no-vt { view-transition-name: none; }
-  :global(::view-transition-group(ev9-hero)) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
-  :global(::view-transition-old(ev9-hero)), :global(::view-transition-new(ev9-hero)) { animation-duration: 0.9s; height: 100%; object-fit: cover; }
 
   /* overview: the facts down the left, problem and solution on the right */
   .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
