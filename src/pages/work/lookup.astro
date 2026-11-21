@@ -40,21 +40,20 @@ const stats = [
   { n: 15, unit: '', h: 'Studies across the world', c: '15 studies from 75 countries across the world have shown that young girls are at a higher risk of developing eating disorders or other chronic disorders from spending excess time on social media' },
 ];
 
-// the journey through the four main pages and how a teenager feels at each; y is the mood
-// (0 = top of the curve), becomes = where it lives in the final design
+// the journey map from Manasvi's original board: the five pages, the steps on each, and how a
+// teenager feels there, as an emoji on a line that rises and dips (y: 0 = top of the band)
 const journey = [
-  { k: 'Login', mood: 'Excited', y: 0.28, t: 'Excitement and anticipation after downloading the app', b: 'Open app, go through splash screens, create user/password, enter other account information', becomes: 'Getting started' },
-  { k: 'Home', mood: 'Satisfied', y: 0.42, t: 'Satisfaction and usefulness when first navigating the app', becomes: 'Finding a friend’s memory' },
-  { k: 'Media', mood: 'Nervous', y: 0.82, t: 'Nervousness and anticipation to share their findings with friends', becomes: 'Leaving a memory' },
-  { k: 'Explore', mood: 'Curious', y: 0.12, t: 'Curiosity when exploring new locations and features of the app', b: 'Feeling included and joyful when interacting with messages and pins left behind by their friends', becomes: 'Exploring and friends' },
+  { k: 'Login', e: '🤩', y: 0.3, steps: ['Open app', 'Go through splash screens', 'Create user/password', 'Enter other account information'], t: 'Excitement and anticipation after downloading the app' },
+  { k: 'Home', e: '😄', y: 0.55, steps: ['Navigate map interface', 'Create new pins', 'Drop emoji pins', 'View existing pins', 'Open explore menu'], t: 'Satisfaction and usefulness when first navigating the app' },
+  { k: 'Media', e: '😅', y: 0.78, steps: ['Create posts/share pins and photos', 'View/interact with posts from friends/others', 'Find inspiration/new pins for trips'], t: 'Nervousness and anticipation to share their findings with friends' },
+  { k: 'Explore', e: '👀', y: 0.42, steps: ['Search for locations/pins/people', 'View photos and suggestions for places', 'View all existing pins'], t: 'Curiosity when exploring new locations and features of the app' },
+  { k: 'AR', e: '😍', y: 0.12, steps: ['Scan surrounding area with AR feature', 'View pins/messages left by friends', 'Create pins/messages for others'], t: 'Feeling included and joyful when interacting with messages and pins left behind by their friends' },
 ];
-// a smooth curve through the four moods, across a 1000 × 200 box
-const pts = journey.map((s, k) => [125 + k * 250, 20 + s.y * 160]);
-const curve = pts.reduce((d, [x, y], k) => {
-  if (!k) return `M0 ${y} L${x} ${y}`;
-  const [px, py] = pts[k - 1];
-  return `${d} C${px + 110} ${py} ${x - 110} ${y} ${x} ${y}`;
-}, '') + ` L1000 ${pts[pts.length - 1][1]}`;
+// dotted links between the emojis, across a 1000 × 100 band, stopping short of each face
+const links = journey.slice(1).map((s, k) => {
+  const a = journey[k], x1 = k * 200 + 100 + 34, x2 = (k + 1) * 200 + 100 - 34;
+  return `M${x1} ${a.y * 100} L${x2} ${s.y * 100}`;
+});
 
 // final design: the four flows from the V5 Figma page, each played in a phone. Every screen is
 // rebuilt from a still base and its moving parts (see components/lookup/flows.ts), which
@@ -147,28 +146,24 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
 
   <section id="journey" class="sec">
     <h2>User journey</h2>
-    <p class="lede">I mapped the journey through the four main pages alongside what a teenager would be thinking and feeling at each step.</p>
-    <div class="journey" data-reveal>
-      <div class="curve">
-        <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
-          <line class="mid" x1="0" y1="100" x2="1000" y2="100" />
-          <path class="line" d={curve} pathLength="1" />
-        </svg>
-        {journey.map((s, k) => (
-          <span class="mood" style={`left:${12.5 + k * 25}%; --y:${(20 + s.y * 160) / 200}; --k:${k}`}><i />{s.mood}</span>
-        ))}
-        <span class="axis hi">Positive</span><span class="axis lo">Negative</span>
+    <p class="lede">I mapped the journey through the five main pages alongside what a teenager would be thinking and feeling at each step.</p>
+    <div class="jmap-wrap">
+      <div class="jmap" data-reveal role="table" aria-label="User journey: steps and emotions on each page">
+        <span class="rowlabel" role="rowheader">Pages</span>
+        {journey.map((s) => <span class="page" role="columnheader">{s.k}</span>)}
+        <span class="rowlabel" role="rowheader">Steps</span>
+        {journey.map((s) => <ul class="steps" role="cell">{s.steps.map((x) => <li>{x}</li>)}</ul>)}
+        <span class="rowlabel" role="rowheader">Emotions and thoughts</span>
+        <div class="band" role="cell">
+          <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+            <line class="base" x1="0" y1="50" x2="1000" y2="50" />
+            {links.map((d, k) => <path d={d} pathLength="1" style={`--k:${k}`} />)}
+          </svg>
+          {journey.map((s, k) => <span class="emo" style={`left:${10 + k * 20}%; --y:${s.y}; --k:${k}`} aria-label={s.t}>{s.e}</span>)}
+        </div>
+        <span class="rowlabel" aria-hidden="true" />
+        {journey.map((s, k) => <p class="thought" role="cell" style={`--k:${k}`}>{s.t}</p>)}
       </div>
-      <ol class="stages">
-        {journey.map((s, k) => (
-          <li style={`--k:${k}`}>
-            <span class="label">{String(k + 1).padStart(2, '0')} · {s.k}</span>
-            <p class="feel">{s.t}</p>
-            {s.b && <p class="does">{s.b}</p>}
-            <span class="becomes"><span class="label">Final design</span>{s.becomes}</span>
-          </li>
-        ))}
-      </ol>
     </div>
   </section>
 
@@ -334,25 +329,23 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .stat.in .gauge .fill { stroke-dashoffset: calc(327 * (1 - var(--p))); }
   .field [data-reveal] { translate: 0 40px; transition-duration: 1s; }
 
-  /* user journey: the mood across the four pages, drawn as it arrives, the pages below */
-  .journey { display: flex; flex-direction: column; gap: 8px; }
-  .curve { position: relative; height: clamp(160px, 18vw, 220px); border-radius: 20px; background: var(--panel); }
-  .curve svg { position: absolute; inset: 24px 0; width: 100%; height: calc(100% - 48px); overflow: visible; }
-  .curve .mid { stroke: var(--hair); stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
-  .curve .line { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s cubic-bezier(0.45, 0, 0.2, 1) 0.2s; }
-  .journey.in .curve .line { stroke-dashoffset: 0; }
-  .mood { position: absolute; translate: -50% -50%; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--hair), 0 6px 16px rgba(17, 17, 20, 0.06); font-size: 13px; font-weight: 500; opacity: 0; scale: 0.9; transition: opacity 0.5s ease, scale 0.5s ease; transition-delay: calc(0.5s + var(--k) * 0.4s); }
-  .mood i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
-  .journey.in .mood { opacity: 1; scale: 1; }
-  .curve .mood { top: calc(24px + (100% - 48px) * var(--y)); }
-  .axis { position: absolute; left: 16px; font: 10px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .axis.hi { top: 14px; } .axis.lo { bottom: 14px; }
-  .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .stages li { display: flex; flex-direction: column; gap: 10px; padding: 20px 4px 0; border-top: 1px solid var(--hair); opacity: 0; translate: 0 10px; transition: opacity 0.6s ease, translate 0.6s ease; transition-delay: calc(0.4s + var(--k) * 0.15s); }
-  .journey.in .stages li { opacity: 1; translate: 0 0; }
-  .feel { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 500; text-wrap: pretty; }
-  .does { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
-  .becomes { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  /* user journey: Manasvi's map as she laid it out, the pages across the top, the steps under
+     each, then the emotions as faces on a line and the thoughts below them */
+  .jmap-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+  .jmap { min-width: 860px; display: grid; grid-template-columns: 112px repeat(5, 1fr); column-gap: 16px; row-gap: 28px; align-items: start; padding: 32px 28px 36px; border-radius: 24px; background: var(--panel); }
+  .rowlabel { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 8px; }
+  .page { justify-self: center; padding: 8px 18px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--hair); font: 500 16px/1.2 var(--ls); }
+  .steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; }
+  .steps li::marker { color: var(--muted); }
+  .band { grid-column: 2 / -1; position: relative; height: 150px; margin: 8px 0 -8px; }
+  .band svg { position: absolute; inset: 22px 0; width: 100%; height: calc(100% - 44px); overflow: visible; }
+  .band .base { stroke: rgba(17, 17, 20, 0.12); vector-effect: non-scaling-stroke; }
+  .band path { fill: none; stroke: #59b300; stroke-width: 2; stroke-dasharray: 0.012 0.012; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.5s ease; transition-delay: calc(0.35s + var(--k) * 0.35s + 0.2s); }
+  .jmap.in .band path { opacity: 1; }
+  .emo { position: absolute; translate: -50% -50%; top: calc(22px + (100% - 44px) * var(--y)); font-size: clamp(34px, 3.6vw, 46px); line-height: 1; scale: 0.4; opacity: 0; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s ease; transition-delay: calc(0.35s + var(--k) * 0.35s); }
+  .jmap.in .emo { scale: 1; opacity: 1; }
+  .thought { margin: 0; text-align: center; font-size: 14px; line-height: 1.45; text-wrap: balance; opacity: 0; translate: 0 8px; transition: opacity 0.5s ease, translate 0.5s ease; transition-delay: calc(0.5s + var(--k) * 0.35s); }
+  .jmap.in .thought { opacity: 1; translate: 0 0; }
 
   /* final design: two by two, a grey card per flow with the flow playing in a phone */
   .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 20px; }
@@ -459,7 +452,6 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
 
   @media (max-width: 960px) {
     .stats, .chips { grid-template-columns: repeat(2, 1fr); }
-    .stages { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
     .palette, .type, .brand { grid-template-columns: 1fr; }
     .marks { grid-template-rows: none; grid-template-columns: 1fr 1fr; min-height: 180px; }
   }
@@ -472,13 +464,10 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     .phones { height: 420px; gap: 10px; }
     .phones img.outer { display: none; }
     .top { grid-template-columns: 1fr; }
-    .curve { height: 180px; }
-    .mood { font-size: 11px; padding: 4px 8px 4px 4px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-reveal], .stats .stat, .stages li, .mood { opacity: 1; translate: none; scale: none; transition: none; }
+    [data-reveal], .stats .stat, .emo, .thought, .band path { opacity: 1; translate: none; scale: none; transition: none; }
     .phones img, .meridian, .chip.green .pane { animation: none; }
-    .curve .line { stroke-dashoffset: 0; transition: none; }
     .gauge .fill { transition: none; }
     .drift { animation: none; }
     .scr { transition: none; }
