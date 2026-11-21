@@ -90,8 +90,8 @@ const stripes = [
 <CaseLayout project={project} next={next} sections={sections}>
   <div slot="hero" class="hero">
     <picture>
-      <source media="(max-width: 720px)" srcset={`${A}/hero-sky.webp`} />
-      <img class="hero-shot" src={`${A}/hero-sky-wide.webp`} alt="A hand holding a phone up to the sky, LookUP showing friends’ memories floating in a café" />
+      <source media="(max-width: 720px)" srcset={`${A}/hero-float.webp`} />
+      <img class="hero-shot" src={`${A}/hero-float-wide.webp`} alt="A hand holding a phone with the LookUP map, friends’ memories and names floating up out of the screen" />
     </picture>
   </div>
 
@@ -308,9 +308,9 @@ const stripes = [
   /* hero: a band of the night street, blurred, with five screens from the final design */
   :global(header.hero.hero) { height: auto; min-height: 0; }
   .hero { --band: max(480px, 100svh - 150px); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
-  /* the whole render, hand and all; its sky is carried out to the sides (the edge colours,
-     fitted down each side without the clouds) so it fills the band without blurring */
-  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; view-transition-name: lu-hero; }
+  /* the plain-wall render, the phone to the right with friends' memories lifting off its screen
+     toward the left (composited from the final screens; the wall is carried out to the left) */
+  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 30%; view-transition-name: lu-hero; }
   .hero-shot.no-vt { view-transition-name: none; }
   :global(::view-transition-group(lu-hero)) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
   :global(::view-transition-old(lu-hero)), :global(::view-transition-new(lu-hero)) { animation-duration: 0.9s; height: 100%; object-fit: cover; }
