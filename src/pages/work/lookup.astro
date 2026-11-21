@@ -1,0 +1,373 @@
+---
+// LookUP: the hand-built case study, in the same quiet frame as the Kia EV9 and Yashica pages
+// (near-white, titles kept for screen readers only, dotted rules between sections), in the
+// order the project was made: the research, the journey it led to, then the brand. The
+// final UI comes after these (still to be added). Screens are 2x exports from the "LookUP UX
+// design" Figma page (V5). [brackets] are details only Manasvi has.
+import '@fontsource-variable/league-spartan';
+import CaseLayout from '../../components/CaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+
+const live = PROJECTS.filter((p) => p.status === 'live');
+const i = live.findIndex((p) => p.slug === 'lookup');
+const project = live[i];
+const next = live[(i + 1) % live.length];
+const A = '/work/lookup';
+
+const sections = [
+  { id: 'overview', nav: 'Overview' },
+  { id: 'research', nav: 'Research' },
+  { id: 'journey', nav: 'User journey' },
+  { id: 'branding', nav: 'Branding' },
+];
+
+// hero: five moments from the final design, the camera's AR view in the middle
+const hero = [
+  { img: 'find', alt: 'Onboarding: friends’ photos floating together' },
+  { img: 'walk', alt: 'The route drawn on the street, leading to the coffee shop' },
+  { img: 'memories', alt: 'Friends’ photos floating in the coffee shop' },
+  { img: 'place', alt: 'A photo hovering over the sand before it is placed' },
+  { img: 'explore', alt: 'Explore: collections from friends' },
+];
+
+// research, in Manasvi's words; n is what counts up, unit sits beside it
+const stats = [
+  { n: 95, unit: '%', h: 'Of teens use social media', c: '95% of teens use social media for more than five hours a day, this can be extremely detrimental to mental health and can increase problems like cyberbullying and low self esteem', ring: true },
+  { n: 12, to: 15, unit: '', h: 'Risk of developing mental health problems', c: 'Studies show that teens/pre-teens ages 12-15 who use social media for more than three hours a day are at twice the risk of developing chronic mental health issues' },
+  { n: 5, unit: 'min', h: 'Minutes a day in nature', c: 'The sympathetic nervous system (responsible for the fight or flight response) regulates after only 5 minutes in nature' },
+  { n: 15, unit: '', h: 'Studies across the world', c: '15 studies from 75 countries across the world have shown that young girls are at a higher risk of developing eating disorders or other chronic disorders from spending excess time on social media' },
+];
+
+// the journey through the four main pages and how a teenager feels at each; y is the mood
+// (0 = top of the curve), becomes = where it lives in the final design
+const journey = [
+  { k: 'Login', mood: 'Excited', y: 0.28, t: 'Excitement and anticipation after downloading the app', b: 'Open app, go through splash screens, create user/password, enter other account information', becomes: 'Getting started' },
+  { k: 'Home', mood: 'Satisfied', y: 0.42, t: 'Satisfaction and usefulness when first navigating the app', becomes: 'Finding a friend’s memory' },
+  { k: 'Media', mood: 'Nervous', y: 0.82, t: 'Nervousness and anticipation to share their findings with friends', becomes: 'Leaving a memory' },
+  { k: 'Explore', mood: 'Curious', y: 0.12, t: 'Curiosity when exploring new locations and features of the app', b: 'Feeling included and joyful when interacting with messages and pins left behind by their friends', becomes: 'Exploring and friends' },
+];
+// a smooth curve through the four moods, across a 1000 × 200 box
+const pts = journey.map((s, k) => [125 + k * 250, 20 + s.y * 160]);
+const curve = pts.reduce((d, [x, y], k) => {
+  if (!k) return `M0 ${y} L${x} ${y}`;
+  const [px, py] = pts[k - 1];
+  return `${d} C${px + 110} ${py} ${x - 110} ${y} ${x} ${y}`;
+}, '') + ` L1000 ${pts[pts.length - 1][1]}`;
+
+// the palette from the Figma colour board: green only for the AR layer, everything else neutral
+const colours = [
+  { name: 'AR green', hex: '#8CFF00', use: 'Only in the camera view: routes, anchors, placement', cls: 'green' },
+  { name: 'Ink', hex: '#0E1110', use: 'The base under every screen', cls: 'ink' },
+  { name: 'White', hex: '#FFFFFF', use: 'Type, icons and the one primary action', cls: 'white' },
+  { name: 'Glass', hex: '#7C7F7B · 34%', use: 'Cards and bars over the photo, 40px blur', cls: 'glass' },
+];
+const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold', 600]] as const;
+---
+
+<CaseLayout project={project} next={next} sections={sections}>
+  <div slot="hero" class="hero">
+    <img class="hero-bg" src={`${A}/night.webp`} alt="" />
+    <div class="phones">
+      {hero.map((h, k) => (
+        <img src={`${A}/${h.img}.webp`} alt={h.alt} style={`--k:${k - 2}; --s:${1 - 0.12 * Math.abs(k - 2)}; --o:${1 - 0.18 * Math.abs(k - 2)}`} class:list={{ mid: k === 2, outer: Math.abs(k - 2) === 2 }} />
+      ))}
+    </div>
+  </div>
+
+  <section id="overview" class="sec intro">
+    <h1>LookUP</h1>
+    <div class="top">
+      <dl class="facts">
+        <div><dt>Role</dt><dd class="todo">[role]</dd></div>
+        <div><dt>Timeline</dt><dd>October to December 2024</dd></div>
+        <div><dt>Team</dt><dd class="todo">[team]</dd></div>
+        <div><dt>Tools</dt><dd class="todo">[tools]</dd></div>
+        <div><dt>Type</dt><dd>Mobile app · AR concept</dd></div>
+      </dl>
+      <div class="pair">
+        <div>
+          <span class="label">Problem</span>
+          <p>Traditional social media has a significant impact on the mental and physical health of adolescents, and it is leaving younger generations out of touch with the world around them.</p>
+        </div>
+        <div>
+          <span class="label">Solution</span>
+          <p>Keep the habits people already have, sharing and checking what friends did, but tie every post to a real place so the feed pulls you outdoors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="research" class="sec">
+    <h2>Research</h2>
+    <p class="lede">The huge increase in short-form media consumption across social media platforms is having significant impacts on the mental and physical health of adolescents. The diagnoses of chronic and mental health disorders is becoming more prevalent in younger children, and one of the biggest ways to fix this is to regulate problematic social media use for the younger generations.</p>
+    <div class="stats" data-reveal data-count>
+      {stats.map((s, k) => (
+        <article class:list={['stat', { ring: s.ring }]} style={`--k:${k}`}>
+          {s.ring && (
+            <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="track" cx="60" cy="60" r="52" />
+              <circle class="fill" cx="60" cy="60" r="52" style={`--p:${s.n / 100}`} />
+            </svg>
+          )}
+          <p class="num" aria-label={`${s.n}${s.to ? ` to ${s.to}` : ''}${s.unit}`}>
+            <span data-n={s.n}>0</span>{s.to && <>-<span data-n={s.to}>0</span></>}{s.unit && <em>{s.unit}</em>}
+          </p>
+          <h3>{s.h}</h3>
+          <p class="cap">{s.c}</p>
+        </article>
+      ))}
+    </div>
+    <p class="source">Sources: National Library of Medicine, Mental Health Foundation, Berkeley University</p>
+  </section>
+
+  <section id="journey" class="sec">
+    <h2>User journey</h2>
+    <p class="lede">I mapped the journey through the four main pages alongside what a teenager would be thinking and feeling at each step.</p>
+    <div class="journey" data-reveal>
+      <div class="curve">
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <line class="mid" x1="0" y1="100" x2="1000" y2="100" />
+          <path class="line" d={curve} pathLength="1" />
+        </svg>
+        {journey.map((s, k) => (
+          <span class="mood" style={`left:${12.5 + k * 25}%; --y:${(20 + s.y * 160) / 200}; --k:${k}`}><i />{s.mood}</span>
+        ))}
+        <span class="axis hi">Positive</span><span class="axis lo">Negative</span>
+      </div>
+      <ol class="stages">
+        {journey.map((s, k) => (
+          <li style={`--k:${k}`}>
+            <span class="label">{String(k + 1).padStart(2, '0')} · {s.k}</span>
+            <p class="feel">{s.t}</p>
+            {s.b && <p class="does">{s.b}</p>}
+            <span class="becomes"><span class="label">Final design</span>{s.becomes}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="branding" class="sec">
+    <h2>Branding</h2>
+    <div class="brand">
+      <figure class="logo" data-reveal>
+        <img class="logo-bg" src={`${A}/street.webp`} alt="" />
+        <div class="lockup">
+          <svg class="globe" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="13" />
+            <ellipse class="meridian" cx="18" cy="18" rx="5.5" ry="13" />
+            <path d="M5 18H31M7 11.5H29M7 24.5H29" />
+          </svg>
+          <span class="word">LookUP</span>
+        </div>
+      </figure>
+      <div class="marks" data-reveal>
+        <div class="icon"><img src={`${A}/logo.svg`} alt="App icon: the green globe on ink" /></div>
+        <div class="on-light"><img src={`${A}/logo.svg`} alt="" /><span>LookUP</span></div>
+      </div>
+    </div>
+
+    <div class="palette" data-reveal>
+      <p>Green belongs to the AR layer only, so anything floating in the camera view reads as LookUP at a glance. Everything else stays neutral: frosted glass over the photo, white type, and one white action per screen.</p>
+      <div class="chips">
+        {colours.map((c, k) => (
+          <div class={`chip ${c.cls}`} style={`--k:${k}`}>
+            {c.cls === 'glass' && <img src={`${A}/sunset.webp`} alt="" />}
+            <span class="pane" />
+            <dl><dt>{c.name}</dt><dd class="hex">{c.hex}</dd><dd>{c.use}</dd></dl>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="type" data-reveal>
+      <div class="spec">
+        <span class="aa">Aa</span>
+        <div class="meta">
+          <span class="label">Typeface</span>
+          <p class="family">League Spartan</p>
+          <div class="weights">{weights.map(([n, w]) => <span style={`font-weight:${w}`}>{n}</span>)}</div>
+        </div>
+      </div>
+      <div class="usage">
+        <div><span class="label">Display · Light</span><p class="u-display">Neil’s Coffee Shop</p></div>
+        <div><span class="label">Labels · Medium, spaced caps</span><p class="u-caps">Lexington Ave at 70th St</p></div>
+        <div><span class="label">Body · Regular</span><p class="u-body">Friends leave photos right where they took them.</p></div>
+      </div>
+    </div>
+  </section>
+</CaseLayout>
+
+<style>
+  /* the same light frame as the other case studies */
+  :global(html), :global(body) { background: #fbfbfd; }
+  :global(body) {
+    --panel: #f0f0f3;
+    --hair: rgba(17, 17, 20, 0.09);
+    --green: #8cff00;
+    --ink2: #0e1110;
+    --ls: 'League Spartan Variable', 'League Spartan', var(--font-sans);
+  }
+  :global(.back) { background: #fff !important; }
+
+  .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 28px; }
+  .sec.intro { padding-top: 88px; gap: 80px; }
+  h1 { margin: 0; font-size: clamp(36px, 6.4vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; white-space: nowrap; }
+  h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
+  .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .todo { color: var(--muted); }
+  .lede { margin: 0; max-width: 64ch; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; letter-spacing: -0.005em; text-wrap: pretty; }
+
+  [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
+
+  /* hero: a band of the night street, blurred, with five screens from the final design */
+  :global(header.hero.hero) { height: auto; min-height: 0; }
+  .hero { --band: max(480px, 100svh - 150px); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
+  .hero-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) saturate(0.9) brightness(0.45); }
+  .phones { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); height: calc(var(--band) - 150px); padding-top: 40px; }
+  .phones img { height: calc(100% * var(--s)); width: auto; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55)); opacity: var(--o); animation: float 7s ease-in-out calc(var(--k) * -1.4s) infinite; }
+  .phones img.mid { opacity: 1; }
+  @keyframes float { 50% { translate: 0 -10px; } }
+
+  /* overview: the facts down the left, problem and solution on the right */
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
+  .facts { margin: 0; display: flex; flex-direction: column; }
+  .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
+  .facts div:first-child { border-top: 0; padding-top: 0; }
+  .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+  .pair { display: flex; flex-direction: column; gap: 40px; }
+  .pair > div { display: flex; flex-direction: column; gap: 12px; }
+  .pair p { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
+
+  /* research: four findings, the numbers counting up as they arrive */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 20px; background: var(--panel); overflow: hidden; }
+  .stat .num { margin: 0 0 8px; font: 300 clamp(48px, 5vw, 72px)/1 var(--ls); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .stat .num em { font-style: normal; font-size: 0.4em; letter-spacing: 0; margin-left: 4px; color: var(--muted); }
+  .stat h3 { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .stat .cap { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  .stat.ring { background: var(--ink2); color: #f2f2f0; }
+  .stat.ring .num em, .stat.ring .cap { color: rgba(242, 242, 240, 0.6); }
+  .gauge { position: absolute; top: 18px; right: 18px; width: 56px; rotate: -90deg; }
+  .gauge circle { fill: none; stroke-width: 6; }
+  .gauge .track { stroke: rgba(242, 242, 240, 0.12); }
+  .gauge .fill { stroke: var(--green); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: 327; transition: stroke-dashoffset 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s; }
+  .stats.in .gauge .fill { stroke-dashoffset: calc(327 * (1 - var(--p))); }
+  .stats .stat { opacity: 0; translate: 0 12px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--k) * 0.09s); }
+  .stats.in .stat { opacity: 1; translate: 0 0; }
+  .source { margin: 0; font: 12px/1.5 var(--font-mono); color: var(--muted); }
+
+  /* user journey: the mood across the four pages, drawn as it arrives, the pages below */
+  .journey { display: flex; flex-direction: column; gap: 8px; }
+  .curve { position: relative; height: clamp(160px, 18vw, 220px); border-radius: 20px; background: var(--panel); }
+  .curve svg { position: absolute; inset: 24px 0; width: 100%; height: calc(100% - 48px); overflow: visible; }
+  .curve .mid { stroke: var(--hair); stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
+  .curve .line { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s cubic-bezier(0.45, 0, 0.2, 1) 0.2s; }
+  .journey.in .curve .line { stroke-dashoffset: 0; }
+  .mood { position: absolute; translate: -50% -50%; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--hair), 0 6px 16px rgba(17, 17, 20, 0.06); font-size: 13px; font-weight: 500; opacity: 0; scale: 0.9; transition: opacity 0.5s ease, scale 0.5s ease; transition-delay: calc(0.5s + var(--k) * 0.4s); }
+  .mood i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+  .journey.in .mood { opacity: 1; scale: 1; }
+  .curve .mood { top: calc(24px + (100% - 48px) * var(--y)); }
+  .axis { position: absolute; left: 16px; font: 10px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .axis.hi { top: 14px; } .axis.lo { bottom: 14px; }
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stages li { display: flex; flex-direction: column; gap: 10px; padding: 20px 4px 0; border-top: 1px solid var(--hair); opacity: 0; translate: 0 10px; transition: opacity 0.6s ease, translate 0.6s ease; transition-delay: calc(0.4s + var(--k) * 0.15s); }
+  .journey.in .stages li { opacity: 1; translate: 0 0; }
+  .feel { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 500; text-wrap: pretty; }
+  .does { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  .becomes { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+
+  /* branding: the lockup on the street it was made for, the marks, the palette, the type */
+  .brand { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  .logo { position: relative; margin: 0; min-height: 360px; border-radius: 20px; overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
+  .logo-bg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) brightness(0.5); }
+  .lockup { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .globe { width: clamp(56px, 6vw, 80px); stroke: var(--green); stroke-width: 1.3; fill: none; filter: drop-shadow(0 0 14px rgba(140, 255, 0, 0.35)); }
+  .meridian { transform-origin: 18px 18px; animation: turn 6s linear infinite; }
+  @keyframes turn { 0% { scale: 1 1; } 25% { scale: 0.05 1; } 50% { scale: -1 1; } 75% { scale: 0.05 1; } 100% { scale: 1 1; } }
+  .word { font: 600 clamp(44px, 5vw, 68px)/1 var(--ls); letter-spacing: -0.03em; color: #fff; }
+  .logo figcaption { position: absolute; left: 24px; right: 24px; bottom: 20px; font-size: 13px; line-height: 1.5; color: rgba(242, 242, 240, 0.7); text-wrap: pretty; }
+  .marks { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; }
+  .marks > div { border-radius: 20px; display: grid; place-items: center; }
+  .icon { background: var(--panel); }
+  .icon img { width: 96px; height: 96px; padding: 18px; border-radius: 24px; background: var(--ink2); box-shadow: 0 14px 30px -10px rgba(14, 17, 16, 0.5); }
+  .on-light { background: #fff; box-shadow: inset 0 0 0 1px var(--hair); display: flex !important; gap: 12px; align-items: center; justify-content: center; }
+  .on-light img { width: 36px; filter: brightness(0.62) saturate(1.4); }
+  .on-light span { font: 600 32px/1 var(--ls); letter-spacing: -0.03em; color: var(--ink2); }
+
+  .palette { display: flex; flex-direction: column; gap: 24px; margin-top: 28px; }
+  .palette p { margin: 0; max-width: 64ch; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; letter-spacing: -0.005em; text-wrap: pretty; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .chip { position: relative; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--panel); }
+  .chip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .chip .pane { position: absolute; inset: 14px 14px 40%; border-radius: 14px; }
+  .chip.green .pane { background: var(--green); box-shadow: 0 0 40px rgba(140, 255, 0, 0.45); animation: glow 4s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 70px rgba(140, 255, 0, 0.7); } }
+  .chip.ink .pane { background: var(--ink2); }
+  .chip.white .pane { background: #fff; box-shadow: inset 0 0 0 1px var(--hair); }
+  .chip.glass .pane { background: rgba(124, 127, 123, 0.34); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+  .chip dl { position: absolute; left: 16px; right: 16px; top: calc(60% + 10px); margin: 0; display: flex; flex-direction: column; gap: 2px; }
+  .chip dt { font-size: 15px; font-weight: 500; }
+  .chip dd { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+  .chip dd.hex { font-family: var(--font-mono); font-size: 11px; color: var(--ink); }
+  .chip.glass dl { left: 10px; right: 10px; bottom: 10px; padding: 10px 12px 12px; border-radius: 12px; background: rgba(251, 251, 253, 0.92); }
+
+  .type { display: grid; grid-template-columns: 5fr 7fr; gap: 12px; margin-top: 12px; }
+  .spec { display: flex; align-items: center; gap: 28px; padding: 28px; border-radius: 20px; background: var(--panel); }
+  .aa { font: 300 clamp(96px, 11vw, 150px)/0.8 var(--ls); letter-spacing: -0.05em; }
+  .meta { display: flex; flex-direction: column; gap: 10px; }
+  .family { margin: 0; font: 500 24px/1.1 var(--ls); white-space: nowrap; }
+  .weights { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 17px/1.2 var(--ls); }
+  .usage { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 28px; border-radius: 20px; background: #0b0d0c; color: #fff; }
+  .usage .label { color: rgba(242, 242, 240, 0.5); }
+  .usage p { margin: 6px 0 0; font-family: var(--ls); }
+  .u-display { font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1.05; }
+  .u-caps { font-weight: 500; font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+  .u-body { font-weight: 400; font-size: 17px; color: rgba(255, 255, 255, 0.85); }
+
+  @media (max-width: 960px) {
+    .stats, .chips { grid-template-columns: repeat(2, 1fr); }
+    .stages { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
+    .palette, .type, .brand { grid-template-columns: 1fr; }
+    .marks { grid-template-rows: none; grid-template-columns: 1fr 1fr; min-height: 180px; }
+  }
+  @media (max-width: 720px) {
+    .hero { height: auto; padding: 72px 0 40px; }
+    .phones { height: 420px; gap: 10px; }
+    .phones img.outer { display: none; }
+    .top { grid-template-columns: 1fr; }
+    .curve { height: 180px; }
+    .mood { font-size: 11px; padding: 4px 8px 4px 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal], .stats .stat, .stages li, .mood { opacity: 1; translate: none; scale: none; transition: none; }
+    .phones img, .meridian, .chip.green .pane { animation: none; }
+    .curve .line { stroke-dashoffset: 0; transition: none; }
+    .gauge .fill { transition: none; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); count(e.target); }
+  }, { threshold: 0.25 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // research: the numbers count up once, easing out as they land
+  function count(el: Element) {
+    el.querySelectorAll<HTMLElement>('[data-n]').forEach((n) => {
+      const to = +n.dataset.n!;
+      if (reduced) { n.textContent = String(to); return; }
+      const start = performance.now(), dur = 1400;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / dur), e = 1 - (1 - t) ** 3;
+        n.textContent = String(Math.round(to * e));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+</script>
