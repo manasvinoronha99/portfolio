@@ -20,6 +20,7 @@ const sections = [
   { id: 'research', nav: 'Research' },
   { id: 'journey', nav: 'User journey' },
   { id: 'final', nav: 'Final design' },
+  { id: 'why', nav: 'Why it works' },
   { id: 'branding', nav: 'Branding' },
 ];
 
@@ -65,6 +66,22 @@ const flows = [
   { key: 'c', title: 'Exploring and friends', desc: 'Away from the camera: collections from friends, a friend’s profile and the conversation around a pin.' },
 ];
 const AN = `${A}/anim`;
+
+// why it works: each design decision answered against what the research found
+const why = [
+  { img: 'memories.webp', title: 'You have to be there',
+    found: 'The fight or flight response regulates after only 5 minutes in nature',
+    body: 'A friend’s memories only open at the place they were left. There is no way to see them from the couch, so every memory is a reason to be outside for a while.' },
+  { img: 'walk.webp', title: 'The camera looks out, not down',
+    found: 'Social media is leaving younger generations out of touch with the world around them',
+    body: 'The route is drawn on the real street and memories float in the real room. The phone becomes a window onto the world instead of a wall in front of it.' },
+  { img: 'b2-full.webp', title: 'Nothing is public by default',
+    found: 'Heavy social media use can increase problems like cyberbullying and low self esteem',
+    body: 'Every memory is left for chosen friends only. There is no public feed to perform for, just the people you picked.' },
+  { img: 'a1-full.webp', title: 'Built on habits teens already have',
+    found: 'One of the biggest ways to help is to regulate problematic social media use',
+    body: 'Sharing, notifications, maps and chat all work the way teens expect, so there is nothing new to learn and nothing to give up. The pull of the app just points outside now.' },
+];
 const pc = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 const tapAt = (t: [number, number] | null) => (t ? `${((t[0] / 393) * 100).toFixed(2)},${((t[1] / 852) * 100).toFixed(2)}` : undefined);
 
@@ -198,6 +215,24 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
             <p>{f.desc}</p>
           </figcaption>
         </figure>
+      ))}
+    </div>
+  </section>
+
+  <section id="why" class="sec">
+    <h2>Why it works</h2>
+    <p class="why-lede" data-reveal>LookUP doesn’t ask teens to give up social media. It changes where it happens.</p>
+    <div class="whys">
+      {why.map((w, k) => (
+        <article class:list={['why', { flip: k % 2 }]} data-reveal>
+          <div class="why-card"><div class="mini"><img src={`${A}/${w.img}`} alt="" loading="lazy" /></div></div>
+          <div class="why-text">
+            <span class="label">{String(k + 1).padStart(2, '0')}</span>
+            <h3>{w.title}</h3>
+            <p>{w.body}</p>
+            <p class="found"><span class="label">From the research</span>{w.found}</p>
+          </div>
+        </article>
       ))}
     </div>
   </section>
@@ -404,6 +439,21 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .flow h3 { margin: 0; font-size: clamp(20px, 1.8vw, 24px); font-weight: 500; letter-spacing: -0.01em; }
   .flow figcaption p { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: balance; }
 
+  /* why it works: one line, then each decision beside the screen it shows up on, alternating
+     sides, with the finding it answers underneath */
+  .why-lede { margin: 40px 0 24px; max-width: 20ch; font-size: clamp(32px, 4.2vw, 60px); line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+  .whys { display: flex; flex-direction: column; gap: 28px; }
+  .why { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .why.flip { grid-template-columns: 6fr 5fr; }
+  .why.flip .why-card { order: 2; }
+  .why-card { aspect-ratio: 1 / 0.92; border-radius: 24px; background: var(--panel); display: grid; place-items: center; container-type: size; }
+  .mini { height: 84cqh; aspect-ratio: 417 / 876; padding: 1.4cqh; border-radius: 9.6cqh; background: #141615; box-shadow: inset 0 0 0 1.5px #2c302e, 0 30px 50px -24px rgba(14, 17, 16, 0.55); }
+  .mini img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8.4cqh; }
+  .why-text { display: flex; flex-direction: column; gap: 14px; max-width: 46ch; }
+  .why-text h3 { margin: 0; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+  .why-text > p { margin: 0; font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+  .why-text .found { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 1.5; color: var(--muted); }
+
   /* branding: the lockup on the street it was made for, the marks, the palette, the type */
   .brand { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
   .logo { position: relative; margin: 0; min-height: 360px; border-radius: 20px; overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
@@ -459,6 +509,9 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   }
   @media (max-width: 720px) {
     .flows { grid-template-columns: 1fr; gap: 48px; }
+    .why { grid-template-columns: 1fr; }
+    .why.flip { grid-template-columns: 1fr; }
+    .why.flip .why-card { order: 0; }
     .field { grid-template-columns: 1fr; row-gap: 16px; }
     .field > * { grid-column: 1 !important; grid-row: auto !important; margin-top: 0 !important; rotate: none !important; }
     .statement { min-height: 80svh; }
