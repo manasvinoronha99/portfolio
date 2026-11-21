@@ -24,15 +24,6 @@ const sections = [
   { id: 'branding', nav: 'Branding' },
 ];
 
-// hero: five moments from the final design, the camera's AR view in the middle
-const hero = [
-  { img: 'find', alt: 'Onboarding: friends’ photos floating together' },
-  { img: 'walk', alt: 'The route drawn on the street, leading to the coffee shop' },
-  { img: 'memories', alt: 'Friends’ photos floating in the coffee shop' },
-  { img: 'place', alt: 'A photo hovering over the sand before it is placed' },
-  { img: 'explore', alt: 'Explore: collections from friends' },
-];
-
 // research, in Manasvi's words; n is what counts up, unit sits beside it
 const stats = [
   { n: 95, unit: '%', h: 'Of teens use social media', c: '95% of teens use social media for more than five hours a day, this can be extremely detrimental to mental health and can increase problems like cyberbullying and low self esteem', ring: true },
@@ -98,12 +89,7 @@ const stripes = [
 
 <CaseLayout project={project} next={next} sections={sections}>
   <div slot="hero" class="hero">
-    <img class="hero-bg" src={`${A}/night.webp`} alt="" />
-    <div class="phones">
-      {hero.map((h, k) => (
-        <img src={`${A}/${h.img}.webp`} alt={h.alt} style={`--k:${k - 2}; --s:${1 - 0.12 * Math.abs(k - 2)}; --o:${1 - 0.18 * Math.abs(k - 2)}`} class:list={{ mid: k === 2, outer: Math.abs(k - 2) === 2 }} />
-      ))}
-    </div>
+    <img class="hero-shot" src={`${A}/hero-sky.webp`} alt="A hand holding a phone up to the sky, LookUP showing friends’ memories floating in a café" />
   </div>
 
   <section id="overview" class="sec intro">
@@ -319,11 +305,7 @@ const stripes = [
   /* hero: a band of the night street, blurred, with five screens from the final design */
   :global(header.hero.hero) { height: auto; min-height: 0; }
   .hero { --band: max(480px, 100svh - 150px); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
-  .hero-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) saturate(0.9) brightness(0.45); }
-  .phones { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); height: calc(var(--band) - 150px); padding-top: 40px; }
-  .phones img { height: calc(100% * var(--s)); width: auto; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55)); opacity: var(--o); animation: float 7s ease-in-out calc(var(--k) * -1.4s) infinite; }
-  .phones img.mid { opacity: 1; }
-  @keyframes float { 50% { translate: 0 -10px; } }
+  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
 
   /* overview: the facts down the left, problem and solution on the right */
   .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
@@ -552,14 +534,12 @@ const stripes = [
     .field { grid-template-columns: 1fr; row-gap: 16px; }
     .field > * { grid-column: 1 !important; grid-row: auto !important; margin-top: 0 !important; rotate: none !important; }
     .statement { min-height: 80svh; }
-    .hero { height: auto; padding: 72px 0 40px; }
-    .phones { height: 420px; gap: 10px; }
-    .phones img.outer { display: none; }
+    .hero { height: 70svh; }
     .top { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .stats .stat, .emo, .thought, .band path { opacity: 1; translate: none; scale: none; transition: none; }
-    .phones img, .meridian, .b-glass .bg, .nav i, .arcam, .arcam .route { animation: none; }
+    .meridian, .b-glass .bg, .nav i, .arcam, .arcam .route { animation: none; }
     .arcam .chv { animation: none; opacity: 1; }
     .gauge .fill { transition: none; }
     .drift { animation: none; }
