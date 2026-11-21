@@ -7,6 +7,7 @@
 import '@fontsource-variable/league-spartan';
 import CaseLayout from '../../components/CaseLayout.astro';
 import { PROJECTS } from '../../data/projects';
+import { FLOWS } from '../../components/lookup/flows';
 
 const live = PROJECTS.filter((p) => p.status === 'live');
 const i = live.findIndex((p) => p.slug === 'lookup');
@@ -55,20 +56,19 @@ const curve = pts.reduce((d, [x, y], k) => {
   return `${d} C${px + 110} ${py} ${x - 110} ${y} ${x} ${y}`;
 }, '') + ` L1000 ${pts[pts.length - 1][1]}`;
 
-// final design: the four flows from the V5 Figma page, each played through in a phone. Per
-// screen: the export, and where the finger taps to move on (393 × 852 points; none = it moves
-// on by itself, like the walk to the shop)
-type Shot = [string, [number, number] | null];
-const flows: { title: string; desc: string; shots: Shot[] }[] = [
-  { title: 'Getting started', desc: 'Open the app, learn what it does in three screens, and sign in.',
-    shots: [['g1', null], ['g2', [197, 765]], ['g3', [197, 765]], ['g4', [197, 765]], ['g5', [197, 579]]] },
-  { title: 'Finding a friend’s memory', desc: 'A friend leaves photos at a coffee shop. The camera walks you there, and the memories appear where they were taken.',
-    shots: [['a1', [335, 706]], ['a2', [197, 792]], ['a3', null], ['a4', null], ['a5', [273, 346]], ['a6', null]] },
-  { title: 'Leaving a memory', desc: 'Take a photo at the beach, add a note, choose who can find it, and place it on the sand.',
-    shots: [['b1', [197, 764]], ['b2', [276, 783]], ['b3', [197, 792]], ['b4', null]] },
-  { title: 'Exploring and friends', desc: 'Away from the camera: collections from friends, a friend’s profile and the conversation around a pin.',
-    shots: [['c1', [337, 284]], ['c2', null], ['c3', [351, 376]], ['c4', null]] },
+// final design: the four flows from the V5 Figma page, each played in a phone. Every screen is
+// rebuilt from a still base and its moving parts (see components/lookup/flows.ts), which
+// animate in as the screen arrives: the route drawing up the street, memories appearing in
+// the room, the note typing itself. Then a fingertip taps where you would and the next
+// screen slides in
+const flows = [
+  { key: 'g', title: 'Getting started', desc: 'Open the app, learn what it does in three screens, and sign in.' },
+  { key: 'a', title: 'Finding a friend’s memory', desc: 'A friend leaves photos at a coffee shop. The camera walks you there, and the memories appear where they were taken.' },
+  { key: 'b', title: 'Leaving a memory', desc: 'Take a photo at the beach, add a note, choose who can find it, and place it on the sand.' },
+  { key: 'c', title: 'Exploring and friends', desc: 'Away from the camera: collections from friends, a friend’s profile and the conversation around a pin.' },
 ];
+const AN = `${A}/anim`;
+const pc = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 const tapAt = (t: [number, number] | null) => (t ? `${((t[0] / 393) * 100).toFixed(2)},${((t[1] / 852) * 100).toFixed(2)}` : undefined);
 
 // the palette from the Figma colour board: green only for the AR layer, everything else neutral
@@ -172,8 +172,20 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
           <div class="flow-card">
             <div class="phone">
               <div class="screen">
-                {f.shots.map(([img, tap], j) => (
-                  <img src={`${A}/flows/${img}.webp`} alt={j === 0 ? f.title : ''} loading="lazy" data-tap={tapAt(tap)} class:list={{ on: j === 0 }} />
+                {FLOWS[f.key].map((sc, j) => (
+                  <div class:list={['scr', { on: j === 0 }]} data-tap={tapAt(sc.tap)} data-hold={sc.hold} data-press={sc.press ?? undefined}>
+                    <img class="base" src={`${AN}/${sc.k}-base.webp`} alt={j === 0 ? f.title : ''} loading="lazy" />
+                    {sc.layers.map((l, i) => (
+                      <div class={`ly a-${l.a} k${i}`} style={`--d:${l.d}s; transform-origin:${pc(l.c[0], 393)} ${pc(l.c[1], 852)}`}>
+                        <div class="in">
+                          {l.g.map(([cx, cy, w, h, rot, r, b]) => (
+                            <span class="gl" style={`left:${pc(cx - w / 2, 393)}; top:${pc(cy - h / 2, 852)}; width:${pc(w, 393)}; height:${pc(h, 852)}; rotate:${-rot}deg; border-radius:${r >= 9999 ? '50%' : `calc(${r} * var(--u))`}; --b:${b / 2}`} />
+                          ))}
+                          <img src={`${AN}/${sc.k}-${i}.webp`} alt="" loading="lazy" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ))}
                 <span class="touch" aria-hidden="true" />
                 <span class="ripple" aria-hidden="true" />
@@ -327,10 +339,44 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .flow { margin: 0; display: flex; flex-direction: column; gap: 24px; }
   .flow-card { aspect-ratio: 1 / 1.04; border-radius: 24px; background: var(--panel); display: grid; place-items: center; container-type: size; }
   .phone { position: relative; height: 84cqh; aspect-ratio: 417 / 876; padding: 1.4cqh; border-radius: 9.6cqh; background: #141615; box-shadow: inset 0 0 0 1.5px #2c302e, 0 30px 50px -24px rgba(14, 17, 16, 0.55); }
-  .screen { position: relative; height: 100%; border-radius: 8.4cqh; overflow: hidden; background: #0b0d0c; isolation: isolate; }
-  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; translate: 10% 0; transition: opacity 0.45s ease, translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .screen img.on { opacity: 1; translate: 0 0; z-index: 1; }
-  .screen img.out { opacity: 0; translate: -6% 0; }
+  .screen { position: relative; height: 100%; border-radius: 8.4cqh; overflow: hidden; background: #0b0d0c; isolation: isolate; container-type: inline-size; --u: calc(100cqw / 393); }
+  /* one screen: the base, and its moving parts on top. Only the screen showing animates; its
+     parts replay each time it comes round */
+  .scr { position: absolute; inset: 0; opacity: 0; translate: 10% 0; transition: opacity 0.45s ease, translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .scr.on { opacity: 1; translate: 0 0; z-index: 1; }
+  .scr.out { opacity: 0; translate: -6% 0; }
+  .scr img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ly, .ly .in { position: absolute; inset: 0; }
+  .gl { position: absolute; backdrop-filter: blur(calc(var(--b) * var(--u))); -webkit-backdrop-filter: blur(calc(var(--b) * var(--u))); }
+  /* entrances: the layer moves, its glass and image fade, so the blur behind the glass holds */
+  .scr:not(.on):not(.out) .ly .in > * { opacity: 0; }
+  .scr.on .ly { animation: var(--in, none) var(--t, 0.7s) cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both; }
+  .scr.on .ly .in > * { animation: lyfade var(--ft, 0.5s) ease var(--d) both; }
+  @keyframes lyfade { from { opacity: 0; } }
+  .a-up { --in: ly-up; } @keyframes ly-up { from { translate: 0 calc(28 * var(--u)); } }
+  .a-down { --in: ly-down; } @keyframes ly-down { from { translate: 0 calc(-24 * var(--u)); } }
+  .a-slideL { --in: ly-slide; --t: 0.8s; } @keyframes ly-slide { from { translate: calc(60 * var(--u)) 0; } }
+  .a-fade { --in: none; --ft: 0.7s; }
+  .a-pop, .a-popf, .a-beacon, .a-ring { --in: ly-pop; --t: 0.65s; } @keyframes ly-pop { 0% { scale: 0.55; } 65% { scale: 1.05; } 100% { scale: 1; } }
+  .a-zoom { --in: ly-zoom; --t: 0.9s; } @keyframes ly-zoom { from { scale: 1.06; } }
+  .a-drop, .a-hover { --in: ly-drop; --t: 0.9s; } @keyframes ly-drop { from { translate: 0 calc(-36 * var(--u)); } }
+  /* drawn in: the route from the near end up the street, stems along their length, text as if typed */
+  .scr.on .a-route { animation: ly-route 1.2s cubic-bezier(0.45, 0, 0.2, 1) var(--d) both; } @keyframes ly-route { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .scr.on .a-growUp { animation: ly-route 0.5s ease-out var(--d) both; }
+  .scr.on .a-growDown { animation: ly-grow 0.5s ease-out var(--d) both; } @keyframes ly-grow { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .scr.on .a-type { animation: ly-type 1s steps(24, end) var(--d) both; } @keyframes ly-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .scr.on .a-scan { animation: ly-type 1.5s cubic-bezier(0.45, 0, 0.55, 1) var(--d) both; }
+  .scr.on .a-route .in > *, .scr.on .a-growUp .in > *, .scr.on .a-growDown .in > *, .scr.on .a-type .in > *, .scr.on .a-scan .in > * { animation: none; }
+  /* what keeps moving once it has arrived */
+  .scr.on .a-popf .in, .scr.on .a-hover .in { animation: ly-bob 4.2s ease-in-out calc(var(--d) + 0.7s) infinite; } @keyframes ly-bob { 50% { translate: 0 calc(-5 * var(--u)); } }
+  .scr.on .a-chev .in { animation: ly-chev 1.4s ease-in-out var(--d) infinite both; } @keyframes ly-chev { 0%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
+  .scr.on .a-chev .in > * { animation: none; }
+  .scr.on .a-beacon .in, .scr.on .a-pulse .in, .scr.on .a-ring .in { transform-origin: inherit; animation: ly-pulse 2s ease-in-out calc(var(--d) + 0.6s) infinite; } @keyframes ly-pulse { 50% { scale: 1.08; opacity: 0.75; } }
+  .a-pulse { --in: ly-pop; }
+  /* after the tap: the shutter flashes; the photo settles onto the ring */
+  .scr.flash::after { content: ''; position: absolute; inset: 0; z-index: 5; background: #fff; animation: flash 0.5s ease-out both; } @keyframes flash { from { opacity: 0.9; } to { opacity: 0; } }
+  .scr.settle .k0 { animation: settle 0.6s cubic-bezier(0.45, 0, 0.2, 1) both !important; } @keyframes settle { to { translate: calc(8 * var(--u)) calc(110 * var(--u)); scale: 0.35; opacity: 0; } }
+  .scr.settle .k1 { opacity: 0; transition: opacity 0.3s; }
   .island { position: absolute; top: 3.2cqh; left: 50%; translate: -50% 0; width: 28%; height: 3.6cqh; border-radius: 99px; background: #000; z-index: 3; }
   .screen .touch, .screen .ripple { position: absolute; z-index: 2; left: var(--x, 70%); top: var(--y, 115%); width: 12%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
   .screen .touch { background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65), 0 6px 18px rgba(0, 0, 0, 0.4); opacity: 0; transition: left 0.9s cubic-bezier(0.45, 0, 0.2, 1), top 0.9s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.35s ease, scale 0.15s ease; }
@@ -411,7 +457,8 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     .phones img, .meridian, .chip.green .pane { animation: none; }
     .curve .line { stroke-dashoffset: 0; transition: none; }
     .gauge .fill { transition: none; }
-    .screen img { transition: none; }
+    .scr { transition: none; }
+    .scr .ly, .scr .ly .in, .scr .ly .in > * { animation: none !important; }
   }
 </style>
 
@@ -422,9 +469,10 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   }, { threshold: 0.25 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-  // final design: each phone plays its flow while it's on screen. A screen holds, then the
-  // fingertip glides in and taps where you would and the next screen slides in; screens
-  // without a tap move on by themselves. At the end it rests and starts again
+  // final design: each phone plays its flow while it's on screen. A screen arrives and its parts
+  // animate in; it plays for its hold, then the fingertip taps where you would (with a flash or
+  // a settle where the tap does something visible) and the next screen slides in. At the end
+  // it rests and starts again
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const showing = new WeakSet<Element>();
   const seen = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? showing.add(e.target) : showing.delete(e.target))), { threshold: 0.35 });
@@ -432,14 +480,22 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   document.querySelectorAll<HTMLElement>('[data-flow]').forEach(async (fig) => {
     seen.observe(fig);
     if (reduced) return;
-    const imgs = [...fig.querySelectorAll<HTMLElement>('.screen img')];
+    const scrs = [...fig.querySelectorAll<HTMLElement>('.scr')];
     const touch = fig.querySelector<HTMLElement>('.touch')!, ripple = fig.querySelector<HTMLElement>('.ripple')!;
     const put = (el: HTMLElement, x: string, y: string) => { el.style.setProperty('--x', `${x}%`); el.style.setProperty('--y', `${y}%`); };
-    const go = (j: number) => imgs.forEach((im, n) => { im.classList.toggle('on', n === j); im.classList.toggle('out', n === j - 1); if (n !== j && n !== j - 1) im.classList.remove('out'); });
+    const go = (j: number) => scrs.forEach((sc, n) => {
+      sc.classList.remove('flash', 'settle');
+      sc.classList.toggle('on', n === j);
+      sc.classList.toggle('out', n === j - 1);
+    });
+    // start fresh the first time it's seen, so the first screen's parts play in view
+    await visible(fig);
+    scrs[0].classList.remove('on'); void scrs[0].offsetWidth; scrs[0].classList.add('on');
     for (let j = 0; ; ) {
+      const sc = scrs[j];
+      await wait(+sc.dataset.hold! || 2400);
       await visible(fig);
-      await wait(j === 0 ? 1800 : 2300);
-      const tap = imgs[j].dataset.tap;
+      const tap = sc.dataset.tap;
       if (tap) {
         const [x, y] = tap.split(',');
         touch.style.transition = 'none'; put(touch, '72', '112'); void touch.offsetWidth; touch.style.transition = '';
@@ -447,12 +503,13 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
         await wait(1000);
         touch.classList.add('press');
         put(ripple, x, y); ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
+        if (sc.dataset.press) sc.classList.add(sc.dataset.press);
         await wait(170);
         touch.classList.remove('press');
-        await wait(160);
+        await wait(sc.dataset.press === 'settle' ? 650 : 220);
         touch.classList.remove('show');
       }
-      if (j === imgs.length - 1) { await wait(1800); imgs.forEach((im) => im.classList.remove('out')); j = 0; go(0); continue; }
+      if (j === scrs.length - 1) { await wait(1600); scrs.forEach((s) => s.classList.remove('out')); j = 0; go(0); continue; }
       j += 1; go(j);
     }
   });
