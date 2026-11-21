@@ -19,7 +19,7 @@ const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
 const start = 1;
 // tiles whose cover is the case study's hero photo: opening one grows the photo into the hero
 const covers: Record<string, { src: string; vt: string; pos: string }> = {
-  lookup: { src: '/work/lookup/hero-float-wide.webp', vt: 'lu-hero', pos: '80% 30%' },
+  lookup: { src: '/work/lookup/hero-float-wide.webp', vt: 'lu-hero', pos: '50% 40%' },
   'vehicle-assistant': { src: '/work/vehicle-assistant/hero-cabin.webp', vt: 'ev9-hero', pos: '60% 50%' },
 };
 const pad = (n: number) => String(n).padStart(2, '0');
