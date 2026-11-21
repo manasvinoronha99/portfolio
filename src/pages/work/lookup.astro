@@ -92,10 +92,9 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     <h1>LookUP</h1>
     <div class="top">
       <dl class="facts">
-        <div><dt>Role</dt><dd class="todo">[role]</dd></div>
-        <div><dt>Timeline</dt><dd>October to December 2024</dd></div>
-        <div><dt>Team</dt><dd class="todo">[team]</dd></div>
-        <div><dt>Tools</dt><dd class="todo">[tools]</dd></div>
+        <div><dt>Role</dt><dd>UX Research + Design</dd></div>
+        <div><dt>Timeline</dt><dd>October - December 2024</dd></div>
+        <div><dt>Tools</dt><dd>Figma</dd></div>
         <div><dt>Type</dt><dd>Mobile app · AR concept</dd></div>
       </dl>
       <div class="pair">
@@ -120,7 +119,7 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     </div>
     <!-- the findings, scattered and drifting rather than in a row; each arrives on its own -->
     <div class="field">
-      <p class="intro" data-reveal>The huge increase in short-form media consumption across social media platforms is having significant impacts on the mental and physical health of adolescents. The diagnoses of chronic and mental health disorders is becoming more prevalent in younger children, and one of the biggest ways to fix this is to regulate problematic social media use for the younger generations.</p>
+      <p class="field-intro" data-reveal>The huge increase in short-form media consumption across social media platforms is having significant impacts on the mental and physical health of adolescents. The diagnoses of chronic and mental health disorders is becoming more prevalent in younger children, and one of the biggest ways to fix this is to regulate problematic social media use for the younger generations.</p>
       {stats.map((s, k) => (
         <article class:list={['stat', `s${k}`, { ring: s.ring }]} data-reveal style={`--k:${k}`}>
           <div class="drift">
@@ -304,7 +303,7 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .statement.in { transition-duration: 1.2s; }
 
   .field { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; row-gap: 0; align-items: start; }
-  .intro { grid-column: 1 / 6; grid-row: 1; margin: 40px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+  .field-intro { grid-column: 1 / 6; grid-row: 1; margin: 40px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
   .stat { position: relative; }
   .s0 { grid-column: 7 / 12; grid-row: 1; margin-top: 0; rotate: 1.2deg; }
   .s0, .s1, .s2, .s3 { z-index: 1; }
