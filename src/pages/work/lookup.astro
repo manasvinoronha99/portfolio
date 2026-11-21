@@ -251,7 +251,11 @@ const stripes = [
         <div class="cutw"><span class="bgl" /><img src={`${A}/brand/notif.webp`} alt="A frosted glass notification over a sunset photo" /></div>
       </figure>
       <figure class="b b-ar" data-reveal>
-        <img class="bg" src={`${A}/walk.webp`} alt="The green AR route on the street" />
+        <div class="arcam" role="img" aria-label="The green AR route drawing itself up the street">
+          <img src={`${AN}/a3-base.webp`} alt="" />
+          <img class="route" src={`${AN}/a3-1.webp`} alt="" />
+          {[2, 3, 4, 5].map((i, k) => <img class="chv" src={`${AN}/a3-${i}.webp`} alt="" style={`--k:${k}`} />)}
+        </div>
       </figure>
       <figure class="b b-icons" data-reveal>
         <img class="bg" src={`${A}/night.webp`} alt="" />
@@ -469,7 +473,7 @@ const stripes = [
   .b-icons { grid-column: 4 / 8; grid-row: 2; }
   .b-people { grid-column: 8 / 13; grid-row: 2; }
   .b-colour { grid-column: 1 / 8; grid-row: 3; display: flex; align-items: stretch; gap: 0; background: transparent; }
-  .b-type { grid-column: 8 / 13; grid-row: 3; background: #fff; place-items: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 2vw, 28px); }
+  .b-type { grid-column: 8 / 13; grid-row: 3; background: var(--ink2); place-items: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 2vw, 28px); }
 
   .globe { stroke: var(--green); stroke-width: 1.3; fill: none; filter: drop-shadow(0 0 14px rgba(140, 255, 0, 0.35)); }
   .meridian { transform-origin: 18px 18px; animation: turn 6s linear infinite; }
@@ -485,7 +489,13 @@ const stripes = [
   .bgl { position: absolute; left: 5.09%; top: 21.05%; width: 89.82%; height: 57.89%; border-radius: 6.1cqw; backdrop-filter: blur(10cqw); -webkit-backdrop-filter: blur(10cqw); }
   .b-glass .bg { animation: kb 16s ease-in-out infinite alternate; }
   @keyframes kb { from { transform: scale(1.04); } to { transform: scale(1.14) translate(-2%, -1%); } }
-  .b-ar .bg { object-position: 50% 80%; }
+  .arcam { position: absolute; left: 0; right: 0; bottom: -3%; aspect-ratio: 393 / 852; animation: sway 10s ease-in-out infinite alternate; }
+  .arcam img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @keyframes sway { from { transform: scale(1.02) translate(0.6%, 0); } to { transform: scale(1.06) translate(-0.8%, -0.4%); } }
+  .arcam .route { animation: route 6s cubic-bezier(0.3, 0.6, 0.2, 1) infinite; }
+  @keyframes route { 0% { clip-path: inset(100% 0 0 0); opacity: 1; } 30%, 86% { clip-path: inset(0 0 0 0); opacity: 1; } 96%, 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+  .arcam .chv { opacity: 0; animation: chv 6s ease infinite; animation-delay: calc(var(--k) * 0.18s); }
+  @keyframes chv { 0%, 30% { opacity: 0; translate: 0 6px; } 36% { opacity: 1; translate: 0 0; } 50% { opacity: 0.45; } 62% { opacity: 1; } 74% { opacity: 0.45; } 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
   .b-people .bg { object-position: 50% 70%; filter: brightness(0.85); }
   .b-people .cutw { width: min(70%, 330px); }
 
@@ -520,11 +530,11 @@ const stripes = [
   .b-colour:has(.stripe:not(.green):hover) .stripe.green dl, .b-colour:has(.stripe:not(.green):focus-visible) .stripe.green dl { opacity: 0; transition-delay: 0s; }
   .b-colour:has(.stripe:not(.green):hover) .stripe.green .hex, .b-colour:has(.stripe:not(.green):focus-visible) .stripe.green .hex { opacity: 1; }
 
-  .b-type .aa { font: 300 clamp(72px, 8vw, 132px)/0.85 var(--ls); letter-spacing: -0.04em; color: var(--ink2); }
-  .tmeta { display: flex; flex-direction: column; gap: 10px; color: var(--ink2); }
+  .b-type .aa { font: 300 clamp(72px, 8vw, 132px)/0.85 var(--ls); letter-spacing: -0.04em; color: #fff; }
+  .tmeta { display: flex; flex-direction: column; gap: 10px; color: #fff; }
   .family { font: 600 clamp(18px, 1.6vw, 24px)/1.1 var(--ls); }
   .b-type .wts { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 15px/1.2 var(--ls); }
-  .abc { font: 400 12px/1.5 var(--ls); letter-spacing: 0.04em; color: var(--muted); overflow-wrap: anywhere; }
+  .abc { font: 400 12px/1.5 var(--ls); letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.55); overflow-wrap: anywhere; }
 
   @media (max-width: 960px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -549,7 +559,8 @@ const stripes = [
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal], .stats .stat, .emo, .thought, .band path { opacity: 1; translate: none; scale: none; transition: none; }
-    .phones img, .meridian, .b-glass .bg, .nav i { animation: none; }
+    .phones img, .meridian, .b-glass .bg, .nav i, .arcam, .arcam .route { animation: none; }
+    .arcam .chv { animation: none; opacity: 1; }
     .gauge .fill { transition: none; }
     .drift { animation: none; }
     .scr { transition: none; }
