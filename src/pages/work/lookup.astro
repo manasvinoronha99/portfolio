@@ -18,6 +18,7 @@ const sections = [
   { id: 'overview', nav: 'Overview' },
   { id: 'research', nav: 'Research' },
   { id: 'journey', nav: 'User journey' },
+  { id: 'final', nav: 'Final design' },
   { id: 'branding', nav: 'Branding' },
 ];
 
@@ -53,6 +54,22 @@ const curve = pts.reduce((d, [x, y], k) => {
   const [px, py] = pts[k - 1];
   return `${d} C${px + 110} ${py} ${x - 110} ${y} ${x} ${y}`;
 }, '') + ` L1000 ${pts[pts.length - 1][1]}`;
+
+// final design: the four flows from the V5 Figma page, each played through in a phone. Per
+// screen: the export, and where the finger taps to move on (393 × 852 points; none = it moves
+// on by itself, like the walk to the shop)
+type Shot = [string, [number, number] | null];
+const flows: { title: string; desc: string; shots: Shot[] }[] = [
+  { title: 'Getting started', desc: 'Open the app, learn what it does in three screens, and sign in.',
+    shots: [['g1', null], ['g2', [197, 765]], ['g3', [197, 765]], ['g4', [197, 765]], ['g5', [197, 579]]] },
+  { title: 'Finding a friend’s memory', desc: 'A friend leaves photos at a coffee shop. The camera walks you there, and the memories appear where they were taken.',
+    shots: [['a1', [335, 706]], ['a2', [197, 792]], ['a3', null], ['a4', null], ['a5', [273, 346]], ['a6', null]] },
+  { title: 'Leaving a memory', desc: 'Take a photo at the beach, add a note, choose who can find it, and place it on the sand.',
+    shots: [['b1', [197, 764]], ['b2', [276, 783]], ['b3', [197, 792]], ['b4', null]] },
+  { title: 'Exploring and friends', desc: 'Away from the camera: collections from friends, a friend’s profile and the conversation around a pin.',
+    shots: [['c1', [337, 284]], ['c2', null], ['c3', [351, 376]], ['c4', null]] },
+];
+const tapAt = (t: [number, number] | null) => (t ? `${((t[0] / 393) * 100).toFixed(2)},${((t[1] / 852) * 100).toFixed(2)}` : undefined);
 
 // the palette from the Figma colour board: green only for the AR layer, everything else neutral
 const colours = [
@@ -144,6 +161,32 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
           </li>
         ))}
       </ol>
+    </div>
+  </section>
+
+  <section id="final" class="sec">
+    <h2>Final design</h2>
+    <div class="flows">
+      {flows.map((f) => (
+        <figure class="flow" data-flow data-reveal>
+          <div class="flow-card">
+            <div class="phone">
+              <div class="screen">
+                {f.shots.map(([img, tap], j) => (
+                  <img src={`${A}/flows/${img}.webp`} alt={j === 0 ? f.title : ''} loading="lazy" data-tap={tapAt(tap)} class:list={{ on: j === 0 }} />
+                ))}
+                <span class="touch" aria-hidden="true" />
+                <span class="ripple" aria-hidden="true" />
+              </div>
+              <span class="island" aria-hidden="true" />
+            </div>
+          </div>
+          <figcaption>
+            <h3>{f.title}</h3>
+            <p>{f.desc}</p>
+          </figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 
@@ -279,6 +322,27 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .does { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
   .becomes { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 
+  /* final design: two by two, a grey card per flow with the flow playing in a phone */
+  .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 20px; }
+  .flow { margin: 0; display: flex; flex-direction: column; gap: 24px; }
+  .flow-card { aspect-ratio: 1 / 1.04; border-radius: 24px; background: var(--panel); display: grid; place-items: center; container-type: size; }
+  .phone { position: relative; height: 84cqh; aspect-ratio: 417 / 876; padding: 1.4cqh; border-radius: 9.6cqh; background: #141615; box-shadow: inset 0 0 0 1.5px #2c302e, 0 30px 50px -24px rgba(14, 17, 16, 0.55); }
+  .screen { position: relative; height: 100%; border-radius: 8.4cqh; overflow: hidden; background: #0b0d0c; isolation: isolate; }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; translate: 10% 0; transition: opacity 0.45s ease, translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .screen img.on { opacity: 1; translate: 0 0; z-index: 1; }
+  .screen img.out { opacity: 0; translate: -6% 0; }
+  .island { position: absolute; top: 3.2cqh; left: 50%; translate: -50% 0; width: 28%; height: 3.6cqh; border-radius: 99px; background: #000; z-index: 3; }
+  .screen .touch, .screen .ripple { position: absolute; z-index: 2; left: var(--x, 70%); top: var(--y, 115%); width: 12%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+  .screen .touch { background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65), 0 6px 18px rgba(0, 0, 0, 0.4); opacity: 0; transition: left 0.9s cubic-bezier(0.45, 0, 0.2, 1), top 0.9s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.35s ease, scale 0.15s ease; }
+  .screen .touch.show { opacity: 1; }
+  .screen .touch.press { scale: 0.8; background: rgba(255, 255, 255, 0.7); }
+  .screen .ripple { border: 1.5px solid rgba(255, 255, 255, 0.85); opacity: 0; }
+  .screen .ripple.go { animation: ripple 0.6s ease-out; }
+  @keyframes ripple { from { opacity: 0.9; scale: 0.6; } to { opacity: 0; scale: 2.2; } }
+  .flow figcaption { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 0 24px; }
+  .flow h3 { margin: 0; font-size: clamp(20px, 1.8vw, 24px); font-weight: 500; letter-spacing: -0.01em; }
+  .flow figcaption p { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: balance; }
+
   /* branding: the lockup on the street it was made for, the marks, the palette, the type */
   .brand { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
   .logo { position: relative; margin: 0; min-height: 360px; border-radius: 20px; overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
@@ -334,6 +398,7 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     .marks { grid-template-rows: none; grid-template-columns: 1fr 1fr; min-height: 180px; }
   }
   @media (max-width: 720px) {
+    .flows { grid-template-columns: 1fr; gap: 48px; }
     .hero { height: auto; padding: 72px 0 40px; }
     .phones { height: 420px; gap: 10px; }
     .phones img.outer { display: none; }
@@ -346,6 +411,7 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     .phones img, .meridian, .chip.green .pane { animation: none; }
     .curve .line { stroke-dashoffset: 0; transition: none; }
     .gauge .fill { transition: none; }
+    .screen img { transition: none; }
   }
 </style>
 
@@ -355,6 +421,41 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); count(e.target); }
   }, { threshold: 0.25 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // final design: each phone plays its flow while it's on screen. A screen holds, then the
+  // fingertip glides in and taps where you would and the next screen slides in; screens
+  // without a tap move on by themselves. At the end it rests and starts again
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const showing = new WeakSet<Element>();
+  const seen = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? showing.add(e.target) : showing.delete(e.target))), { threshold: 0.35 });
+  const visible = async (el: Element) => { while (!showing.has(el)) await wait(300); };
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach(async (fig) => {
+    seen.observe(fig);
+    if (reduced) return;
+    const imgs = [...fig.querySelectorAll<HTMLElement>('.screen img')];
+    const touch = fig.querySelector<HTMLElement>('.touch')!, ripple = fig.querySelector<HTMLElement>('.ripple')!;
+    const put = (el: HTMLElement, x: string, y: string) => { el.style.setProperty('--x', `${x}%`); el.style.setProperty('--y', `${y}%`); };
+    const go = (j: number) => imgs.forEach((im, n) => { im.classList.toggle('on', n === j); im.classList.toggle('out', n === j - 1); if (n !== j && n !== j - 1) im.classList.remove('out'); });
+    for (let j = 0; ; ) {
+      await visible(fig);
+      await wait(j === 0 ? 1800 : 2300);
+      const tap = imgs[j].dataset.tap;
+      if (tap) {
+        const [x, y] = tap.split(',');
+        touch.style.transition = 'none'; put(touch, '72', '112'); void touch.offsetWidth; touch.style.transition = '';
+        touch.classList.add('show'); put(touch, x, y);
+        await wait(1000);
+        touch.classList.add('press');
+        put(ripple, x, y); ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
+        await wait(170);
+        touch.classList.remove('press');
+        await wait(160);
+        touch.classList.remove('show');
+      }
+      if (j === imgs.length - 1) { await wait(1800); imgs.forEach((im) => im.classList.remove('out')); j = 0; go(0); continue; }
+      j += 1; go(j);
+    }
+  });
 
   // research: the numbers count up once, easing out as they land
   function count(el: Element) {
