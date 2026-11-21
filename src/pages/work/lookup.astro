@@ -49,11 +49,9 @@ const journey = [
   { k: 'Explore', e: '👀', y: 0.42, steps: ['Search for locations/pins/people', 'View photos and suggestions for places', 'View all existing pins'], t: 'Curiosity when exploring new locations and features of the app' },
   { k: 'AR', e: '😍', y: 0.12, steps: ['Scan surrounding area with AR feature', 'View pins/messages left by friends', 'Create pins/messages for others'], t: 'Feeling included and joyful when interacting with messages and pins left behind by their friends' },
 ];
-// dotted links between the emojis, across a 1000 × 100 band, stopping short of each face
-const links = journey.slice(1).map((s, k) => {
-  const a = journey[k], x1 = k * 200 + 100 + 34, x2 = (k + 1) * 200 + 100 - 34;
-  return `M${x1} ${a.y * 100} L${x2} ${s.y * 100}`;
-});
+// dotted links between the emojis, centre to centre across a 1000 × 100 band; each face sits
+// on a disc of the card's colour, so a line always meets it cleanly
+const links = journey.slice(1).map((s, k) => `M${k * 200 + 100} ${journey[k].y * 100} L${(k + 1) * 200 + 100} ${s.y * 100}`);
 
 // final design: the four flows from the V5 Figma page, each played in a phone. Every screen is
 // rebuilt from a still base and its moving parts (see components/lookup/flows.ts), which
@@ -332,19 +330,20 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   /* user journey: Manasvi's map as she laid it out, the pages across the top, the steps under
      each, then the emotions as faces on a line and the thoughts below them */
   .jmap-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
-  .jmap { min-width: 860px; display: grid; grid-template-columns: 112px repeat(5, 1fr); column-gap: 16px; row-gap: 28px; align-items: start; padding: 32px 28px 36px; border-radius: 24px; background: var(--panel); }
+  .jmap { min-width: 860px; display: grid; grid-template-columns: 112px repeat(5, 1fr); column-gap: 16px; row-gap: 24px; align-items: start; }
   .rowlabel { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 8px; }
-  .page { justify-self: center; padding: 8px 18px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--hair); font: 500 16px/1.2 var(--ls); }
-  .steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; }
+  .page { justify-self: center; font: 600 22px/1.2 var(--ls); color: var(--green); padding-top: 2px; }
+  .steps { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: #3c3f3e; }
   .steps li::marker { color: var(--muted); }
-  .band { grid-column: 2 / -1; position: relative; height: 150px; margin: 8px 0 -8px; }
+  .band { grid-column: 2 / -1; position: relative; height: 170px; margin: 12px 0 0; border-radius: 22px; background: var(--panel); }
   .band svg { position: absolute; inset: 22px 0; width: 100%; height: calc(100% - 44px); overflow: visible; }
   .band .base { stroke: rgba(17, 17, 20, 0.12); vector-effect: non-scaling-stroke; }
-  .band path { fill: none; stroke: #59b300; stroke-width: 2; stroke-dasharray: 0.012 0.012; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.5s ease; transition-delay: calc(0.35s + var(--k) * 0.35s + 0.2s); }
+  .band path { fill: none; stroke: #59b300; stroke-width: 2; stroke-dasharray: 0.01 0.01; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.5s ease; transition-delay: calc(0.35s + var(--k) * 0.35s + 0.2s); }
   .jmap.in .band path { opacity: 1; }
-  .emo { position: absolute; translate: -50% -50%; top: calc(22px + (100% - 44px) * var(--y)); font-size: clamp(34px, 3.6vw, 46px); line-height: 1; scale: 0.4; opacity: 0; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s ease; transition-delay: calc(0.35s + var(--k) * 0.35s); }
+  .emo::before { content: ''; position: absolute; z-index: -1; inset: -6px; border-radius: 50%; background: var(--panel); }
+  .emo { position: absolute; z-index: 1; translate: -50% -50%; top: calc(22px + (100% - 44px) * var(--y)); font-size: clamp(34px, 3.6vw, 46px); line-height: 1; scale: 0.4; opacity: 0; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s ease; transition-delay: calc(0.35s + var(--k) * 0.35s); }
   .jmap.in .emo { scale: 1; opacity: 1; }
-  .thought { margin: 0; text-align: center; font-size: 14px; line-height: 1.45; text-wrap: balance; opacity: 0; translate: 0 8px; transition: opacity 0.5s ease, translate 0.5s ease; transition-delay: calc(0.5s + var(--k) * 0.35s); }
+  .thought { margin: 0; text-align: center; font-size: 13px; line-height: 1.45; color: #3c3f3e; text-wrap: balance; opacity: 0; translate: 0 8px; transition: opacity 0.5s ease, translate 0.5s ease; transition-delay: calc(0.5s + var(--k) * 0.35s); }
   .jmap.in .thought { opacity: 1; translate: 0 0; }
 
   /* final design: two by two, a grey card per flow with the flow playing in a phone */
