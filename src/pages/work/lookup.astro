@@ -118,8 +118,8 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     <h2>Research</h2>
     <!-- one hard fact, alone on the screen, before the findings below -->
     <div class="statement" data-reveal>
-      <p>Nearly half of teens say they’re online almost constantly.</p>
-      <span class="label">Pew Research Center, 2024</span>
+      <p>“A teen’s phone asks for their attention 237 times a day.”</p>
+      <span class="label">Common Sense Media, 2023</span>
     </div>
     <!-- the findings, scattered and drifting rather than in a row; each arrives on its own -->
     <div class="field">
@@ -307,7 +307,7 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   /* research: a statement first, then the findings scattered below it, each drifting on its
      own rhythm */
   .statement { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 28px; margin-top: -24px; }
-  .statement p { margin: 0; max-width: 16ch; font-size: clamp(44px, 6.4vw, 96px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 400; text-wrap: balance; }
+  .statement p { margin: 0; max-width: 17ch; font-size: clamp(44px, 6.4vw, 96px); text-indent: -0.42em; line-height: 1.02; letter-spacing: -0.04em; font-weight: 400; text-wrap: balance; }
   .statement.in { transition-duration: 1.2s; }
 
   .field { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; row-gap: 0; align-items: start; }
