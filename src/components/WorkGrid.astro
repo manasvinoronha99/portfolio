@@ -17,6 +17,11 @@ const COLS = 3;
 const order = ['camera-ai', 'miffy', 'lookup', 'swarm', 'vehicle-assistant', 'zephyr'];
 const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
 const start = 1;
+// tiles whose cover is the case study's hero photo: opening one grows the photo into the hero
+const covers: Record<string, { src: string; vt: string; pos: string }> = {
+  lookup: { src: '/work/lookup/hero-sky-wide.webp', vt: 'lu-hero', pos: '50% 60%' },
+  'vehicle-assistant': { src: '/work/vehicle-assistant/hero-cabin.webp', vt: 'ev9-hero', pos: '60% 50%' },
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -29,7 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         return (
           <li>
             <Tag
-              class:list={['tile', { soon: !live, 'cam-tile': p.slug === 'camera-ai', 'lu-tile': p.slug === 'lookup' }]}
+              class:list={['tile', { soon: !live, 'cam-tile': p.slug === 'camera-ai', 'photo-tile': !!covers[p.slug] }]}
               href={live ? `/work/${p.slug}` : undefined}
               tabindex={live ? undefined : 0}
               data-i={i}
@@ -39,8 +44,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
             >
               {p.slug === 'camera-ai' ? (
                 <img class="cam" src="/work/camera-ai/camera-front.webp" alt="" />
-              ) : p.slug === 'lookup' ? (
-                <img class="lu" src="/work/lookup/hero-sky-wide.webp" alt="" />
+              ) : covers[p.slug] ? (
+                <img class="photo" src={covers[p.slug].src} alt="" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos}`} />
               ) : (
                 <span class="name">{p.title}</span>
               )}
@@ -150,10 +155,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .cam { width: 48%; view-transition-name: cam-photo; }
   .tile.cam-tile.leaving .chips { transition: none; opacity: 0; }
 
-  /* LookUP: the hero photo itself, so opening the tile grows it into the case study's hero */
-  .lu-tile { overflow: hidden; }
-  .lu { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; border-radius: inherit; view-transition-name: lu-hero; }
-  .tile.lu-tile.leaving .chips { transition: none; opacity: 0; }
+  /* LookUP and the EV9: the hero photo itself, so opening the tile grows it into the hero */
+  .photo-tile { overflow: hidden; }
+  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+  .tile.photo-tile.leaving .chips { transition: none; opacity: 0; }
 
   .chips {
     position: absolute;
@@ -206,8 +211,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* coming back from the case study, the app window shrinks into its tile */
   ::view-transition-group(cam-window), ::view-transition-group(cam-photo) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
   ::view-transition-old(cam-window), ::view-transition-new(cam-window) { animation-duration: 0.8s; height: 100%; object-fit: cover; }
-  ::view-transition-group(lu-hero) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
-  ::view-transition-old(lu-hero), ::view-transition-new(lu-hero) { animation-duration: 0.8s; height: 100%; object-fit: cover; }
+  ::view-transition-group(lu-hero), ::view-transition-group(ev9-hero) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+  ::view-transition-old(lu-hero), ::view-transition-new(lu-hero), ::view-transition-old(ev9-hero), ::view-transition-new(ev9-hero) { animation-duration: 0.8s; height: 100%; object-fit: cover; }
 </style>
 
 <script>
@@ -340,8 +345,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   // the chips sit out the page transition so they don't stretch with the tile: dropped before
   // opening Camera AI, and faded back in once the window has shrunk back into its tile
-  // (Camera AI and LookUP, the two tiles that morph into their case study's hero)
-  stage.querySelectorAll<HTMLElement>('.cam-tile, .lu-tile').forEach((t) => {
+  // (Camera AI and the photo tiles, the ones that morph into their case study's hero)
+  stage.querySelectorAll<HTMLElement>('.cam-tile, .photo-tile').forEach((t) => {
     t.addEventListener('click', (e) => {
       if (t.getAttribute('aria-current') === 'true' && !(e.metaKey || e.ctrlKey || e.shiftKey)) t.classList.add('leaving');
     });
