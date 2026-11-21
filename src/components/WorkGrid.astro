@@ -18,8 +18,8 @@ const order = ['camera-ai', 'miffy', 'lookup', 'swarm', 'vehicle-assistant', 'ze
 const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
 const start = 1;
 // tiles whose cover is the case study's hero photo: opening one grows the photo into the hero
-const covers: Record<string, { src: string; vt: string; pos: string }> = {
-  lookup: { src: '/work/lookup/hero-float-wide.webp', vt: 'lu-hero', pos: '50% 40%' },
+const covers: Record<string, { src: string; vt: string; pos: string; zoom?: number }> = {
+  lookup: { src: '/work/lookup/hero-float-wide.webp', vt: 'lu-hero', pos: '50% 100%', zoom: 1.13 },
   'vehicle-assistant': { src: '/work/vehicle-assistant/hero-cabin.webp', vt: 'ev9-hero', pos: '60% 50%' },
 };
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -45,7 +45,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               {p.slug === 'camera-ai' ? (
                 <img class="cam" src="/work/camera-ai/camera-front.webp" alt="" />
               ) : covers[p.slug] ? (
-                <img class="photo" src={covers[p.slug].src} alt="" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos}`} />
+                <img class="photo" src={covers[p.slug].src} alt="" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos};scale:${covers[p.slug].zoom ?? 1};transform-origin:${covers[p.slug].pos}`} />
               ) : (
                 <span class="name">{p.title}</span>
               )}
