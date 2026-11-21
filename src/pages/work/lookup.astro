@@ -89,6 +89,7 @@ const stripes = [
 
 <CaseLayout project={project} next={next} sections={sections}>
   <div slot="hero" class="hero">
+    <img class="hero-sky" src={`${A}/hero-sky.webp`} alt="" />
     <img class="hero-shot" src={`${A}/hero-sky.webp`} alt="A hand holding a phone up to the sky, LookUP showing friends’ memories floating in a café" />
   </div>
 
@@ -305,7 +306,11 @@ const stripes = [
   /* hero: a band of the night street, blurred, with five screens from the final design */
   :global(header.hero.hero) { height: auto; min-height: 0; }
   .hero { --band: max(480px, 100svh - 150px); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
-  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
+  /* the whole square render, hand and all, centred; the same sky blurred and stretched behind it
+     fills the sides, and the render's edges fade into it so there is no seam */
+  .hero:has(.hero-shot) { background: #1d6fc6; }
+  .hero-sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(40px) saturate(1.05); scale: 1.15; }
+  .hero-shot { position: absolute; left: 50%; top: 0; height: 100%; width: auto; aspect-ratio: 1; translate: -50% 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 
   /* overview: the facts down the left, problem and solution on the right */
   .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
@@ -534,7 +539,8 @@ const stripes = [
     .field { grid-template-columns: 1fr; row-gap: 16px; }
     .field > * { grid-column: 1 !important; grid-row: auto !important; margin-top: 0 !important; rotate: none !important; }
     .statement { min-height: 80svh; }
-    .hero { height: 70svh; }
+    .hero { height: auto; aspect-ratio: 1; }
+    .hero-shot { -webkit-mask-image: none; mask-image: none; }
     .top { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
