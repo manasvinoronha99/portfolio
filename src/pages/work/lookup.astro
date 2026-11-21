@@ -307,7 +307,8 @@ const stripes = [
 
   /* hero: a band of the night street, blurred, with five screens from the final design */
   :global(header.hero.hero) { height: auto; min-height: 0; }
-  .hero { --band: max(480px, 100svh - 150px); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
+  /* never taller than the photo's own shape, so a narrower window doesn't crop the wrist off the side */
+  .hero { --band: min(max(480px, 100svh - 150px), 100vw * 2040 / 3917); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
   /* the plain-wall render: the notification, the Neil's card and the new memory pin lift up off
      the screen in its perspective, leaving the map beneath (composited from the final screens;
      the wall is carried out to both sides) */
