@@ -327,6 +327,10 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .stat.in .gauge .fill { stroke-dashoffset: calc(327 * (1 - var(--p))); }
   .field [data-reveal] { translate: 0 40px; transition-duration: 1s; }
 
+  /* the research ends on a lot of air; the journey gets the same room before it starts */
+  #journey { padding-top: 220px; }
+  #journey::before { margin-bottom: 56px; }
+
   /* user journey: Manasvi's map as she laid it out, the pages across the top, the steps under
      each, then the emotions as faces on a line and the thoughts below them */
   .jmap-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
