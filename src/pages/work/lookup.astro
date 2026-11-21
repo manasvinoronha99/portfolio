@@ -67,13 +67,6 @@ const flows = [
 ];
 const AN = `${A}/anim`;
 
-// the bento between final design and why it works: pieces of the UI cut from their layers, set
-// over the photos the app is about. Glass rects are % of each cut, [x, y, w, h, radius, blur]
-const B = `${A}/bento`;
-const cut = {"notif": {"w": 393, "h": 114.0, "g": [[5.089058524173027, 21.052631578947366, 89.82188295165395, 57.89473684210527, 24, 40]]}, "nightcard": {"w": 385.0, "h": 228.0, "g": []}, "chips": {"w": 305.5, "h": 114.0, "g": []} };
-const glass = (name: string) => cut[name as keyof typeof cut].g.map(([x, y, w, h, r, b]) =>
-  `left:${x}%;top:${y}%;width:${w}%;height:${h}%;border-radius:${(r / cut[name as keyof typeof cut].w) * 100}cqw;--bb:${(b / cut[name as keyof typeof cut].w) * 100}cqw`);
-
 // why it works: each design decision answered against what the research found
 const why = [
   { img: 'memories.webp', title: 'You have to be there',
@@ -225,32 +218,6 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
       ))}
     </div>
   </section>
-
-  <div id="bento" class="bento" aria-label="LookUP interface details">
-    <figure class="t t-friends" data-reveal>
-      <img class="photo" src={`${B}/friends.webp`} alt="Two friends on the beach at sunset" loading="lazy" />
-      <div class="cutw w-notif">{glass('notif').map((g) => <span class="bgl" style={g} />)}<img src={`${B}/notif.webp`} alt="Notification: new memories shared" loading="lazy" /></div>
-    </figure>
-    <figure class="t t-walk" data-reveal>
-      <img class="photo crop" src={`${A}/walk.webp`} alt="The AR route drawn up a tree-lined street" loading="lazy" />
-    </figure>
-    <figure class="t t-night" data-reveal>
-      <img class="photo dim" src={`${A}/night.webp`} alt="" loading="lazy" />
-      <div class="cutw w-nightcard"><img src={`${B}/nightcard.webp`} alt="Priya's Night walks collection" loading="lazy" /></div>
-    </figure>
-    <figure class="t t-park" data-reveal>
-      <img class="photo" src={`${B}/park.webp`} alt="A tree-lined park path" loading="lazy" />
-    </figure>
-    <figure class="t t-chips" data-reveal>
-      <img class="photo" src={`${A}/sunset.webp`} alt="" loading="lazy" />
-      <div class="cutw w-chips"><img src={`${B}/chips.webp`} alt="Choosing who can find a memory: Maya, Priya, Lena and Theo" loading="lazy" /></div>
-    </figure>
-    <figure class="t t-found" data-reveal>
-      <img class="photo still" src={`${B}/pinned.webp`} alt="A sunset memory pinned on the beach map, with Maya, Priya and Lena around it" loading="lazy" />
-      <span class="ping" aria-hidden="true" />
-      <small class="credit">© OpenStreetMap · OpenMapTiles · OpenFreeMap</small>
-    </figure>
-  </div>
 
   <section id="why" class="sec">
     <h2>Why it works</h2>
@@ -472,36 +439,6 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   .flow h3 { margin: 0; font-size: clamp(20px, 1.8vw, 24px); font-weight: 500; letter-spacing: -0.01em; }
   .flow figcaption p { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: balance; }
 
-  /* bento: a full-bleed dark band of tiles, UI pieces over the photos; tiles rise in one after
-     another, the photos drift slowly and the glass keeps a real blur over them */
-  .bento { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: clamp(16px, 2vw, 28px); background: var(--ink, #0e1110); display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(3, clamp(220px, 19vw, 320px)); gap: clamp(10px, 1.1vw, 16px); }
-  .t { position: relative; margin: 0; overflow: hidden; border-radius: 22px; background: #1b1e1c; display: grid; place-items: center; }
-  .t:nth-child(2) { transition-delay: 0.1s; } .t:nth-child(3) { transition-delay: 0.2s; } .t:nth-child(4) { transition-delay: 0.3s; }
-  .t:nth-child(5) { transition-delay: 0.15s; } .t:nth-child(6) { transition-delay: 0.25s; } .t:nth-child(7) { transition-delay: 0.35s; }
-  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: kb 18s ease-in-out infinite alternate; }
-  .photo.dim { filter: blur(6px) brightness(0.7); scale: 1.08; }
-  .photo.crop { object-position: 50% 74%; animation: none; }
-  .photo.still { object-position: 50% 47%; animation: none; }
-  .ping { position: absolute; left: 50%; top: 47%; width: 22%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.9); animation: ping 2.6s ease-out infinite; }
-  @keyframes ping { from { scale: 0.7; opacity: 0.9; } to { scale: 2.2; opacity: 0; } }
-  @keyframes kb { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
-  .t-friends { grid-column: 1 / 7; grid-row: 1 / 3; }
-  .t-walk { grid-column: 7 / 13; grid-row: 1 / 2; }
-  .t-night { grid-column: 7 / 13; grid-row: 2 / 3; }
-  .t-park { grid-column: 1 / 5; grid-row: 3 / 4; }
-  .t-chips { grid-column: 5 / 9; grid-row: 3 / 4; }
-  .t-found { grid-column: 9 / 13; grid-row: 3 / 4; }
-  .credit { position: absolute; right: 12px; bottom: 8px; font-size: 10px; color: rgba(14, 17, 16, 0.55); }
-  .cutw { position: relative; container-type: inline-size; }
-  .cutw img { position: relative; display: block; width: 100%; }
-  .bgl { position: absolute; backdrop-filter: blur(var(--bb)); -webkit-backdrop-filter: blur(var(--bb)); }
-  .w-notif { position: absolute; left: 50%; bottom: 6%; width: min(84%, 480px); translate: -50% 0; opacity: 0; transform: translateY(-24px); transition: opacity 0.7s ease 0.7s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s; }
-  .t-friends.in .w-notif { opacity: 1; transform: none; }
-  .w-nightcard { width: min(82%, 400px); }
-  .w-chips { width: min(84%, 340px); }
-  .w-nightcard, .w-chips { scale: 0.92; opacity: 0; transition: scale 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.6s, opacity 0.5s ease 0.6s; }
-  .t.in .w-nightcard, .t.in .w-chips { scale: 1; opacity: 1; }
-
   /* why it works: one line, then each decision beside the screen it shows up on, alternating
      sides, with the finding it answers underneath */
   .why-lede { margin: 40px 0 24px; max-width: 20ch; font-size: clamp(32px, 4.2vw, 60px); line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
@@ -573,9 +510,6 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
   @media (max-width: 720px) {
     .flows { grid-template-columns: 1fr; gap: 48px; }
     .why { grid-template-columns: 1fr; }
-    .bento { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; grid-auto-rows: 200px; grid-auto-flow: dense; }
-    .bento .t { grid-column: auto; grid-row: auto; }
-    .bento .t-friends, .bento .t-night, .bento .t-chips, .bento .t-found { grid-column: 1 / -1; }
     .why.flip { grid-template-columns: 1fr; }
     .why.flip .why-card { order: 0; }
     .field { grid-template-columns: 1fr; row-gap: 16px; }
@@ -587,7 +521,6 @@ const weights = [['Light', 300], ['Regular', 400], ['Medium', 500], ['SemiBold',
     .top { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .photo, .ping { animation: none; }
     [data-reveal], .stats .stat, .emo, .thought, .band path { opacity: 1; translate: none; scale: none; transition: none; }
     .phones img, .meridian, .chip.green .pane { animation: none; }
     .gauge .fill { transition: none; }
