@@ -91,7 +91,7 @@ const stripes = [
   <div slot="hero" class="hero">
     <picture>
       <source media="(max-width: 720px)" srcset={`${A}/hero-float.webp`} />
-      <img class="hero-shot" src={`${A}/hero-float-wide.webp`} alt="A hand holding a phone with the LookUP map, its notification, coffee shop card and memory pin lifting up out of the screen" />
+      <img class="hero-shot" src={`${A}/hero-float-top.webp`} alt="A hand holding a phone with the LookUP map, its notification, coffee shop card and memory pin lifting up out of the screen" />
     </picture>
   </div>
 
@@ -309,7 +309,7 @@ const stripes = [
   :global(header.hero.hero) { height: auto; min-height: 0; }
   /* the band stays three quarters of the screen; the whole photo fits inside it (notification to
      wrist), and the wall carries on past its sides from its own edge colours */
-  .hero { --band: min(max(480px, 100svh - 150px), 100vw * 2040 / 3917); background: url('/work/lookup/hero-edge-l.webp') left / 50.5% 100% no-repeat, url('/work/lookup/hero-edge-r.webp') right / 50.5% 100% no-repeat; position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; }
+  .hero { --band: min(max(480px, 100svh - 150px), 100vw * 1810 / 3917); background: url('/work/lookup/hero-edge-l.webp') left / 50.5% 100% no-repeat, url('/work/lookup/hero-edge-r.webp') right / 50.5% 100% no-repeat; position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; }
   /* the plain-wall render: the notification, the Neil's card and the new memory pin lift up off
      the screen in its perspective, leaving the map beneath (composited from the final screens;
      the wall is carried out to both sides) */
