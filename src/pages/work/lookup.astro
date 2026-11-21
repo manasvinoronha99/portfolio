@@ -307,13 +307,13 @@ const stripes = [
 
   /* hero: a band of the night street, blurred, with five screens from the final design */
   :global(header.hero.hero) { height: auto; min-height: 0; }
-  /* the band takes the photo's own shape, so the whole thing shows (notification to wrist) at any
-     width; only a very wide, short window trims it, and then from the top, never the wrist */
-  .hero { --band: min(100vw * 2040 / 3917, 100svh); position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; background: #0b0d0c; }
+  /* the band stays three quarters of the screen; the whole photo fits inside it (notification to
+     wrist), and the wall carries on past its sides from its own edge colours */
+  .hero { --band: min(max(480px, 100svh - 150px), 100vw * 2040 / 3917); background: url('/work/lookup/hero-edge-l.webp') left / 50.5% 100% no-repeat, url('/work/lookup/hero-edge-r.webp') right / 50.5% 100% no-repeat; position: relative; height: var(--band); overflow: hidden; display: grid; place-items: center; }
   /* the plain-wall render: the notification, the Neil's card and the new memory pin lift up off
      the screen in its perspective, leaving the map beneath (composited from the final screens;
      the wall is carried out to both sides) */
-  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 85%; view-transition-name: lu-hero; }
+  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; view-transition-name: lu-hero; }
   .hero-shot.no-vt { view-transition-name: none; }
   :global(::view-transition-group(lu-hero)) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
   :global(::view-transition-old(lu-hero)), :global(::view-transition-new(lu-hero)) { animation-duration: 0.9s; height: 100%; object-fit: cover; }
