@@ -1,10 +1,17 @@
 ---
+// Not work: blank for now, just a coming soon line in the same voice as the landing sentence.
+// (The Snoopy typewriter is kept in components/Typewriter.astro for when this page comes back.)
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Play" active="play">
-  <section class="wrap">
-    <h1>Play</h1>
-    <p>[placeholder: coming soon]</p>
+<Base title="Not work" active="play">
+  <section class="soon">
+    <p>Coming Soon.</p>
   </section>
 </Base>
+
+<style>
+  .soon { min-height: calc(100svh - var(--header-h)); padding: clamp(56px, 11vh, 100px) var(--gutter) 0; }
+  p { margin: 0; font-size: 32px; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink); }
+  @media (max-width: 520px) { p { font-size: 28px; } }
+</style>

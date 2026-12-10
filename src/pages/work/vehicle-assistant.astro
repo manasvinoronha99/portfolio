@@ -26,6 +26,7 @@ const sections = [
   { id: 'landscape', nav: 'Competitive analysis' },
   { id: 'ia', nav: 'Information architecture' },
   { id: 'colour', nav: 'Colour' },
+  { id: 'film', nav: 'Demo' },
   { id: 'decisions', nav: 'Design decisions' },
   { id: 'process', nav: 'Process' },
 ];
@@ -225,12 +226,18 @@ const ia: Branch = { t: 'HMI Concept', kids: [
     </div>
   </section>
 
-  <section id="decisions" class="bento" data-cover>
-    <div class="bento-in">
-      <h2>Design decisions</h2>
+  <!-- the demo film, edge to edge: a drive in the cabin, staying calm -->
+  <section id="film" class="film" data-cover>
+    <h2>Demo</h2>
+    <video src={`${A}/drive-calm.mp4`} poster={`${A}/drive-calm.webp`} muted loop playsinline preload="metadata" aria-label="Demo film: driving the EV9 while the assistant helps the driver stay calm" data-film></video>
+  </section>
+
+  <section id="decisions" class="sec">
+    <h2>Design decisions</h2>
+    <div class="mosaic">
       <!-- the stress-detected dashboard; as it comes into view it dims and the pieces that
            carry the design lift out of it, each with a small note -->
-      <div class="lift" data-lift>
+      <div class="tile lift" data-lift>
         <div class="lift-stage">
           <img class="lift-base" src={`${A}/a2.webp`} alt="The stress-detected dashboard" loading="lazy" />
           {pops.map((q, k) => (
@@ -241,44 +248,46 @@ const ia: Branch = { t: 'HMI Concept', kids: [
           ))}
         </div>
       </div>
-
-      <div class="mosaic">
-        <figure class="tile t-dual zones" data-reveal data-dual>
-          <div class="dual-img">
-            <img src={`${A}/s00.webp`} alt="Driver display (easy to view) and centre display (easy to touch)" loading="lazy" />
-            <span class="half l"><b>Easy to view</b></span><span class="half r"><b>Easy to touch</b></span>
-          </div>
-        </figure>
-        <figure class="tile t-breathe" data-reveal data-breathe aria-label="Guided breathing: the ring fills as the driver breathes in and out">
-          <div class="breathe">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="track" cx="60" cy="60" r="54" />
-              <circle class="sweep" cx="60" cy="60" r="54" />
-            </svg>
-            <i class="ripple1" /><i class="ripple2" /><i class="ripple3" />
-            <span class="core"><b>Breathe in</b><em>4</em></span>
-          </div>
-        </figure>
-        <figure class="tile t-stress" data-reveal>
+      <figure class="tile t-dual zones" data-reveal data-dual>
+        <div class="dual-img">
+          <img src={`${A}/s00.webp`} alt="Driver display (easy to view) and centre display (easy to touch)" loading="lazy" />
+          <span class="half l"><b>Easy to view</b></span><span class="half r"><b>Easy to touch</b></span>
+        </div>
+      </figure>
+      <figure class="tile t-breathe" data-reveal data-breathe aria-label="Guided breathing: the ring fills as the driver breathes in and out">
+        <div class="breathe">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="54" />
+            <circle class="sweep" cx="60" cy="60" r="54" />
+          </svg>
+          <i class="ripple1" /><i class="ripple2" /><i class="ripple3" />
+          <span class="core"><b>Breathe in</b><em>4</em></span>
+        </div>
+      </figure>
+      <figure class="tile t-stress" data-reveal>
+        <div class="fit">
           <img src={`${D}/stress.webp`} alt="Stress over the last 20 minutes: rising" loading="lazy" />
           <span class="ping" aria-hidden="true" />
-        </figure>
-        <figure class="tile t-dashcam" data-reveal>
+        </div>
+      </figure>
+      <figure class="tile t-dashcam" data-reveal>
+        <div class="fit">
           <img src={`${D}/dashcam.webp`} alt="Dashcam: clip saved, nothing is sent without your OK" loading="lazy" />
           <span class="rec" aria-hidden="true" />
           <span class="scan" aria-hidden="true" />
-        </figure>
-        <figure class="tile t-reply" data-reveal data-reply aria-label="Voice request and the assistant's reply">
+        </div>
+      </figure>
+      <figure class="tile t-reply" data-reveal data-reply aria-label="Voice request and the assistant's reply">
+        <div class="ask">
           <p class="said">“Can you call the cops on the guy that just cut me off?”</p>
           <div class="wave" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i style={`--k:${k}`} />)}</div>
-          <div class="answer">
-            <span class="dot" />
-            <p data-text="I saved the last 60 seconds from the dashcam. Let’s slow down first. I can contact the authorities now, or file a report after the drive.">I saved the last 60 seconds from the dashcam. Let’s slow down first. I can contact the authorities now, or file a report after the drive.</p>
-            <div class="acts"><span>Contact authorities</span><span>Report later</span></div>
-          </div>
-        </figure>
-      </div>
-
+        </div>
+        <div class="answer">
+          <span class="dot" />
+          <p data-text="I saved the last 60 seconds from the dashcam. Let’s slow down first. I can contact the authorities now, or file a report after the drive.">I saved the last 60 seconds from the dashcam. Let’s slow down first. I can contact the authorities now, or file a report after the drive.</p>
+          <div class="acts"><span>Contact authorities</span><span>Report later</span></div>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -328,7 +337,9 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   [data-reveal].in { opacity: 1; translate: 0 0; }
 
   /* the cabin render, edge to edge; it is the same photo as the Work tile, which grows into it */
-  .hero { position: relative; height: 100%; overflow: hidden; background: #0b0c0e; }
+  /* shorter than the screen, like the other case studies, so the title peeks in below */
+  :global(header.hero.hero) { height: auto; min-height: 0; }
+  .hero { position: relative; height: max(440px, 100svh - 150px); overflow: hidden; background: #0b0c0e; }
   .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; view-transition-name: ev9-hero; }
   .hero-shot.no-vt { view-transition-name: none; }
 
@@ -394,13 +405,16 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   .cols > * { opacity: 0; translate: 0 12px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--k) * 0.09s); }
   .cols.in > * { opacity: 1; translate: 0 0; }
 
-  /* design decisions: a full-bleed bento on the dashboards' own dark, each tile one piece of
-     the UI up close with what it's for. Doubles as the page's second hero shot */
-  .bento { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); padding: 96px var(--gutter) 104px; background: #0a0a0c; color: #f2f2f0; scroll-margin-top: 0; }
-  .bento-in { width: min(1400px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  /* the demo film, edge to edge, on the dashboards' own dark; it plays while on screen */
+  .film { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); background: #0a0a0c; scroll-margin-top: 0; }
+  .film video { display: block; width: 100%; height: min(100svh, 56.25vw); object-fit: cover; }
+
+  /* design decisions: one board of dark tiles, each one piece of the UI up close with what
+     it's for (the same board as LookUP's branding). The two stills on the right set the
+     height of their rows, so nothing in them is cropped */
   /* the lift: the dashboard dims and its key pieces rise off it, larger, with a note each */
-  .lift { padding: clamp(90px, 12vw, 180px) 0 clamp(80px, 11vw, 160px); border-radius: 24px; background: radial-gradient(70% 90% at 50% 45%, #1b1730, #0f0f12 70%); }
-  .lift-stage { position: relative; width: 74%; margin: 0 auto; aspect-ratio: 2560 / 808; container-type: inline-size; }
+  .lift { justify-content: center; background: radial-gradient(70% 90% at 50% 45%, #1b1730, #0f0f12 70%); }
+  .lift-stage { position: relative; width: 64%; margin: 0 auto; aspect-ratio: 2560 / 808; container-type: inline-size; }
   .lift-base { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--dash-r); transition: filter 1.2s ease; }
   .lift.in .lift-base { filter: brightness(0.45) saturate(0.8); }
   .pop { position: absolute; margin: 0; transform-origin: center; transition: translate 1.3s cubic-bezier(0.2, 0.8, 0.2, 1), scale 1.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 1.3s ease; transition-delay: calc(0.3s + var(--k) * 0.25s); }
@@ -419,16 +433,22 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   /* below it, one mosaic with even gaps and staggered widths: the displays and the
      breathing ring, then the stress chart, the dashcam and the voice reply. Every tile moves
      a little, the way the screens would in the car */
-  .tile { margin: 0; position: relative; overflow: hidden; border-radius: 20px; background: #151518; display: flex; flex-direction: column; justify-content: center; }
+  .tile { margin: 0; position: relative; overflow: hidden; border-radius: 18px; background: #151518; color: #f2f2f0; display: flex; flex-direction: column; justify-content: center; }
   .tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .mosaic { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 12px; }
-  .t-dual { grid-column: 1 / 9; }
-  .t-breathe { grid-column: 9 / 13; }
-  /* the bottom row in thirds, each the shape of its close-up, so nothing is cropped */
-  .t-stress { grid-column: 1 / 5; aspect-ratio: 1.11; }
-  .t-dashcam { grid-column: 5 / 9; aspect-ratio: 1.11; }
-  .t-reply { grid-column: 9 / 13; }
-  .t-dual { padding: clamp(14px, 2vw, 32px); }
+  /* a 7/5 grid: in the top two rows each 5-column tile is the shape of the close-ups
+     (1.11:1), so they show whole and set the row; the wide tiles stretch to match. The last
+     row is shorter, as tall as the voice reply */
+  .mosaic { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; padding: 10px; border-radius: 26px; background: #e6e6ea; }
+  .lift { grid-column: 1 / 8; grid-row: 1; }
+  .t-stress { grid-column: 8 / 13; grid-row: 1; }
+  .t-dual { grid-column: 1 / 8; grid-row: 2; padding: clamp(14px, 2vw, 32px); }
+  .t-dashcam { grid-column: 8 / 13; grid-row: 2; }
+  .t-breathe { grid-column: 1 / 6; grid-row: 3; }
+  .t-reply { grid-column: 6 / 13; grid-row: 3; }
+  .t-stress, .t-dashcam { aspect-ratio: 1.11; }
+  .t-breathe { padding: 24px; }
+  .fit { position: absolute; inset: 0; }
+  .fit img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   /* stress: the latest reading pings at the end of the line */
   .ping { position: absolute; left: 86.6%; top: 54.3%; width: 3%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 2px #b488ff; animation: ping 2.4s ease-out infinite; }
@@ -436,7 +456,7 @@ const ia: Branch = { t: 'HMI Concept', kids: [
 
   /* breathing, rebuilt: the ripples swell, the ring sweeps all the way round once per breath */
   .t-breathe { background: radial-gradient(70% 70% at 50% 55%, #123a37, #0e1514 75%); }
-  .breathe { position: relative; width: min(72%, 19vw); aspect-ratio: 1; margin: auto; display: grid; place-items: center; } /* sized to fit the row's height too */
+  .breathe { position: relative; width: clamp(150px, 12vw, 200px); aspect-ratio: 1; margin: auto; display: grid; place-items: center; } /* small enough that the voice reply sets the row height */
   .breathe svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
   .breathe .track { fill: none; stroke: rgba(164, 220, 214, 0.18); stroke-width: 1; stroke-dasharray: 2 4; }
   .breathe .sweep { fill: none; stroke: #cfeee9; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 340; stroke-dashoffset: 340; animation: sweep 8s linear infinite; }
@@ -446,7 +466,7 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   .ripple2 { width: 66%; height: 66%; animation-delay: 0.15s !important; }
   .ripple3 { width: 52%; height: 52%; }
   .core { position: relative; width: 40%; aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center; background: radial-gradient(circle at 40% 35%, #a4dcd6, #2a9a95 70%); box-shadow: 0 0 40px rgba(164, 220, 214, 0.45); animation: swell 8s ease-in-out infinite; }
-  .core b { font-weight: 300; font-size: clamp(12px, 1.1vw, 16px); color: #f2fbfa; }
+  .core b { white-space: nowrap; font-weight: 300; font-size: clamp(11px, 0.95vw, 14px); color: #f2fbfa; }
   .core em { font-style: normal; font-weight: 300; font-size: clamp(13px, 1.2vw, 18px); color: #f2fbfa; }
   @keyframes swell { 0%, 100% { scale: 0.86; } 50% { scale: 1.08; } }
 
@@ -457,15 +477,18 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   @keyframes scan { from { translate: 0 0; } to { translate: 0 280%; } }
 
   /* the voice reply, rebuilt: the request, its waveform, the answer typing out */
-  .t-reply { justify-content: flex-start; gap: 18px; padding: clamp(18px, 2vw, 28px); background: radial-gradient(80% 60% at 30% 70%, #11302e, #141617 70%); font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, var(--font-sans); }
+  .t-reply { justify-content: center; gap: clamp(20px, 2vw, 28px); padding: clamp(18px, 2vw, 28px); background: radial-gradient(80% 60% at 30% 70%, #11302e, #141617 70%); font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, var(--font-sans); }
   .said { margin: 0; font-size: clamp(16px, 1.45vw, 21px); font-weight: 300; line-height: 1.3; text-wrap: pretty; }
   .wave { display: flex; align-items: center; gap: 5px; height: 30px; }
   .wave i { width: 2px; height: 100%; border-radius: 1px; background: rgba(242, 242, 240, 0.8); animation: talk 0.9s ease-in-out calc(var(--k) * -0.13s) infinite alternate; }
   .wave i:nth-child(n + 9) { background: rgba(242, 242, 240, 0.35); }
   @keyframes talk { from { scale: 1 0.25; } to { scale: 1 1; } }
-  .answer { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .ask { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .ask .said { max-width: 24ch; }
+  .ask .wave { flex: none; }
+  .answer { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
   .answer .dot { width: 18px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #a4dcd6, #0e8a8a); box-shadow: 0 0 12px rgba(164, 220, 214, 0.6); }
-  .answer p { margin: 0; min-height: 4.4em; font-size: clamp(12px, 0.95vw, 14px); line-height: 1.45; color: rgba(242, 242, 240, 0.9); }
+  .answer p { margin: 0; min-height: 2.9em; font-size: clamp(12px, 0.95vw, 14px); line-height: 1.45; color: rgba(242, 242, 240, 0.9); }
   .acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
   .acts span { padding: 9px 0; border-radius: 999px; text-align: center; font-size: clamp(11px, 0.9vw, 13px); background: rgba(255, 255, 255, 0.08); }
   .acts span:first-child { background: #f2f2f0; color: #111; }
@@ -536,8 +559,11 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   @media (max-width: 860px) {
     .top, .cols3 { grid-template-columns: 1fr; }
     .mosaic { grid-template-columns: 1fr; }
-    .mosaic > .tile { grid-column: auto; min-height: 300px; }
-    .breathe { width: min(72%, 300px); }
+    .mosaic > .tile { grid-column: auto; grid-row: auto; min-height: 300px; }
+    .mosaic > .lift, .mosaic > .t-dual { min-height: 0; }
+    .mosaic > .lift { padding: 72px 0 56px; }
+    .t-stress, .t-dashcam, .t-breathe { min-height: 0 !important; }
+    .breathe { height: auto; width: min(64%, 300px); }
     .palette, .fields { grid-template-columns: 1fr; }
     .fields { grid-template-columns: repeat(3, 1fr); }
     .lift-stage { width: 88%; }
@@ -630,6 +656,12 @@ const ia: Branch = { t: 'HMI Concept', kids: [
         touch.classList.remove('show');
       } else await wait(1600);
     }
+  });
+
+  // the demo film plays only while it's on screen
+  document.querySelectorAll<HTMLVideoElement>('[data-film]').forEach((v) => {
+    if (reduced) { v.controls = true; return; }
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 }).observe(v);
   });
 
   // design decisions: the dashboard lifts its pieces once most of it is on screen

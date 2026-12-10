@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 
 interface Props {
   title?: string;
-  active?: 'work' | 'play' | 'about' | 'resume';
+  active?: 'work' | 'play';
   header?: boolean; // the landing places its own header below the pond
 }
 const { title, active, header = true } = Astro.props;

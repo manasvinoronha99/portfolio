@@ -1,12 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
-import Typewriter from '../components/Typewriter.astro';
 import Header from '../components/Header.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 ---
 
 <Base header={false}>
+  <script is:inline>
+    // every load: hide everything before the first paint so the page can build itself (WorkGrid
+    // runs the sequence). Coming back from a case study the tile morphs home instead, and with
+    // reduced motion it's all just there.
+    if (!location.search.includes('spot=') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('opening');
+    }
+  </script>
   <Header auto />
-  <Typewriter />
   <WorkGrid />
 </Base>

@@ -224,12 +224,16 @@ const spots = [[24, 2], [91, 3], [86, 26], [20, 41], [55, 62]];
     // one story on repeat: the photo is shared, the lens slides over, the answer streams in
     if (root.dataset.only === 'media') return (async function media() {
       const m = sec('media');
-      for (let first = true; ; first = false) {
-        // after the first round, clear the finished conversation behind a quick fade
-        if (!first) { m.style.opacity = '0'; await wait(700); }
+      // open on the finished conversation, the same frame as the Work tile's mockup, so the
+      // tile opens straight into it; hold it, then play the story from the start
+      setScene('media'); stillFrame();
+      await wait(3600);
+      for (;;) {
+        // clear the finished conversation behind a quick fade
+        m.style.opacity = '0'; await wait(700);
         reset(m); setScene('media');
-        if (!first) { await wait(1200); m.style.opacity = ''; } // the wire draws back while hidden
-        await wait(first ? 1400 : 900);
+        await wait(1200); m.style.opacity = ''; // the wire draws back while hidden
+        await wait(900);
         await ask('Can you break down this photo?');
         await wait(300);
         show(m, 1);

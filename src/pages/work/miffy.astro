@@ -1,0 +1,443 @@
+---
+// Miffy: the hand-built case study, in the same quiet frame as the other case studies
+// (near-white, titles kept for screen readers only, dotted rules between sections) but told
+// as a conversation: the paths a conversation can take, the dialogue itself, then the three
+// finished use cases playing on the laptop, and one board for the system: how the interface
+// shows who is talking, the colour and the type. Process copy is
+// Manasvi's own, from the original Miffy deck (Figma "Case Studies" page, Frame 1); the
+// final screens are from the "Miffy VUI UX Design" page. [brackets] are details only she has.
+import CaseLayout from '../../components/CaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+import LAYERS from '../../components/miffy/layers.json';
+import '@fontsource-variable/geist';
+
+const live = PROJECTS.filter((p) => p.status === 'live');
+const i = live.findIndex((p) => p.slug === 'miffy');
+const project = live[i];
+const next = live[(i + 1) % live.length];
+const A = '/work/miffy';
+
+const sections = [
+  { id: 'overview', nav: 'Overview' },
+  { id: 'paths', nav: 'Conversation flows' },
+  { id: 'dialogue', nav: 'Dialogue' },
+  { id: 'final', nav: 'Final design' },
+  { id: 'system', nav: 'Design system' },
+  { id: 'process', nav: 'Process' },
+];
+
+// Blair's dialogue table, turn by turn, with the note beside each line
+const turns = [
+  { who: 'Blair', said: 'Okay Miffy, create a playlist for me based on the song that is playing currently.', note: 'Miffy listens and identifies the song playing, including genre and artist, and generates songs based off of similarity.' },
+  { who: 'Miffy', said: 'Okay! Here is a playlist based off of the song currently playing:', clip: true, after: 'Is there anything you would like me to change?', note: 'Miffy plays a preview of the playlist and then gives the user a prompt to either play the playlist or iterate.' },
+  { who: 'Blair', said: 'Include more songs by the artist currently playing.', note: 'Request is processed and Miffy adds songs to the playlist from the specified artist.' },
+  { who: 'Miffy', said: 'Certainly! I’ve updated the playlist based on your request. Is there anything else you would like me to change?', note: 'Previous requests are acknowledged, allowing for a change in language.' },
+  { who: 'Blair', said: 'No', note: 'Miffy saves changes to the playlist.' },
+  { who: 'Miffy', said: 'Amazing! I’ve added this playlist to your library. Enjoy listening!', note: 'The playlist is played and added to the library for future listening.' },
+];
+
+// the voice states, rebuilt from the original state diagram
+const endings = ['what this song is called?', 'what album this is?', 'who this artist is?'];
+
+// final design: the three use cases, one card each, every card a drive through its screens.
+// Each screen is a still base with its moving parts laid over it (cut from the Figma renders,
+// see components/miffy/layers.json): the voice pill types out what you said, panels rise,
+// songs drop in, the toast slides down. hold: how long the screen stays, in ms
+type Layer = { src: string; x: number; y: number; w: number; h: number; r: number; a: string; d: number; bars?: number[] };
+const L = LAYERS as Record<string, Layer[]>;
+const uses = [
+  { title: 'Making a playlist', sw: 'lnd', screens: [['a1', 3600], ['a2', 2600], ['a3', 3400], ['a4', 3400], ['a5', 5200], ['a6', 3200], ['a7', 3200]],
+    desc: 'Ask for a playlist out loud and Miffy suggests a direction before building anything. A follow-up shapes it, the songs drop in one by one, and a two word command skips ahead.' },
+  { title: 'Getting into an artist', sw: 'gh', screens: [['b1', 3800], ['b2', 3800], ['b3', 3400], ['b4', 3400]],
+    desc: 'Redbone is the only Childish Gambino song you know. Miffy lays out where to start, one song from each album, then opens the funkiest one from the top.' },
+  { title: 'A station for a run', sw: 'gym', screens: [['c1', 3800], ['c2', 3800], ['c3', 3400], ['c4', 3400]],
+    desc: 'Two bands that rarely share a playlist, blended into a station that keeps going. Saying “a bit more blink-182” moves the blend without stopping.' },
+];
+const pc = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+
+// the playlist gradients, one per playlist Miffy makes: the two colours each is built from
+// (from the generator), and whether its label needs to be light
+const covers = [
+  { k: 'lnd', name: 'Late Night Drive', a: '#7A5CD6', b: '#E58FB8', dark: true },
+  { k: 'ff', name: 'Fresh Finds', a: '#7FD6B0', b: '#F3F0A8' },
+  { k: 'ss', name: 'Sunday Slow', a: '#E0A46E', b: '#F7EFE2' },
+  { k: 'rt', name: 'Rainy Train', a: '#7F97B8', b: '#E9EEF5' },
+  { k: 'gym', name: 'Gym Mode', a: '#FF5E5B', b: '#FFD36E' },
+  { k: 'gh', name: 'Golden Hour', a: '#FF9F6E', b: '#FFE9A6' },
+  { k: 'sm', name: 'Slow Mornings', a: '#C9DCB8', b: '#F7E7C4' },
+  { k: 'df', name: 'Deep Focus', a: '#8FB3E8', b: '#C9C2EF' },
+  { k: 'tb', name: 'Throwback R&B', a: '#B8478A', b: '#E8A05A', dark: true },
+];
+// the toasts that confirm what you asked for, all in the same corner
+const toasts = ['a6-toast', 'a7-toast', 'c4-toast', 'b4-toast'];
+---
+
+<CaseLayout project={project} next={next} sections={sections}>
+  <!-- the mockup, the same photo as the Work tile: a MacBook on a wooden desk, mid-request to
+     Miffy, with the laptop in the middle of the band -->
+  <div slot="hero" class="hero">
+    <picture>
+      <img class="hero-shot" src={`${A}/hero.webp`} alt="A MacBook on a wooden desk, with Miffy’s voice pill filling with “Hey Miffy, make me a playlist for a late night drive”" />
+    </picture>
+  </div>
+
+  <section id="overview" class="sec intro">
+    <h1>Miffy VUI Concept</h1>
+    <div class="top">
+      <dl class="facts">
+        <div><dt>Role</dt><dd>UX Design + Research</dd></div>
+        <div><dt>Timeline</dt><dd>November - December 2025</dd></div>
+        <div><dt>Tools</dt><dd>Figma, Voiceflow</dd></div>
+        <div><dt>Type</dt><dd>Voice interface concept</dd></div>
+      </dl>
+      <div class="ov">
+        <p class="hook">An exploration of micro interactions between AI and humans that create an innovative, fluid UI for a future forward music discovery and streaming experience.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="paths" class="sec">
+    <h2>Conversation flows</h2>
+    <p class="lede intro3">Before any screens, I mapped how a conversation with Miffy could unfold, from making a playlist to asking about an artist. Talking is less predictable than tapping, so the flows show every turn a user might take.</p>
+    <!-- the process boards as they were: the hand-drawn concept map and the three flow
+         charts. They show the work rather than ask to be read -->
+    <div class="boards" data-reveal>
+      <figure class="board"><img src={`${A}/process/sketch.webp`} alt="Hand-drawn concept map: the key concept, illustrating the paths a user can take when talking to the AI agent" loading="lazy" /></figure>
+      <figure class="board"><img src={`${A}/process/flows.webp`} alt="Three flow charts: asking for a new playlist, asking for recommendations, and asking about an artist" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <section id="dialogue" class="sec">
+    <h2>Dialogue</h2>
+    <div class="dlg">
+      <aside class="dlg-side">
+        <span class="label">Dialogue table · Path 1</span>
+        <p>Each turn written out with what Miffy is doing underneath it, from the first ask to the playlist landing in her library.</p>
+      </aside>
+      <ol class="chat">
+        {turns.map((t, k) => (
+          <li class:list={['turn', t.who === 'Miffy' ? 'm' : 'u']} data-reveal style={`--k:${k}`}>
+            <span class="label">{t.who}</span>
+            <p class="said">
+              {t.said}
+              {t.clip && <span class="clip" aria-label="a preview clip plays">{Array.from({ length: 16 }, (_, j) => <i style={`--j:${j}`} />)}</span>}
+              {t.after && <span class="after">{t.after}</span>}
+            </p>
+            <p class="note">{t.note}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="final" class="sec">
+    <h2>Final design</h2>
+    <div class="uses">
+      {uses.map((u) => (
+        <article class="use" data-use data-reveal>
+          <div class="use-card">
+            <span class="state"><img src={`${A}/colour/${u.sw}.webp`} alt="" />{u.title}</span>
+            <div class="stage">
+              {u.screens.map(([k, hold], j) => (
+                <div class:list={['scr', { on: j === 0 }]} data-hold={hold}>
+                  <img class="base" src={`${A}/anim/${k}-base.webp`} alt={j === 0 ? `${u.title}: the Miffy app on a laptop` : ''} loading="lazy" />
+                  {L[k as string].map((l) => (
+                    <div class={`ly a-${l.a}`} style={`left:${pc(l.x, 1440)}; top:${pc(l.y, 900)}; width:${pc(l.w, 1440)}; height:${pc(l.h, 900)}; border-radius:calc(${l.r} * var(--u)); --d:${l.d}s`}>
+                      {l.bars
+                        ? l.bars.map((h, n) => <i style={`--h:${h}; --s:${(0.55 + ((n * 37) % 11) / 20).toFixed(2)}s; --o:${(-((n * 53) % 17) / 10).toFixed(1)}s`} />)
+                        : <img src={`${A}/anim/${l.src}.webp`} alt="" loading="lazy" />}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <p class="desc">{u.desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="system" class="sec">
+    <h2>Design system</h2>
+    <!-- one board: the voice states from the original diagram, running, then colour and type -->
+    <div class="sys" data-reveal>
+      <!-- listening and speaking take turns: rings while it listens, still while it answers -->
+      <figure class="t t-listen" data-turns><span class="mic live"><i /><i /><i /><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span><figcaption><span class="when-l">Listening</span><span class="when-s">Speaking</span></figcaption></figure>
+      <figure class="t t-fill">
+        <p class="typed"><span class="said">Hey Miffy, can you tell me</span> <span class="guess" data-guesses={JSON.stringify(endings)}>{endings[0]}</span></p>
+        <figcaption>Filling in</figcaption>
+      </figure>
+      <!-- the gradients edge to edge; each opens on hover to show its name and colours -->
+      <figure class="t t-mixes" aria-label="Playlist gradients">
+        {covers.map((c) => (
+          <div class:list={['stripe', { dark: c.dark, open: c.k === 'lnd' }]} tabindex="0">
+            <img src={`${A}/colour/${c.k}.webp`} alt="" loading="lazy" />
+            <dl><dt>{c.name}</dt><dd>{c.a}</dd><dd>{c.b}</dd></dl>
+          </div>
+        ))}
+      </figure>
+      <figure class="t t-type"><span class="aa">Aa</span><figcaption>Geist</figcaption></figure>
+      <figure class="t t-toast" aria-label="Toasts">
+        <div class="toasts">{toasts.map((t, n) => <img src={`${A}/anim/${t}.webp`} alt="" loading="lazy" style={`--n:${n}`} />)}</div>
+        <figcaption>Toasts</figcaption>
+      </figure>
+      <figure class="t t-cmds">
+        <div class="cmd-row">
+          <span class="cmd" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>Remove</span>
+          <span class="cmd" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" /></svg>Cancel</span>
+          <span class="cmd" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5" /><path d="M5 4v4h4" /></svg>Restart</span>
+        </div>
+        <figcaption>Commands</figcaption>
+      </figure>
+      <figure class="t t-py" tabindex="0"><span class="mic glass"><i /><i /><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span></figure>
+    </div>
+  </section>
+  <section id="process" class="sec">
+    <h2>Process</h2>
+    <p class="lede">Miffy started as a dark bubble interface for the phone and took ten rounds to become the final laptop flows. Each round stripped back a little more, until the voice states were the only thing left that needed to move.</p>
+    <!-- the whole Figma page, as it is: the first portfolio deck, the moodboard, every round
+         of screens and the final use cases -->
+    <figure class="canvas" data-reveal>
+      <img src={`${A}/process/canvas.webp`} alt="The Miffy Figma page: the first portfolio deck and moodboard along the top, then ten rounds of iPhone and laptop screens leading to the three final use cases" loading="lazy" />
+    </figure>
+  </section>
+</CaseLayout>
+
+<style>
+  /* the same light frame as the other case studies */
+  :global(html), :global(body) { background: #fbfbfd; }
+  :global(body) {
+    --panel: #f0f0f3;
+    --hair: rgba(17, 17, 20, 0.09);
+    --pink: #f293bb;
+    --yellow: #f7d972;
+    --py: linear-gradient(90deg, var(--pink), var(--yellow));
+  }
+  :global(.back) { background: #fff !important; }
+
+  .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 32px; }
+  .sec.intro { padding-top: 88px; gap: 80px; }
+  h1 { margin: 0; font-size: clamp(36px, 6.4vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; white-space: nowrap; }
+  h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 8px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
+  .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .todo { color: var(--muted); }
+  .lede { margin: 0; max-width: 60ch; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; letter-spacing: -0.005em; text-wrap: pretty; }
+
+  [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
+
+  /* the hero: three quarters of the window, like the other case studies, so the title shows
+     beneath it; the laptop and the person stay in frame at any width */
+  :global(header.hero.hero) { height: auto; min-height: 0; }
+  .hero { position: relative; height: max(440px, 100svh - 150px); overflow: hidden; background: #262626; }
+  .hero-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+
+  /* overview: the facts down the left, the hook on the right */
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
+  .facts { margin: 0; display: flex; flex-direction: column; }
+  .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
+  .facts div:first-child { border-top: 0; padding-top: 0; }
+  .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+  .ov { display: flex; flex-direction: column; gap: 40px; }
+  .hook { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; letter-spacing: -0.015em; text-wrap: pretty; }
+
+  /* the flows intro runs the full column in three even lines */
+  .intro3 { max-width: none; text-wrap: balance; }
+  /* conversation flows: two big grey boards, sized so they share one height */
+  .boards { display: grid; grid-template-columns: 1.27fr 0.97fr; gap: 16px; }
+  .board { margin: 0; padding: clamp(16px, 2.2vw, 28px); border-radius: 24px; background: var(--panel); display: grid; place-items: center; }
+  .board img { width: 100%; height: auto; border-radius: 6px; mix-blend-mode: multiply; }
+
+  /* dialogue: a note on the left, the turns running down the right as a conversation, each
+     with what Miffy is doing underneath it */
+  .dlg { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; align-items: start; }
+  .dlg-side { position: sticky; top: 120px; display: flex; flex-direction: column; gap: 12px; }
+  .dlg-side p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 28px; }
+  .turn { display: flex; flex-direction: column; gap: 8px; max-width: 78%; transition-delay: calc(var(--k) * 0.05s); }
+  .turn.u { align-self: flex-end; align-items: flex-end; text-align: right; }
+  .turn .said { margin: 0; padding: 14px 18px; border-radius: 20px; font-size: 17px; line-height: 1.45; }
+  .turn.u .said { background: var(--ink); color: #f6f6f3; border-bottom-right-radius: 6px; }
+  .turn.m .said { background: #fff; box-shadow: 0 0 0 1px var(--hair); border-bottom-left-radius: 6px; }
+  .turn .after { display: block; margin-top: 10px; }
+  .turn .note { margin: 0; max-width: 46ch; font: 12px/1.5 var(--font-mono); color: var(--muted); }
+  .clip { display: flex; align-items: center; gap: 3px; height: 26px; margin-top: 10px; padding: 0 12px; width: fit-content; border-radius: 99px; background: var(--panel); }
+  .clip i { width: 2px; height: 100%; border-radius: 1px; background: var(--ink); animation: talk 0.9s ease-in-out calc(var(--j) * -0.11s) infinite alternate; }
+  @keyframes talk { from { scale: 1 0.2; } to { scale: 1 0.8; } }
+
+  /* design system: one board that fits the screen, tiles on the panel grey. The voice states
+     run (rings while listening, a still mic while speaking, the sentence finishing itself),
+     then the playlist gradients, the type, the commands and the one accent */
+  .sys { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 0.9fr 1.15fr 0.85fr; gap: 10px; height: clamp(600px, calc(100svh - 120px), 860px); padding: 10px; border-radius: 26px; background: var(--panel); }
+  .t { position: relative; margin: 0; overflow: hidden; border-radius: 18px; background: #fff; display: grid; place-items: center; outline: none; }
+  .t figcaption { position: absolute; left: 16px; bottom: 14px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+  .t-listen { grid-column: 1 / 4; grid-row: 1; }
+  .t-fill { grid-column: 4 / 10; grid-row: 1; }
+  .t-cmds { grid-column: 10 / 13; grid-row: 1; }
+  .t-mixes { grid-column: 1 / 8; grid-row: 2 / 4; display: flex; place-items: stretch; background: none; }
+  .t-toast { grid-column: 8 / 13; grid-row: 2; background: linear-gradient(160deg, #ece9f7, #f6eef3); }
+  .t-type { grid-column: 8 / 11; grid-row: 3; }
+  .t-py { grid-column: 11 / 13; grid-row: 3; background: var(--py); cursor: pointer; }
+  .when-s { display: none; }
+  .t-listen.speaking .when-l { display: none; } .t-listen.speaking .when-s { display: inline; }
+  .t-listen .mic i { transition: opacity 0.4s ease; }
+  .t-listen.speaking .mic i { opacity: 0; }
+
+  /* the gradients as stripes; the open one shows its name and colours, hover opens another */
+  .stripe { position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: default; transition: flex 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .stripe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.4; transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .stripe.open, .stripe:hover, .stripe:focus-visible { flex: 5; }
+  .t-mixes:has(.stripe:not(.open):hover) .stripe.open, .t-mixes:has(.stripe:not(.open):focus-visible) .stripe.open { flex: 1; }
+  .stripe:hover img, .stripe:focus-visible img { scale: 1; }
+  .stripe dl { position: absolute; left: 18px; bottom: 16px; margin: 0; min-width: 140px; display: flex; flex-direction: column; gap: 2px; color: rgba(20, 20, 20, 0.78); opacity: 0; translate: 0 8px; transition: opacity 0.35s ease, translate 0.35s ease; }
+  .stripe.dark dl { color: rgba(255, 255, 255, 0.92); }
+  .stripe dt { font: 500 clamp(16px, 1.4vw, 20px)/1.15 'Geist Variable', var(--font-sans); margin-bottom: 6px; white-space: nowrap; }
+  .stripe dd { margin: 0; font: 11px/1.5 var(--font-mono); letter-spacing: 0.04em; }
+  .stripe.open dl, .stripe:hover dl, .stripe:focus-visible dl { opacity: 1; translate: 0 0; transition-delay: 0.2s; }
+  .t-mixes:has(.stripe:not(.open):hover) .stripe.open dl, .t-mixes:has(.stripe:not(.open):focus-visible) .stripe.open dl { opacity: 0; transition-delay: 0s; }
+
+  /* type: one square; hover runs the Aa through Geist's weights */
+  .aa { font: 300 clamp(64px, 6.4vw, 104px)/0.85 'Geist Variable', var(--font-sans); letter-spacing: -0.04em; transition: font-weight 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .t-type:hover .aa { font-weight: 640; }
+
+  /* toasts: the real ones from the screens, dropping in one after another */
+  .toasts { position: relative; width: min(84%, 420px); aspect-ratio: 440 / 64; }
+  .toasts img { position: absolute; inset: 0; width: 100%; height: 100%; box-shadow: 0 12px 28px -14px rgba(60, 40, 90, 0.4); opacity: 0; animation: toast 12s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--n) * 3s) infinite; }
+  .toasts img { border-radius: 999px; }
+  @keyframes toast { 0% { opacity: 0; translate: 0 -24px; } 5%, 22% { opacity: 1; translate: 0 0; } 27%, 100% { opacity: 0; translate: 0 10px; } }
+
+  .mic { position: relative; width: 64px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--py); box-shadow: 0 10px 24px -8px rgba(237, 128, 168, 0.55); }
+  .mic svg { width: 26px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+  .mic.live i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--pink); animation: ring 2.4s ease-out infinite; }
+  .mic.live i:nth-child(2) { animation-delay: 0.8s; } .mic.live i:nth-child(3) { animation-delay: 1.6s; }
+  @keyframes ring { from { scale: 1; opacity: 0.9; } to { scale: 2.6; opacity: 0; } }
+  .mic.glass { background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); transition: scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .mic.glass i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.9); opacity: 0; }
+  .t-py:hover .mic.glass, .t-py:focus-visible .mic.glass { scale: 1.08; }
+  .t-py:hover .mic.glass i, .t-py:focus-visible .mic.glass i { animation: ring 1.8s ease-out infinite; }
+  .t-py:hover .mic.glass i:nth-child(2) { animation-delay: 0.9s; }
+  .typed { margin: 0; padding: 0 28px; font: 300 clamp(20px, 2vw, 28px)/1.3 'Geist Variable', var(--font-sans); letter-spacing: -0.01em; }
+  .typed .said { color: var(--ink); }
+  .typed .guess { color: var(--muted); transition: opacity 0.4s ease; }
+  .typed .guess.swap { opacity: 0; }
+  .cmd-row { display: flex; gap: 18px; margin-bottom: 14px; }
+  .cmd { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); outline: none; cursor: default; transition: color 0.25s; }
+  .cmd svg { transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), stroke 0.25s; }
+  .cmd:hover, .cmd:focus-visible { color: var(--ink); }
+  .cmd:hover svg, .cmd:focus-visible svg { translate: 0 -4px; stroke: #e0789f; }
+  .cmd svg { width: 30px; fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* final design: one card per use case, the way the Kia drives are shown. The screen plays
+     through the conversation; on each screen the parts that change arrive on cue */
+  .uses { display: flex; flex-direction: column; gap: 56px; }
+  .use { margin: 0; display: flex; flex-direction: column; gap: 20px; }
+  .use-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .state { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+  .state img { width: 18px; height: 18px; border-radius: 6px; }
+  .stage { position: relative; aspect-ratio: 1440 / 900; border-radius: 12px; overflow: hidden; background: #e9e8e6; container-type: inline-size; --u: calc(100cqw / 1440); box-shadow: 0 24px 48px -28px rgba(10, 10, 20, 0.35); }
+  /* changing screens: the new one fades in over the old, which stays put underneath, so
+     whatever the two share never moves or flickers; only what differs changes */
+  .scr { position: absolute; inset: 0; opacity: 0; }
+  .scr.on { opacity: 1; z-index: 2; transition: opacity 0.45s ease; }
+  .scr.prev { opacity: 1; z-index: 1; }
+  .scr img { display: block; width: 100%; height: 100%; }
+  .base { position: absolute; inset: 0; }
+  .ly { position: absolute; overflow: hidden; }
+  /* the parts wait out of sight until their screen is showing, then arrive on cue */
+  .scr:not(.on):not(.prev) .ly { opacity: 0; }
+  .scr.prev .ly { animation: none; }
+  .scr.on .ly { animation: var(--in) var(--t, 0.7s) cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both; }
+  .a-drop { --in: ly-drop; } @keyframes ly-drop { from { opacity: 0; translate: 0 calc(-14 * var(--u)); } }
+  .a-rise { --in: ly-rise; --t: 0.8s; } @keyframes ly-rise { from { opacity: 0; translate: 0 calc(28 * var(--u)); } }
+  .a-row { --in: ly-row; --t: 0.5s; } @keyframes ly-row { from { opacity: 0; translate: 0 calc(-10 * var(--u)); } }
+  /* the pill fills with words as you say them */
+  .a-type { --in: ly-type; --t: 1.7s; } @keyframes ly-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .scr.on .a-type { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  .a-grow { --in: ly-type; --t: 2.8s; }
+  .scr.on .a-grow { animation-timing-function: linear; }
+  /* the waveform in the voice pill, live while you speak: the bars from the Figma design,
+     each rising and falling on its own rhythm */
+  .a-wave { --in: ly-fade; --t: 0.5s; overflow: visible; display: flex; align-items: center; justify-content: space-between; }
+  @keyframes ly-fade { from { opacity: 0; } }
+  .a-wave i { width: calc(2.1 * var(--u)); height: calc(var(--h) * var(--u)); border-radius: calc(1 * var(--u)); background: rgba(20, 20, 20, 0.85); }
+  .scr.on .a-wave i { animation: bar var(--s) ease-in-out var(--o) infinite alternate; }
+  @keyframes bar { from { scale: 1 0.35; } to { scale: 1 1.15; } }
+  .desc { margin: 0; padding: 0 clamp(14px, 2.2vw, 28px); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+
+  /* process: a short reflection, then the Figma page on its own dark canvas */
+  .canvas { margin: 0; padding: clamp(12px, 2vw, 28px); border-radius: 28px; background: #1e1e1e; }
+  .canvas img { width: 100%; height: auto; border-radius: 10px; }
+
+  @media (max-width: 960px) {
+    .top, .dlg { grid-template-columns: 1fr; }
+    .dlg-side { position: static; }
+    .boards { grid-template-columns: 1fr; }
+    .sys { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: minmax(170px, auto); height: auto; }
+    .sys .t { grid-column: auto; grid-row: auto; }
+    .sys .t-fill, .sys .t-mixes { grid-column: 1 / -1; }
+    .sys .t-mixes { height: 320px; }
+    .turn { max-width: 92%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] { opacity: 1; translate: none; transition: none; }
+    .scr.on .a-wave i { animation: none; }
+    .clip i, .mic.live i, .toasts img { animation: none; }
+    .toasts img:first-child { opacity: 1; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = new WeakSet<Element>();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) { e.target.classList.add('in'); seen.add(e.target); } else seen.delete(e.target);
+    }
+  }, { threshold: 0.15 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // you talk, Miffy guesses the rest of the sentence
+  document.querySelectorAll<HTMLElement>('[data-guesses]').forEach((el) => {
+    if (reduced) return;
+    const list: string[] = JSON.parse(el.dataset.guesses!);
+    let k = 0;
+    setInterval(() => {
+      el.classList.add('swap');
+      setTimeout(() => { k = (k + 1) % list.length; el.textContent = list[k]; el.classList.remove('swap'); }, 400);
+    }, 2400);
+  });
+
+  // the voice states take turns: listening, then speaking
+  document.querySelectorAll<HTMLElement>('[data-turns]').forEach((t) => {
+    if (reduced) return;
+    setInterval(() => t.classList.toggle('speaking'), 3200);
+  });
+
+  // final design: each card plays its screens while it's on screen; a screen holds for its
+  // own time, and its parts replay each time it comes round
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  document.querySelectorAll<HTMLElement>('[data-use]').forEach(async (card) => {
+    const scrs = [...card.querySelectorAll<HTMLElement>('.scr')];
+    let visible = false;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.35 }).observe(card.querySelector('.stage')!);
+    if (reduced) { scrs.forEach((s, j) => s.classList.toggle('on', j === scrs.length - 1)); return; }
+    // load the next screens early so nothing pops in
+    const warm = () => card.querySelectorAll('img').forEach((im) => ((im as HTMLImageElement).loading = 'eager'));
+    // the first screen is shown in the markup; take it down so it plays from the start
+    scrs[0].classList.remove('on');
+    for (let j = 0; ; j = (j + 1) % scrs.length) {
+      while (!visible) await wait(250);
+      warm();
+      const old = scrs.find((s) => s.classList.contains('on'));
+      scrs.forEach((s) => s.classList.remove('on', 'prev'));
+      if (old && old !== scrs[j]) old.classList.add('prev');
+      void card.offsetWidth; // restart the parts' animations
+      scrs[j].classList.add('on');
+      // once the new screen is in, the old one can go
+      setTimeout(() => old?.classList.remove('prev'), 600);
+      await wait(+scrs[j].dataset.hold!);
+    }
+  });
+</script>

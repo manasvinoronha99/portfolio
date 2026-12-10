@@ -1,89 +1,144 @@
 ---
-// The line nav: the line under the header fills 1/4 → 4/4 across Work → Play → About → Resume.
-// It sticks to the top of the page. On the landing it sits above the Snoopy hero and highlights
-// Work while the work section is on screen (`auto`).
+// The nav: three words, top right. Work doubles as home. It sticks to the top of the page. Work
+// goes to the grid, Not work is the play page, and About opens a large pop-up (with the
+// resume link in it) over whatever page you're on. On the landing, Work lights up while the
+// work section is on screen (`auto`).
 interface Props {
-  active?: 'work' | 'play' | 'about' | 'resume';
+  active?: 'work' | 'play';
   auto?: boolean;
 }
 const { active, auto = false } = Astro.props;
 const items = [
   { id: 'work', label: 'Work', href: '/#work' },
-  { id: 'play', label: 'Play', href: '/play' },
-  { id: 'about', label: 'About', href: '/about' },
-  { id: 'resume', label: 'Resume', href: '/resume' },
+  { id: 'play', label: 'Not work', href: '/play' },
 ] as const;
-const fill = active ? (items.findIndex((i) => i.id === active) + 1) / items.length : 0;
+const resume = '/Manasvi-Noronha-Resume.pdf';
+const email = 'manasvi.noronha99@gmail.com';
+const kit: [string, string[]][] = [
+  ['Design', ['Figma', 'Adobe Suite', 'Figma Weave/Make', 'Webflow']],
+  ['3D & CAD', ['Blender', 'Fusion 360', 'SolidWorks', 'Unreal Engine']],
+  ['Code', ['VS Code', 'Cursor', 'Claude Code', 'Codex']],
+  ['Languages', ['HTML', 'CSS', 'JavaScript', 'Python']],
+];
+const linkedin = 'https://www.linkedin.com/in/manasvi-noronha-2628b92b0';
+const photos = 'http://photography-portfolio.manasvinoronha.me/';
+const instagram = 'https://www.instagram.com/manasvinoronha_/';
 ---
 
 <header class="site-header" data-auto={auto ? '' : undefined}>
-  <div class="inner">
-    <a class="home" href="/">Manasvi Noronha</a>
-    <nav aria-label="Main">
-      {items.map((i) => (
-        <a href={i.href} data-id={i.id} aria-current={i.id === active ? 'page' : undefined}>{i.label}</a>
-      ))}
-    </nav>
-    <div class="line" style={`--fill:${fill}`} aria-hidden="true"></div>
-  </div>
+  <nav aria-label="Main">
+    {items.map((i) => (
+      <a href={i.href} data-id={i.id} aria-current={i.id === active ? 'page' : undefined}>{i.label}</a>
+    ))}
+    <button type="button" class="about-open" aria-haspopup="dialog">About</button>
+  </nav>
 </header>
+
+<dialog class="about" aria-labelledby="about-title">
+  <div class="about-in">
+    <button type="button" class="about-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+    <div class="me"><img src="/about/me.webp" alt="Manasvi Noronha" width="1100" height="1792" loading="lazy" /></div>
+    <div class="txt">
+      <h2 id="about-title">Hi there, I’m Manasvi.</h2>
+      <p>I’m a third-term Interaction Design student at <b>ArtCenter College of Design</b>. I’m drawn to design for the technical world: cars, robotics, manufacturing, and the software that runs them. I aspire to work where interfaces meet physical and wearable machines.</p>
+      <p>Outside school, I’m usually behind a <a href={photos} target="_blank" rel="noopener">camera</a>. I shoot to document my life experiences worth remembering, which is why I spend so much time around cars, out in nature, and at concerts. I like being fully in the moment.</p>
+      <dl class="kit">
+        {kit.map(([k, v]) => (
+          <div><dt>{k}</dt>{v.map((t) => <dd>{t}</dd>)}</div>
+        ))}
+      </dl>
+      <div class="links">
+        <a class:list={['resume', { todo: !resume }]} href={resume || undefined} target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+        <a href={`mailto:${email}`}>{email}</a>
+        <a href={instagram} target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>
+        <a href={linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <style>
   .site-header {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--bg);
-    transition: background-color 0.3s;
-  }
-  .inner {
-    position: relative;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     height: var(--header-h);
     padding: 0 var(--gutter);
+    background: var(--bg);
   }
-  .home { text-decoration: none; font-weight: 500; }
   nav { display: flex; gap: 28px; }
-  nav a { text-decoration: none; font-size: 15px; color: var(--muted); transition: color 0.2s; }
-  nav a:hover, nav a[aria-current] { color: var(--ink); }
-  nav a[aria-current] { font-weight: 600; }
-  .line {
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: 0;
-    height: 1px;
-    background: var(--line);
-  }
-  .line::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: -0.5px;
-    height: 2px;
-    width: calc(var(--fill) * 100%);
-    background: var(--ink);
-    transition: width 0.4s ease;
+  nav a, nav button { all: unset; cursor: pointer; font-size: 15px; color: var(--muted); transition: color 0.2s; }
+  nav a:hover, nav button:hover, nav a[aria-current] { color: var(--ink); }
+  nav a:focus-visible, nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+
+  /* about: a large card over a soft blur of the page */
+  .about { width: min(1140px, 100vw - 2 * var(--gutter)); max-height: calc(100svh - 48px); padding: 0; border: 0; border-radius: 24px; background: #fafaf8; color: var(--ink); box-shadow: 0 40px 80px -30px rgba(17, 17, 17, 0.35); }
+  .about::backdrop { background: rgba(252, 252, 251, 0.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .about[open] { animation: about-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .about[open]::backdrop { animation: fade 0.45s ease; }
+  @keyframes about-in { from { opacity: 0; translate: 0 16px; scale: 0.98; } }
+  @keyframes fade { from { opacity: 0; } }
+  /* the photo stretches to the text's height: its top meets the heading's cap height, its bottom the contact row */
+  .about-in { position: relative; display: grid; grid-template-columns: minmax(220px, 0.8fr) 1.7fr; gap: clamp(28px, 4vw, 56px); align-items: stretch; padding: clamp(56px, 6vw, 72px) clamp(32px, 5vw, 64px); }
+  .me { position: relative; min-height: 360px; border-radius: 14px; overflow: hidden; background: var(--placeholder); }
+  .me img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .txt { display: flex; flex-direction: column; gap: 20px; }
+  .about h2 { margin: 0 0 6px; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -0.03em; font-weight: 500; text-box: trim-start cap alphabetic; }
+  .about p { margin: 0; max-width: 40em; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; letter-spacing: -0.015em; color: var(--muted); text-wrap: pretty; }
+  .about p b { font-weight: 400; color: var(--ink); }
+  .about p a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .about p a:hover { text-decoration-color: currentColor; }
+  .kit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 24px; margin: 4px 0 0; }
+  .kit dt { margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+  .kit dd { margin: 0; white-space: nowrap; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .about .todo { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); font-size: 15px; }
+  .links a:not(.resume) { color: var(--ink); text-decoration: none; }
+  .links a:not(.resume):hover { text-decoration: underline; text-underline-offset: 3px; }
+  .resume { display: inline-flex; gap: 6px; padding: 10px 18px; border-radius: 999px; background: var(--ink); color: #fafaf8; text-decoration: none; }
+  .resume.todo { background: var(--placeholder); color: var(--muted); }
+  .resume span { transition: translate 0.2s; }
+  .resume:hover span { translate: 2px -2px; }
+  .about-close { all: unset; position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
+  .about-close:hover { background: rgba(17, 17, 17, 0.06); }
+  .about-close:focus-visible { outline: 2px solid var(--ink); }
+  .about-close svg { width: 18px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+
+  @media (max-width: 680px) {
+    .about-in { grid-template-columns: 1fr; }
+    .kit { grid-template-columns: 1fr 1fr; }
+    .me { width: 160px; min-height: 0; aspect-ratio: 1100 / 1792; }
   }
   @media (max-width: 520px) {
-    nav { gap: 16px; }
-    nav a { font-size: 14px; }
+    nav { gap: 18px; }
+    nav a, nav button { font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about[open], .about[open]::backdrop { animation: none; }
   }
 </style>
 
 <script>
+  // About: open the pop-up; Esc, the close button or a click outside the card shuts it.
+  // /#about (e.g. from an old link) opens it too
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.about')!;
+  document.querySelectorAll('.about-open').forEach((b) => b.addEventListener('click', () => dialog.showModal()));
+  dialog.querySelector('.about-close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  if (location.hash === '#about') dialog.showModal();
+
   // Landing: Work is the current page once the work section is on screen.
   const header = document.querySelector<HTMLElement>('.site-header[data-auto]');
   const work = document.getElementById('work');
   if (header && work) {
     const link = header.querySelector<HTMLAnchorElement>('a[data-id="work"]')!;
-    const line = header.querySelector<HTMLElement>('.line')!;
     new IntersectionObserver(([e]) => {
-      const on = e.isIntersecting;
-      on ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
-      line.style.setProperty('--fill', on ? '0.25' : '0');
+      e.isIntersecting ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
     }, { threshold: 0.4 }).observe(work);
   }
 </script>

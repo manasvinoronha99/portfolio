@@ -7,26 +7,37 @@
 //     the trackpad's momentum has died down
 //   - the map at the bottom jumps anywhere; clicking a faded tile brings it into the
 //     spotlight, clicking the spotlit tile opens the case study
-// Scrolling down from the pond glides the page so the stage sits fully under the sticky
-// header; scrolling up from the first row glides back to the pond. Tiles show the project name for now (imagery comes later); the spotlit
-// tile gets its details as chips in the corner. On phones it's a plain stacked list.
+// The landing lives on the stage too: one two-tone sentence sits above the first row.
+// Moving down past the first row slides the intro away with the grid; coming back up slides it
+// back in with the grid. Every load the page builds itself: blank, then the sentence types
+// itself in, then the nav and the grid, tile by tile outward from the spotlight. The spotlit tile
+// gets its details as chips in the corner. On phones it's a plain stacked list.
 import { PROJECTS } from '../data/projects';
 
 const COLS = 3;
-// Miffy starts in the spotlight (top middle); coming-soon tiles flank the vehicle assistant
-const order = ['camera-ai', 'miffy', 'lookup', 'swarm', 'vehicle-assistant', 'zephyr'];
+// the Kia EV9 HMI starts in the spotlight (top middle); coming-soon tiles flank Miffy
+const order = ['camera-ai', 'vehicle-assistant', 'lookup', 'swarm', 'miffy', 'zephyr'];
 const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
 const start = 1;
-// tiles whose cover is the case study's hero photo: opening one grows the photo into the hero
+// tiles with a photo cover (the case study's hero, or a mockup of the work): opening one grows
+// the photo into the hero
 const covers: Record<string, { src: string; vt: string; pos: string; zoom?: number }> = {
+  miffy: { src: '/work/miffy/tile.webp', vt: 'cs-miffy', pos: '56% 47%', zoom: 1.3 },
+  // Yashica AI: the photo grows into the hero's live app window
+  'camera-ai': { src: '/work/camera-ai/tile.webp', vt: 'cam-window', pos: '62% 40%' },
+  // coming soon: the flax wrap still from the SWARM demo film, and Zephyr's glasses view on the water
+  swarm: { src: '/work/swarm/tile.webp', vt: 'cs-swarm', pos: '0% 50%' },
+  zephyr: { src: '/work/zephyr/tile.webp', vt: 'cs-zephyr', pos: '50% 50%' },
   lookup: { src: '/work/lookup/hero-float-wide.webp', vt: 'cs-lookup', pos: '50% 100%', zoom: 1.13 },
   'vehicle-assistant': { src: '/work/vehicle-assistant/hero-cabin.webp', vt: 'ev9-hero', pos: '60% 50%' },
 };
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <section id="work" class="work" aria-label="Work">
-  <div class="stage" data-cols={COLS} data-start={start} style={`--c:${start % COLS};--r:${Math.floor(start / COLS)}`}>
+  <div class="stage" data-cols={COLS} data-start={start} data-intro="on" style={`--c:${start % COLS};--r:${Math.floor(start / COLS)}`}>
+    <div class="intro">
+      <h1 class="hi"><span class="a">Hi there, I’m <b>Manasvi.</b></span> <span class="b">An aspiring HMI designer at ArtCenter College of Design</span></h1>
+    </div>
     <ul class="plane" role="list">
       {items.map((p, i) => {
         const live = p.status === 'live';
@@ -34,8 +45,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
         return (
           <li>
             <Tag
-              class:list={['tile', { soon: !live, 'cam-tile': p.slug === 'camera-ai', 'photo-tile': !!covers[p.slug], 'band-tile': live && p.slug !== 'camera-ai' && !covers[p.slug] }]}
-              style={live && p.slug !== 'camera-ai' && !covers[p.slug] ? `view-transition-name: cs-${p.slug}` : undefined}
+              class:list={['tile', { soon: !live, 'photo-tile': !!covers[p.slug], 'band-tile': live && !covers[p.slug] }]}
+              style={live && !covers[p.slug] ? `view-transition-name: cs-${p.slug}` : undefined}
               href={live ? `/work/${p.slug}` : undefined}
               tabindex={live ? undefined : 0}
               data-i={i}
@@ -43,9 +54,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               aria-current={i === start ? 'true' : undefined}
               aria-label={live ? `Open the ${p.title} case study` : `${p.title}, coming soon`}
             >
-              {p.slug === 'camera-ai' ? (
-                <img class="cam" src="/work/camera-ai/camera-front.webp" alt="" />
-              ) : covers[p.slug] ? (
+              {covers[p.slug] ? (
                 <img class="photo" src={covers[p.slug].src} alt="" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos};scale:${covers[p.slug].zoom ?? 1};transform-origin:${covers[p.slug].pos}`} />
               ) : (
                 <span class="name">{p.title}</span>
@@ -73,6 +82,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         stage.dataset.start = String(i);
         stage.style.setProperty('--c', String(i % cols));
         stage.style.setProperty('--r', String(Math.floor(i / cols)));
+        stage.dataset.intro = i < cols ? 'on' : 'off';
         tiles.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
         tiles[i].classList.add('leaving');
       })();
@@ -84,7 +94,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <button type="button" data-i={i} aria-label={p.title} aria-current={i === start ? 'true' : undefined} />
         ))}
       </div>
-      <span class="mono count"><span class="cur">{pad(start + 1)}</span>/{pad(items.length)}</span>
     </div>
   </div>
 </section>
@@ -97,6 +106,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     scroll-margin-top: var(--header-h);
   }
   .stage {
+    --intro-h: clamp(220px, 33vh, 300px); /* the spotlit first row starts under the intro; tighter on short screens */
     position: relative;
     height: calc(100svh - var(--header-h));
     overflow: hidden;
@@ -119,8 +129,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
       calc(-1 * (var(--r) * (var(--th) + var(--gap)) + var(--th) / 2))
     );
     translate: var(--nx, 0px) var(--ny, 0px);
-    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1), translate 0.25s ease-out;
+    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1), top 1.1s cubic-bezier(0.65, 0, 0.2, 1), translate 0.25s ease-out;
   }
+  .stage[data-intro='on'] .plane { top: calc(var(--intro-h) + var(--th) / 2); }
+
+  /* the intro: one sentence above the first row */
+  .intro {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--intro-h);
+    padding: clamp(56px, 11vh, 100px) var(--gutter) 0;
+    background: var(--bg); /* a solid block: the first row slides out from under it */
+    /* moves with the grid: same length and easing as the plane, so they arrive together */
+    transition: translate 1.1s cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  .stage[data-intro='off'] .intro { translate: 0 -100%; pointer-events: none; }
+  /* one sentence in two tones: grey, with the name in black */
+  .hi { max-width: 22em; margin: 0; font-size: 32px; line-height: 1.25; font-weight: 400; letter-spacing: -0.02em; color: var(--muted); }
+  .hi b { font-weight: 400; color: var(--ink); }
   .plane li { display: contents; }
 
   .tile {
@@ -145,18 +174,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .name { font-size: clamp(22px, 2.2vw, 34px); font-weight: 500; letter-spacing: -0.01em; text-align: center; padding: 0 24px; }
   .soon .name { color: var(--muted); }
 
-  /* Camera AI: the camera on the app's dotted paper. Clicking it into the case study, the tile
-     grows into the hero's app window and the camera glides to its place there (a cross-page
-     view transition; the matching names are on the case study's hero) */
-  .cam-tile {
-    overflow: hidden;
-    background: #f9f9f9 radial-gradient(circle, rgba(42, 53, 111, 0.13) 1px, transparent 1.4px) 0 0 / 14px 14px;
-    view-transition-name: cam-window;
-  }
-  .cam { width: 48%; view-transition-name: cam-photo; }
-  .tile.cam-tile.leaving .chips { transition: none; opacity: 0; }
-
-  /* LookUP and the EV9: the hero photo itself, so opening the tile grows it into the hero */
+  /* photo covers: opening the tile grows the photo into the hero */
   .photo-tile { overflow: hidden; }
   .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
   .tile.photo-tile.leaving .chips, .tile.band-tile.leaving .chips { transition: none; opacity: 0; }
@@ -182,7 +200,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     translate: -50% 0;
     display: flex;
     align-items: center;
-    gap: 10px;
     padding: 8px 10px;
     border-radius: 8px;
     background: rgba(17, 17, 17, 0.88);
@@ -190,23 +207,40 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .dots { display: grid; grid-template-columns: repeat(var(--cols), 14px); gap: 4px; }
   .dots button { width: 14px; height: 9px; border: 0; padding: 0; border-radius: 2px; background: rgba(255, 255, 255, 0.28); cursor: pointer; }
   .dots button[aria-current='true'] { background: #fff; }
-  .count { font-size: 11px; color: rgba(255, 255, 255, 0.75); }
 
   /* phones: a plain stacked list */
   @media (max-width: 860px) {
     .work { padding: 32px var(--gutter) 80px; }
     .stage { height: auto; overflow: visible; }
+    .intro, .stage[data-intro] .intro { position: static; height: auto; padding: 8px 0 32px; translate: none; }
+    .hi { font-size: 28px; }
     .plane { position: static; transform: none; grid-template-columns: 1fr; grid-auto-rows: auto; gap: 16px; }
     .tile { aspect-ratio: 4 / 3; opacity: 1; scale: 1; }
     .chips { opacity: 1; translate: 0 0; }
     .map { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .plane, .tile, .chips { transition: none; }
+    .plane, .tile, .chips, .intro { transition: none; }
   }
 </style>
 
 <style is:global>
+  /* every load (index.astro sets .opening before paint): s1 the sentence types itself, each
+     letter fading in just after the last (--i per letter, no cursor), with a beat after
+     "Manasvi."; s3 nav and grid, the tiles one by one outward from the spotlight (--d per tile) */
+  html.opening .intro .hi { visibility: hidden; }
+  html.opening .intro .hi[data-split] { visibility: visible; }
+  html.opening .intro .hi .ch { opacity: 0; }
+  html.opening.s1 .intro .hi .ch { opacity: 1; transition: opacity 0.22s ease calc(var(--i) * 32ms); }
+  html.opening .work .map, html.opening .site-header > * { opacity: 0; }
+  /* filter: opacity so it stacks with the tiles' own faded opacity */
+  html.opening .work .tile { filter: opacity(0); translate: 0 28px; }
+  html.opening.s3 .work .tile {
+    filter: opacity(1); translate: 0 0;
+    transition: filter 0.9s ease var(--d, 0s), translate 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s), opacity 0.8s ease, scale 1.1s cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  html.opening.s3 .site-header > * { opacity: 1; transition: opacity 1.1s ease; }
+  html.opening.s3 .work .map { opacity: 1; transition: opacity 0.9s ease 0.7s; }
   @view-transition { navigation: auto; }
   @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   /* coming back from the case study, the app window shrinks into its tile */
@@ -221,7 +255,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   const stage = work.querySelector<HTMLElement>('.stage')!;
   const tiles = [...stage.querySelectorAll<HTMLElement>('.tile')];
   const dots = [...stage.querySelectorAll<HTMLButtonElement>('.dots button')];
-  const countEl = stage.querySelector('.cur')!;
   const cols = Number(stage.dataset.cols);
   const rows = Math.ceil(tiles.length / cols);
   const phone = matchMedia('(max-width: 860px)');
@@ -231,7 +264,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   const mark = (els: HTMLElement[], i: number) => els.forEach((el, k) => (k === i ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')));
   mark(dots, cur);
-  countEl.textContent = String(cur + 1).padStart(2, '0');
 
   let busyUntil = 0;
   function spot(i: number) {
@@ -241,7 +273,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     stage.style.setProperty('--r', String(Math.floor(cur / cols)));
     mark(tiles, cur);
     mark(dots, cur);
-    countEl.textContent = String(cur + 1).padStart(2, '0');
+    stage.dataset.intro = row() === 0 ? 'on' : 'off';
     busyUntil = performance.now() + SLIDE;
     return true;
   }
@@ -251,25 +283,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     return c >= 0 && c < cols && r >= 0 && r < rows && spot(r * cols + c);
   };
 
-  // where the page sits when the stage fills the screen under the sticky header
+  // the stage fills the screen under the sticky header
   const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64;
   const stageY = () => work.offsetTop - headerH();
   const inPlace = () => !phone.matches && Math.abs(scrollY - stageY()) < 3;
-
-  // glide the page to y (pond ↔ stage), slow and eased like the spotlight
-  let glide = 0;
-  function glideTo(y: number) {
-    cancelAnimationFrame(glide);
-    const from = scrollY, t0 = performance.now(), dur = reduced ? 1 : 1000;
-    busyUntil = t0 + dur;
-    const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / dur);
-      scrollTo(0, from + (y - from) * ease(k));
-      if (k < 1) glide = requestAnimationFrame(tick);
-    };
-    glide = requestAnimationFrame(tick);
-  }
 
   // One move per gesture. After a swipe, a trackpad keeps sending ever-smaller "momentum"
   // events for a second or two, and the next swipe often starts before they stop. So a new
@@ -306,19 +323,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
     const d = horiz ? e.deltaX : e.deltaY;
     const dir = Math.sign(d);
-    if (scrollY < stageY() - 2) {
-      // in the pond: scrolling down glides to the work stage
-      if (horiz || dir < 0) return;
-      e.preventDefault();
-      if (take(d)) glideTo(stageY());
-      return;
-    }
     if (!inPlace()) return;
     e.preventDefault();
     if (!take(d)) return;
     if (horiz) step(dir, 0) || bump(dir, 0);
     else if (step(0, dir)) return;
-    else if (dir < 0) glideTo(0); // up from the first row: back to the pond
     else bump(0, dir);
   }, { passive: false });
 
@@ -347,7 +356,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   // the chips sit out the page transition so they don't stretch with the tile: dropped before
   // opening Camera AI, and faded back in once the window has shrunk back into its tile
   // (every live tile morphs into its case study's hero)
-  stage.querySelectorAll<HTMLElement>('.cam-tile, .photo-tile, .band-tile').forEach((t) => {
+  stage.querySelectorAll<HTMLElement>('.photo-tile, .band-tile').forEach((t) => {
     t.addEventListener('click', (e) => {
       if (t.getAttribute('aria-current') === 'true' && !(e.metaKey || e.ctrlKey || e.shiftKey)) t.classList.add('leaving');
     });
@@ -356,6 +365,46 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   // the inline script above already put the project we came back from in the spotlight
   if (location.search.includes('spot=')) history.replaceState(null, '', '/#work');
+
+  // every load: the page builds itself in order
+  const html = document.documentElement;
+  if (html.classList.contains('opening')) {
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      // split the sentence into letters (keeping the black name), then type it
+      const hi = stage.querySelector<HTMLElement>('.hi')!;
+      hi.setAttribute('aria-label', hi.textContent!.trim());
+      let n = 0;
+      const walk = (node: Node) => {
+        for (const child of [...node.childNodes]) {
+          if (child.nodeType === Node.TEXT_NODE) {
+            const frag = document.createDocumentFragment();
+            for (const ch of child.textContent!) {
+              const sp = document.createElement('span');
+              sp.className = 'ch';
+              sp.setAttribute('aria-hidden', 'true');
+              sp.textContent = ch;
+              sp.style.setProperty('--i', String(n++));
+              frag.append(sp);
+              if (ch === '.' && n < 30) n += 10; // a beat after "Manasvi."
+            }
+            child.replaceWith(frag);
+          } else walk(child);
+        }
+      };
+      walk(hi);
+      hi.dataset.split = '';
+      await sleep(350); html.classList.add('s1');
+      await sleep(n * 32 + 400);
+      // the spotlit tile first, then its neighbours along the row, then the row below
+      tiles.forEach((t, k) => {
+        const dc = Math.abs((k % cols) - col()), dr = Math.abs(Math.floor(k / cols) - row());
+        t.style.setProperty('--d', `${dc * 160 + dr * 260}ms`);
+      });
+      html.classList.add('s3');
+      await sleep(1900); html.classList.remove('opening', 's1', 's3');
+    })();
+  }
 
   addEventListener('keydown', (e) => {
     if (!inPlace() || e.metaKey || e.ctrlKey || e.altKey || performance.now() < busyUntil) return;

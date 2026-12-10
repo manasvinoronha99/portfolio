@@ -3,7 +3,7 @@
 
 :root {
   /* shell tokens (from the LN/RF wireframes) */
-  --bg: #f2f2ef;
+  --bg: #fcfcfb;
   --ink: #111111;
   --muted: #6b6b66;
   --line: #c9c9c5;
@@ -13,7 +13,7 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   --gutter: 48px;
-  --header-h: 64px;
+  --header-h: 56px;
   --max: 1440px;
 }
 
