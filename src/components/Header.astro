@@ -22,7 +22,6 @@ const kit: [string, string[]][] = [
 ];
 const linkedin = 'https://www.linkedin.com/in/manasvi-noronha-2628b92b0';
 const photos = 'http://photography-portfolio.manasvinoronha.me/';
-const instagram = 'https://www.instagram.com/manasvinoronha_/';
 ---
 
 <header class="site-header" data-auto={auto ? '' : undefined}>
@@ -52,7 +51,6 @@ const instagram = 'https://www.instagram.com/manasvinoronha_/';
       <div class="links">
         <a class:list={['resume', { todo: !resume }]} href={resume || undefined} target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
         <a href={`mailto:${email}`}>{email}</a>
-        <a href={instagram} target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>
         <a href={linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
       </div>
     </div>
