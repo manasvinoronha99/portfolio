@@ -81,6 +81,14 @@ export const PROJECTS: Project[] = [
     summary: 'An in-car assistant that notices when a drive is getting stressful and helps the driver stay calm.',
     // hand-built page: src/pages/work/vehicle-assistant.astro
   },
-  { slug: 'swarm', title: 'SWARM', kind: 'Coming soon', year: '', status: 'soon', summary: '' },
+  {
+    slug: 'swarm',
+    title: 'SWARM',
+    kind: 'Smart Manufacturing System',
+    year: '2026',
+    status: 'live',
+    summary: 'A smart manufacturing system for sustainable boating.',
+    // hand-built page: src/pages/work/swarm.astro
+  },
   { slug: 'zephyr', title: 'Zephyr', kind: 'Coming soon', year: '', status: 'soon', summary: '' },
 ];

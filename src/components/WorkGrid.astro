@@ -21,12 +21,13 @@ const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
 const start = 1;
 // tiles with a photo cover (the case study's hero, or a mockup of the work): opening one grows
 // the photo into the hero
-const covers: Record<string, { src: string; vt: string; pos: string; zoom?: number }> = {
+const covers: Record<string, { src: string; vt: string; pos: string; zoom?: number; video?: string }> = {
   miffy: { src: '/work/miffy/tile.webp', vt: 'cs-miffy', pos: '56% 47%', zoom: 1.3 },
   // Yashica AI: the photo grows into the hero's live app window
   'camera-ai': { src: '/work/camera-ai/tile.webp', vt: 'cam-window', pos: '62% 40%' },
-  // coming soon: the flax wrap still from the SWARM demo film, and Zephyr's glasses view on the water
-  swarm: { src: '/work/swarm/tile.webp', vt: 'cs-swarm', pos: '0% 50%' },
+  // SWARM: the ring forming around a hull, looping (the still is its first frame); it grows into the
+  // same film playing in the hero. Coming soon: Zephyr's glasses view on the water
+  swarm: { src: '/work/swarm/ring-poster.webp', video: '/work/swarm/ring.mp4', vt: 'cs-swarm', pos: '50% 50%' },
   zephyr: { src: '/work/zephyr/tile.webp', vt: 'cs-zephyr', pos: '50% 50%' },
   lookup: { src: '/work/lookup/hero-float-wide.webp', vt: 'cs-lookup', pos: '50% 100%', zoom: 1.13 },
   'vehicle-assistant': { src: '/work/vehicle-assistant/hero-cabin.webp', vt: 'ev9-hero', pos: '60% 50%' },
@@ -55,7 +56,11 @@ const covers: Record<string, { src: string; vt: string; pos: string; zoom?: numb
               aria-label={live ? `Open the ${p.title} case study` : `${p.title}, coming soon`}
             >
               {covers[p.slug] ? (
-                <img class="photo" src={covers[p.slug].src} alt="" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos};scale:${covers[p.slug].zoom ?? 1};transform-origin:${covers[p.slug].pos}`} />
+                covers[p.slug].video ? (
+                  <video class="photo" src={covers[p.slug].video} poster={covers[p.slug].src} autoplay muted loop playsinline preload="metadata" aria-hidden="true" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos};scale:${covers[p.slug].zoom ?? 1};transform-origin:${covers[p.slug].pos}`} />
+                ) : (
+                  <img class="photo" src={covers[p.slug].src} alt="" style={`view-transition-name:${covers[p.slug].vt};object-position:${covers[p.slug].pos};scale:${covers[p.slug].zoom ?? 1};transform-origin:${covers[p.slug].pos}`} />
+                )
               ) : (
                 <span class="name">{p.title}</span>
               )}

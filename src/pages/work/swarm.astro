@@ -1,0 +1,369 @@
+---
+// SWARM: the hand-built case study, from Manasvi's MCI final presentation (Figma "MCI Project
+// Research", FINAL Pres page, the v5 row) and the Blender renders in ~/Desktop/SWARM_Factory_Build.
+// Same quiet frame as the other case studies (near-white, titles kept for screen readers only,
+// dotted rules between sections), led by the renders: the ring forming plays in the hero, then
+// why boats need it, the machine part by part, the floor, the stills, and the floor app that
+// runs it. Text is kept to the deck's own lines.
+import CaseLayout from '../../components/CaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+
+const live = PROJECTS.filter((p) => p.status === 'live');
+const i = live.findIndex((p) => p.slug === 'swarm');
+const project = live[i];
+const next = live[(i + 1) % live.length];
+const A = '/work/swarm';
+
+const sections = [
+  { id: 'overview', nav: 'Overview' },
+  { id: 'context', nav: 'Context' },
+  { id: 'ring', nav: 'The ring' },
+  { id: 'arm', nav: 'The arm' },
+  { id: 'mandrel', nav: 'Mandrel' },
+  { id: 'floor', nav: 'Factory floor' },
+  { id: 'renders', nav: 'Renders' },
+  { id: 'interface', nav: 'Interface' },
+  { id: 'c7', nav: 'C7 story' },
+];
+
+const pains = [
+  'Styrene fumes at almost every step',
+  'Slow hand layup that is hard to keep consistent',
+  'A fixed mold for every hull model',
+  'Fiberglass hulls that end up in landfill',
+];
+
+// one set of 1.3 m segments builds every ring; drawn as dashes round a circle, one lit
+const sizes = [
+  { k: 'S', n: 6, d: '2.6', use: 'Kayaks, dinghies' },
+  { k: 'M', n: 12, d: '5.0', use: 'Sailboats' },
+  { k: 'L', n: 16, d: '6.7', use: 'Houseboat floats' },
+];
+const ring = (n: number, d: number) => {
+  const r = 14 + d * 5.2; // radius in the 100-unit box, scaled by diameter
+  const c = 2 * Math.PI * r;
+  const seg = c / n;
+  return { r, dash: `${seg * 0.82} ${seg * 0.18}`, lit: `${seg * 0.82} ${c}` };
+};
+
+const joints = [
+  ['Tape head', 'Spool, guide rollers, compaction roller'],
+  ['Wrist J4 J5', 'Turns the head to follow the hull'],
+  ['Shoulder J2', 'Lifts the arm off the ring'],
+  ['Base J1', 'Slews the arm on its carriage'],
+  ['Carriage', 'Runs on the ring’s inner rail'],
+];
+
+const mandrels = ['Collapsible', 'Bladder', 'Washout', 'Grown mycelium core'];
+
+const stills = [
+  { src: 'through', alt: 'Looking through the ring along the hull axis' },
+  { src: 'tapehead', alt: 'Compaction roller pressing flax tape onto the hull' },
+  { src: 'arms', alt: 'Four arms working from inside the ring' },
+  { src: 'weave', alt: 'Wound flax running into the ring' },
+  { src: 'hero', alt: 'A cell from low at the stern, the ring wrapping the hull' },
+  { src: 'fault', alt: 'Cell C7 held, its ring glowing red' },
+];
+
+const versions = [['V1', 'v1'], ['V2', 'v2'], ['V3', 'v3'], ['Final', 'ui-1']];
+const screens = [['Idle', 'ui-6'], ['Cell detail', 'ui-2'], ['Cell fault', 'ui-4'], ['Queue', 'ui-3'], ['Materials', 'ui-5'], ['Reports', 'ui-7']];
+const story = [
+  ['01 Operator', 'Fault at arm A5'],
+  ['02 Operator', 'Resume requested'],
+  ['03 Supervisor', 'Signed with face'],
+  ['04 Operator', 'C7 running again'],
+];
+const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resumed', 'White flash, hull spins again']];
+---
+
+<CaseLayout project={project} next={next} sections={sections}>
+  <div slot="hero" class="hero">
+    <video src={`${A}/ring.mp4`} poster={`${A}/ring-poster.webp`} autoplay muted loop playsinline aria-label="Pods roll in and lock into a ring around a hull"></video>
+  </div>
+
+  <section id="overview" class="sec intro">
+    <h1>{project.title}</h1>
+    <div class="top">
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Concept, 3D + UI Design</dd></div>
+        <div><dt>Timeline</dt><dd>September to December 2026</dd></div>
+        <div><dt>Course</dt><dd>MCI</dd></div>
+        <div><dt>Tools</dt><dd>Blender, Figma, Figma Weave, Gemini</dd></div>
+        <div><dt>Type</dt><dd>Smart manufacturing system</dd></div>
+      </dl>
+      <div class="aims">
+        <p class="hook">A smart manufacturing system for sustainable boating. Ten years out, in a boatyard on the Atlantic coast of France.</p>
+        <div class="goals">
+          <div><span class="label">Problem</span><p>Sailboat hulls are still laid up by hand in fiberglass and polyester resin.</p></div>
+          <div><span class="label">Solution</span><p>Robotic cells that wind flax tape onto the hull, and one floor app to run them.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="context" class="sec">
+    <h2>Context</h2>
+    <div class="audit" data-reveal>
+      <img class="layup" src={`${A}/hand-layup.webp`} alt="A worker inside a hull mold surrounded by hoses" loading="lazy" />
+      <div class="audit-r">
+        <div class="stat">
+          <span class="label">Styrene in polyester boat resin, by weight</span>
+          <b>30 to 50%</b>
+        </div>
+        <ol class="pains">
+          {pains.map((p, k) => <li><span class="label">0{k + 1}</span>{p}</li>)}
+        </ol>
+      </div>
+    </div>
+    <div class="versus" data-reveal>
+      <figure>
+        <img src={`${A}/mycelium.webp`} alt="Mycelium material samples" loading="lazy" />
+        <figcaption><span class="label">Mycelium</span><b>7 to 9 weeks</b><span>to grow, and soaks up water</span></figcaption>
+      </figure>
+      <figure class="pick">
+        <img src={`${A}/flax.webp`} alt="Raw flax fibre" loading="lazy" />
+        <figcaption><span class="label">Flax</span><b>Hours</b><span>laid by robots, grown in Europe</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="ring" class="sec">
+    <h2>The ring</h2>
+    <figure class="wide" data-reveal>
+      <img src={`${A}/elevation.webp`} alt="A cell side-on: the hull spinning between headstock and tailstock, passing through the ring" loading="lazy" />
+      <figcaption class="cap">The hull passes through the ring. The arms work from the inside, so nothing hangs over the boat.</figcaption>
+    </figure>
+    <div class="sizes" data-reveal>
+      {sizes.map((s) => {
+        const g = ring(s.n, +s.d);
+        return (
+          <div class="size">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r={g.r} class="seg" stroke-dasharray={g.dash} />
+              <circle cx="50" cy="50" r={g.r} class="lit" stroke-dasharray={g.lit} />
+            </svg>
+            <span class="label">Size {s.k}</span>
+            <b>{s.n} segments, Ø {s.d} m</b>
+            <span class="use">{s.use}</span>
+          </div>
+        );
+      })}
+    </div>
+    <p class="cap">One set of 1.3 m segments builds every hull size. Pods roll in from the floor and lock into a ring around the hull.</p>
+  </section>
+
+  <section id="arm" class="sec">
+    <h2>The arm</h2>
+    <div class="arm" data-reveal>
+      <img src={`${A}/arm.webp`} alt="One arm, from carriage to tape head" loading="lazy" />
+      <div class="arm-r">
+        <p class="lead">Four arms per ring. Six axes, one tape head each, built from repeat parts so one spare fits every cell.</p>
+        <dl class="joints">
+          {joints.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+    <figure class="wide" data-reveal>
+      <img src={`${A}/tapehead.webp`} alt="The tape head laying flax onto the hull" loading="lazy" />
+      <figcaption class="cap">The tape head lays flax onto the hull as it turns: flax spool, guide rollers, compaction roller, cutter.</figcaption>
+    </figure>
+  </section>
+
+  <section id="mandrel" class="sec">
+    <h2>Mandrel</h2>
+    <p class="lead">What the flax is wound onto, and how it comes back out.</p>
+    <div class="quad" data-reveal>
+      {mandrels.map((m, k) => (
+        <figure>
+          <img src={`${A}/mandrel-${k + 1}.webp`} alt={`${m} mandrel`} loading="lazy" />
+          <figcaption class="label">{m}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section id="floor" class="sec">
+    <h2>Factory floor</h2>
+    <figure class="wide" data-reveal>
+      <img src={`${A}/floor.webp`} alt="Sixteen cells running from the corner of the hall" loading="lazy" />
+    </figure>
+    <div class="nums" data-reveal>
+      <div><span class="label">Cells</span><b>4 × 4</b><span>Two rows per hull type</span></div>
+      <div><span class="label">Hall</span><b>150 × 100 m</b><span>30 m pitch between cells</span></div>
+      <div><span class="label">Hulls</span><b>Side by side</b><span>Sailboats and houseboats on one floor</span></div>
+    </div>
+  </section>
+
+  <section id="renders" class="sec">
+    <h2>Renders</h2>
+    <div class="gallery">
+      {stills.map((s) => <img src={`${A}/${s.src}.webp`} alt={s.alt} loading="lazy" data-reveal />)}
+    </div>
+  </section>
+
+  <section id="interface" class="sec">
+    <h2>Interface</h2>
+    <p class="lead">Badge in, see the whole floor, then open any cell. Operators run the cells; supervisors sign off on anything that restarts one.</p>
+    <figure class="screen big" data-reveal>
+      <img src={`${A}/ui-1.webp`} alt="Floor plan: Hull Line B, eight cells with their state, and the shift's numbers" loading="lazy" />
+    </figure>
+    <div class="screens" data-reveal>
+      {screens.map(([k, f]) => (
+        <figure class="screen">
+          <img src={`${A}/${f}.webp`} alt={k} loading="lazy" />
+          <figcaption class="label">{k}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="iter" data-reveal>
+      <span class="label">Iterations</span>
+      <div class="iter-row">
+        {versions.map(([k, f]) => (
+          <figure class="screen">
+            <img src={`${A}/${f}.webp`} alt={`Floor screen, ${k}`} loading="lazy" />
+            <figcaption class="label">{k}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="cap">Figuring out the best way to display lots of technical information in a digestible way.</p>
+    </div>
+  </section>
+
+  <section id="c7" class="sec">
+    <h2>C7 story</h2>
+    <p class="lead">A cell stops. Two people get it running again.</p>
+    <div class="story" data-reveal>
+      {story.map(([k, v], n) => (
+        <figure class="screen">
+          <img src={`${A}/c7-${n + 1}.webp`} alt={`${k}: ${v}`} loading="lazy" />
+          <figcaption><span class="label">{k}</span>{v}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <figure class="wide" data-reveal>
+      <img src={`${A}/fault.webp`} alt="C7 held in the Blender factory, its ring red" loading="lazy" />
+      <figcaption class="cap">The iPad prototype drives the Blender factory in real time.</figcaption>
+    </figure>
+    <div class="nums states" data-reveal>
+      {states.map(([k, v]) => <div><span class="label">{k}</span><b>{v}</b></div>)}
+    </div>
+    <figure class="wide" data-reveal>
+      <img src={`${A}/mockup.webp`} alt="An operator at the floor display overlooking the cells" loading="lazy" />
+    </figure>
+  </section>
+</CaseLayout>
+
+<style>
+  :global(html), :global(body) { background: #fbfbfa; }
+  :global(body) { --panel: #f0f0ee; --hair: rgba(17, 17, 17, 0.09); --orange: #f26b1d; }
+  :global(.back) { background: #fff !important; }
+
+  .hero { position: absolute; inset: 0; background: #1b1b1b; }
+  .hero video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+  .sec.intro { padding-top: 88px; gap: 80px; }
+  h1 { margin: 0; font-size: clamp(36px, 6.4vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; white-space: nowrap; }
+  h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
+  .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .cap { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .lead { margin: 0; max-width: 40em; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+  figure { margin: 0; }
+  img { display: block; }
+
+  /* overview */
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
+  .facts { margin: 0; display: flex; flex-direction: column; }
+  .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
+  .facts div:first-child { border-top: 0; padding-top: 0; }
+  .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+  .aims { display: flex; flex-direction: column; gap: 40px; }
+  .hook { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .goals div { display: flex; flex-direction: column; gap: 10px; }
+  .goals p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+
+  [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
+
+  .wide img { width: 100%; height: auto; border-radius: 14px; background: var(--panel); }
+  .wide { display: flex; flex-direction: column; gap: 12px; }
+
+  /* context: the hand layup photo beside the styrene figure and the pain points */
+  .audit { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
+  .layup { width: 100%; height: 100%; max-height: 520px; object-fit: cover; border-radius: 14px; }
+  .audit-r { display: flex; flex-direction: column; gap: 16px; }
+  .stat { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 20px; border-radius: 14px; background: var(--panel); }
+  .stat b { font-size: clamp(48px, 6vw, 84px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
+  .pains { margin: 0; padding: 0; list-style: none; }
+  .pains li { display: flex; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--hair); font-size: 17px; }
+  .pains .label { color: var(--orange); }
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .versus img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+  .versus figcaption { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 20px; border-radius: 14px; background: var(--panel); }
+  .versus b { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -0.02em; }
+  .versus figcaption > span:last-child { font-size: 14px; color: var(--muted); }
+  .versus .pick b { color: var(--orange); }
+
+  /* ring sizes */
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .size { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
+  .size svg { width: 100%; aspect-ratio: 1; margin-bottom: 12px; rotate: -90deg; }
+  .size circle { fill: none; stroke-width: 6; }
+  .seg { stroke: #111; }
+  .lit { stroke: var(--orange); }
+  .size b { font-size: 17px; font-weight: 400; }
+  .use { font-size: 14px; color: var(--muted); }
+
+  /* the arm: the cut-out arm on the left, its parts on the right */
+  .arm { display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; align-items: center; }
+  .arm img { width: min(100%, 360px); height: auto; justify-self: center; }
+  .arm-r { display: flex; flex-direction: column; gap: 32px; }
+  .joints { margin: 0; }
+  .joints div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--hair); }
+  .joints dt { padding-top: 3px; }
+  .joints dd { margin: 0; font-size: 15px; }
+
+  .quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .quad img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+  .quad figcaption { margin-top: 10px; }
+
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .nums div { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
+  .nums b { margin-top: 24px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 400; letter-spacing: -0.02em; }
+  .nums div > span:last-child:not(.label) { font-size: 14px; color: var(--muted); }
+  .states b { font-size: 19px; }
+
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--panel); }
+
+  /* screens sit on a dark mat so the dark UI reads as a display */
+  .screen img { width: 100%; height: auto; border-radius: 8px; background: #111; }
+  .screen.big { padding: clamp(16px, 3vw, 40px); border-radius: 14px; background: var(--panel); }
+  .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .screens figcaption, .iter-row figcaption { margin-top: 10px; }
+  .iter { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+  .iter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .story figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 15px; }
+
+  @media (max-width: 860px) {
+    .top, .goals, .audit, .versus, .arm, .story { grid-template-columns: 1fr; }
+    .sizes, .nums { grid-template-columns: 1fr; }
+    .size svg { width: 55%; }
+    .quad, .screens, .iter-row, .gallery { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] { opacity: 1; translate: none; transition: none; }
+  }
+</style>
+
+<script>
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { threshold: 0.15 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  // reduced motion: the hero holds on its first frame
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video').forEach((v) => v.pause());
+</script>
