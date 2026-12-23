@@ -22,7 +22,6 @@ const sections = [
   { id: 'floor', nav: 'Factory floor' },
   { id: 'renders', nav: 'Renders' },
   { id: 'interface', nav: 'Interface' },
-  { id: 'c7', nav: 'C7 story' },
 ];
 
 // today's resin hull against the two bio materials looked at; flax is the one used
@@ -56,15 +55,12 @@ const stills = [
   { src: 'fault', alt: 'Cell C7 held, its ring glowing red' },
 ];
 
-const versions = [['V1', 'v1'], ['V2', 'v2'], ['V3', 'v3'], ['Final', 'ui-1']];
-const screens = [['Idle', 'ui-6'], ['Cell detail', 'ui-2'], ['Cell fault', 'ui-4'], ['Queue', 'ui-3'], ['Materials', 'ui-5'], ['Reports', 'ui-7']];
-const story = [
-  ['01 Operator', 'Fault at arm A5'],
-  ['02 Operator', 'Resume requested'],
-  ['03 Supervisor', 'Signed with face'],
-  ['04 Operator', 'C7 running again'],
+// the interface: three films recorded from the tablet prototype (~/Desktop/SWARM_Tablet_Prototype)
+const films = [
+  { k: 'pages', t: 'Main pages', d: 'Everyone on the floor shares the same four tabs: the floor, the queue, materials and reports.' },
+  { k: 'operator', t: 'Operator', d: 'Maitreyi finds C7 held, pages maintenance and asks the supervisor to resume once the fault is cleared.' },
+  { k: 'supervisor', t: 'Supervisor', d: 'Manasvi reviews the request from the floor, approves the resume and sees it logged in Reports.' },
 ];
-const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resumed', 'White flash, hull spins again']];
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
@@ -173,53 +169,19 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
 
   <section id="interface" class="sec">
     <h2>Interface</h2>
-    <p class="lead">Badge in, see the whole floor, then open any cell. Operators run the cells; supervisors sign off on anything that restarts one.</p>
-    <figure class="screen big" data-reveal>
-      <img src={`${A}/ui-1.webp`} alt="Floor plan: Hull Line B, eight cells with their state, and the shift's numbers" loading="lazy" />
-    </figure>
-    <div class="screens" data-reveal>
-      {screens.map(([k, f]) => (
-        <figure class="screen">
-          <img src={`${A}/${f}.webp`} alt={k} loading="lazy" />
-          <figcaption class="label">{k}</figcaption>
-        </figure>
+    <div class="films">
+      {films.map((f) => (
+        <article class="film" data-reveal>
+          <div class="film-card">
+            <span class="film-t">{f.t}</span>
+            <div class="screen-v">
+              <video src={`${A}/ui-${f.k}.mp4`} poster={`${A}/ui-${f.k}.webp`} muted loop playsinline preload="metadata" aria-label={`${f.t}: ${f.d}`} data-ui></video>
+            </div>
+          </div>
+          <p class="film-d">{f.d}</p>
+        </article>
       ))}
     </div>
-    <div class="iter" data-reveal>
-      <span class="label">Iterations</span>
-      <div class="iter-row">
-        {versions.map(([k, f]) => (
-          <figure class="screen">
-            <img src={`${A}/${f}.webp`} alt={`Floor screen, ${k}`} loading="lazy" />
-            <figcaption class="label">{k}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <p class="cap">Figuring out the best way to display lots of technical information in a digestible way.</p>
-    </div>
-  </section>
-
-  <section id="c7" class="sec">
-    <h2>C7 story</h2>
-    <p class="lead">A cell stops. Two people get it running again.</p>
-    <div class="story" data-reveal>
-      {story.map(([k, v], n) => (
-        <figure class="screen">
-          <img src={`${A}/c7-${n + 1}.webp`} alt={`${k}: ${v}`} loading="lazy" />
-          <figcaption><span class="label">{k}</span>{v}</figcaption>
-        </figure>
-      ))}
-    </div>
-    <figure class="wide" data-reveal>
-      <img src={`${A}/fault.webp`} alt="C7 held in the Blender factory, its ring red" loading="lazy" />
-      <figcaption class="cap">The iPad prototype drives the Blender factory in real time.</figcaption>
-    </figure>
-    <div class="nums states" data-reveal>
-      {states.map(([k, v]) => <div><span class="label">{k}</span><b>{v}</b></div>)}
-    </div>
-    <figure class="wide" data-reveal>
-      <img src={`${A}/mockup.webp`} alt="An operator at the floor display overlooking the cells" loading="lazy" />
-    </figure>
   </section>
 </CaseLayout>
 
@@ -255,6 +217,15 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .goals div { display: flex; flex-direction: column; gap: 10px; }
   .goals p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+
+  /* interface: one grey card per film, the way the other case studies show their UI */
+  .films { display: flex; flex-direction: column; gap: 56px; }
+  .film { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .film-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .film-t { font-size: 15px; font-weight: 500; }
+  .screen-v { border-radius: 12px; overflow: hidden; background: #1a1a1a; box-shadow: 0 24px 48px -28px rgba(10, 10, 20, 0.35); }
+  .screen-v video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  .film-d { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 
   [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
   [data-reveal].in { opacity: 1; translate: 0 0; }
@@ -320,30 +291,20 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .nums div { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
   .nums b { margin-top: 24px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 400; letter-spacing: -0.02em; }
   .nums div > span:last-child:not(.label) { font-size: 14px; color: var(--muted); }
-  .states b { font-size: 19px; }
 
   /* renders: a full-bleed strip that slides sideways while the page scrolls down */
   .hstick.bleed { position: sticky; top: 0; height: 100svh; margin-top: 0; display: flex; align-items: center; overflow: hidden; }
   .strip { flex: none; width: max-content; display: flex; gap: 16px; will-change: transform; }
   .strip img { flex: none; --h: min(76svh, 760px); height: var(--h); width: calc(var(--h) * 16 / 9); object-fit: cover; border-radius: 14px; background: var(--panel); }
 
-  /* screens sit on a dark mat so the dark UI reads as a display */
-  .screen img { width: 100%; height: auto; border-radius: 8px; background: #111; }
   .screen.big { padding: clamp(16px, 3vw, 40px); border-radius: 14px; background: var(--panel); }
-  .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .screens figcaption, .iter-row figcaption { margin-top: 10px; }
-  .iter { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
-  .iter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .story figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 15px; }
 
   @media (max-width: 860px) {
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .head, .ccap .txt { grid-column: 1; }
-    .top, .goals, .mats, .arm, .story { grid-template-columns: 1fr; }
+    .top, .goals, .mats, .arm { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
-    .screens, .iter-row { grid-template-columns: 1fr 1fr; }
     .htrack { height: auto !important; }
     .hstick.bleed { position: static; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; }
     .strip { transform: none !important; }
@@ -410,6 +371,11 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     document.documentElement.classList.toggle('over-bleed', over.size > 0);
   }, { rootMargin: '-30% 0px -30% 0px' });
   bleeds.forEach((el) => bo.observe(el));
+  // interface films play only while they're on screen
+  const uio = new IntersectionObserver((es) => {
+    for (const e of es) { const v = e.target as HTMLVideoElement; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }
+  }, { threshold: 0.4 });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('[data-ui]').forEach((v) => uio.observe(v));
   // reduced motion: the hero holds on its first frame
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video').forEach((v) => v.pause());
 </script>
