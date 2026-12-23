@@ -56,12 +56,6 @@ const stills = [
   { src: 'fault', alt: 'Cell C7 held, its ring glowing red' },
 ];
 
-// the floor plan in miniature: two rows of four rings per boat type, drawn to their diameters
-const floorRows = [
-  { k: 'Sailboats, ring M', d: 5.0 },
-  { k: 'Houseboats, ring L', d: 6.7 },
-];
-
 const versions = [['V1', 'v1'], ['V2', 'v2'], ['V3', 'v3'], ['Final', 'ui-1']];
 const screens = [['Idle', 'ui-6'], ['Cell detail', 'ui-2'], ['Cell fault', 'ui-4'], ['Queue', 'ui-3'], ['Materials', 'ui-5'], ['Reports', 'ui-7']];
 const story = [
@@ -157,21 +151,13 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
 
   <section id="floor" class="sec">
     <h2>Factory floor</h2>
-    <img class="floor-shot" src={`${A}/floor.webp`} alt="Sixteen cells running from the corner of the hall" loading="lazy" data-reveal />
-    <div class="floor" data-reveal>
-      <div class="floor-txt">
-        <p class="arm-lead">Sixteen cells on one floor, grouped by the size of boat they build.</p>
-        <p>Each row runs on its own rail track, so hulls move through the hall without crossing paths. Every ring is built from the same segments, so when demand shifts a row can be resized for a different boat instead of the hall being rebuilt.</p>
-      </div>
-      <div class="plan" aria-hidden="true">
-        {floorRows.map((r) => (
-          <div class="plan-group">
-            <span class="plan-dots">{Array.from({ length: 8 }, () => <i style={`--d: ${r.d}`}></i>)}</span>
-            <span class="label">{r.k}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <figure class="wide" data-reveal>
+      <img src={`${A}/floor.webp`} alt="Sixteen cells running from the corner of the hall" loading="lazy" />
+      <figcaption class="floor-cap">
+        <p class="say">One floor, every size of boat.</p>
+        <p class="txt">Each row runs on its own track, and the rings resize from the same segments.</p>
+      </figcaption>
+    </figure>
   </section>
 
   <section id="renders" class="sec">
@@ -321,16 +307,11 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .bleed img { width: 100%; height: min(90svh, 820px); object-fit: cover; }
 
 
-  /* factory floor: the render, then the reasoning beside a miniature of the plan */
-  .floor-shot { width: 100%; height: min(48vh, 460px); object-fit: cover; border-radius: 14px; }
-  .floor { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; align-items: center; }
-  .floor-txt { display: flex; flex-direction: column; gap: 14px; }
-  .floor-txt p:not(.arm-lead) { margin: 0; max-width: 36em; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
-  .plan { display: flex; flex-direction: column; gap: 14px; }
-  .plan-group { display: flex; align-items: center; gap: 20px; }
-  .plan-dots { min-width: 146px; display: grid; grid-template-columns: repeat(4, max-content); gap: 6px 8px; align-items: center; }
-  .plan-dots i { display: block; width: calc(var(--d) * 4.4px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #111; }
-  .plan-group:last-child .plan-dots i { border-color: var(--orange); }
+  /* factory floor: the render at full width, a short title and line under it */
+  .floor-cap { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+  .floor-cap p { margin: 0; }
+  .floor-cap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; }
+  .floor-cap .txt { font-size: 16px; line-height: 1.45; color: var(--muted); }
   .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .nums div { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
   .nums b { margin-top: 24px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 400; letter-spacing: -0.02em; }
@@ -353,7 +334,6 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   @media (max-width: 860px) {
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .head, .ccap .txt { grid-column: 1; }
-    .floor { grid-template-columns: 1fr; gap: 24px; }
     .top, .goals, .mats, .arm, .story { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
