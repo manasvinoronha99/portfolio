@@ -325,7 +325,7 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   /* renders: a full-bleed strip that slides sideways while the page scrolls down */
   .hstick.bleed { position: sticky; top: 0; height: 100svh; margin-top: 0; display: flex; align-items: center; overflow: hidden; }
   .strip { flex: none; width: max-content; display: flex; gap: 16px; will-change: transform; }
-  .strip img { flex: none; --h: min(72svh, 680px); height: var(--h); width: calc(var(--h) * 16 / 9); object-fit: cover; border-radius: 14px; background: var(--panel); }
+  .strip img { flex: none; --h: min(76svh, 760px); height: var(--h); width: calc(var(--h) * 16 / 9); object-fit: cover; border-radius: 14px; background: var(--panel); }
 
   /* screens sit on a dark mat so the dark UI reads as a display */
   .screen img { width: 100%; height: auto; border-radius: 8px; background: #111; }
@@ -347,7 +347,8 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     .htrack { height: auto !important; }
     .hstick.bleed { position: static; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; }
     .strip { transform: none !important; }
-    .strip img { height: 56vw; scroll-snap-align: center; }
+    .strip { padding-inline: 16px; }
+    .strip img { --h: 56vw; scroll-snap-align: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
@@ -385,8 +386,8 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     const strip = htrack.querySelector<HTMLElement>('.strip')!;
     let run = 0;
     const size = () => {
-      const left = htrack.getBoundingClientRect().left;
-      strip.style.paddingInline = `${left}px`;
+      // a narrow margin either side, so the renders run nearly edge to edge
+      strip.style.paddingInline = '32px';
       run = Math.max(0, strip.offsetWidth - document.documentElement.clientWidth);
       htrack.style.height = `${innerHeight + run}px`;
       slide();
