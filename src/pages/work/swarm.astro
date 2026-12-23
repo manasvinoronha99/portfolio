@@ -19,7 +19,6 @@ const sections = [
   { id: 'materials', nav: 'Materials' },
   { id: 'ring', nav: 'Concept' },
   { id: 'arm', nav: 'The arm' },
-  { id: 'mandrel', nav: 'Mandrel' },
   { id: 'floor', nav: 'Factory floor' },
   { id: 'renders', nav: 'Renders' },
   { id: 'interface', nav: 'Interface' },
@@ -51,7 +50,9 @@ const points = [
   ['Made to come apart', 'Every wrap is logged. At the end of its life, the arms can unwind the tape instead of crushing the hull.'],
 ];
 
-const mandrels = ['Collapsible', 'Bladder', 'Washout', 'Grown mycelium core'];
+// Mandrel section taken out for now (Dec 22), to come back once the rest is done. Its images are
+// still in public/work/swarm/mandrel-1..4. Fix when it returns: the last two labels were swapped
+// (mandrel-3 is the grown mycelium core, mandrel-4 the washout).
 
 const stills = [
   { src: 'through', alt: 'Looking through the ring along the hull axis' },
@@ -153,19 +154,6 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   <figure class="bleed" data-reveal>
     <img src={`${A}/tapehead.webp`} alt="A roller pressing a strip of flax tape onto the hull" loading="lazy" />
   </figure>
-
-  <section id="mandrel" class="sec">
-    <h2>Mandrel</h2>
-    <p class="lead">What the flax is wound onto, and how it comes back out.</p>
-    <div class="quad" data-reveal>
-      {mandrels.map((m, k) => (
-        <figure>
-          <img src={`${A}/mandrel-${k + 1}.webp`} alt={`${m} mandrel`} loading="lazy" />
-          <figcaption class="label">{m}</figcaption>
-        </figure>
-      ))}
-    </div>
-  </section>
 
   <section id="floor" class="sec">
     <h2>Factory floor</h2>
@@ -326,9 +314,6 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   :global(html.over-bleed nav.outline) { opacity: 0; pointer-events: none; }
   .bleed img { width: 100%; height: min(90svh, 820px); object-fit: cover; }
 
-  .quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .quad img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
-  .quad figcaption { margin-top: 10px; }
 
   .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .nums div { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
@@ -355,7 +340,7 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     .top, .goals, .mats, .arm, .story { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
-    .quad, .screens, .iter-row, .gallery { grid-template-columns: 1fr 1fr; }
+    .screens, .iter-row, .gallery { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
