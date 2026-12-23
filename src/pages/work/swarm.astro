@@ -236,6 +236,8 @@ const films = [
   .film-t { font-size: 15px; font-weight: 500; }
   .screen-v { border-radius: 12px; overflow: hidden; background: #1a1a1a; box-shadow: 0 24px 48px -28px rgba(10, 10, 20, 0.35); }
   .screen-v video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  /* the whole iPad screenshot, as taken, sized so the caption still fits in the window */
+  .wide .face-shot { width: auto; max-width: 100%; max-height: calc(100svh - 210px); }
   .film-d { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 
   [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
