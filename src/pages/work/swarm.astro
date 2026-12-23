@@ -16,7 +16,7 @@ const A = '/work/swarm';
 
 const sections = [
   { id: 'overview', nav: 'Overview' },
-  { id: 'context', nav: 'Context' },
+  { id: 'materials', nav: 'Materials' },
   { id: 'ring', nav: 'The ring' },
   { id: 'arm', nav: 'The arm' },
   { id: 'mandrel', nav: 'Mandrel' },
@@ -26,11 +26,11 @@ const sections = [
   { id: 'c7', nav: 'C7 story' },
 ];
 
-const pains = [
-  'Styrene fumes at almost every step',
-  'Slow hand layup that is hard to keep consistent',
-  'A fixed mold for every hull model',
-  'Fiberglass hulls that end up in landfill',
+// today's resin hull against the two bio materials looked at; flax is the one used
+const mats = [
+  { k: 'Today: fiberglass', big: '30 to 50%', line: 'styrene in the resin, laid up by hand', img: 'hand-layup', alt: 'A worker inside a hull mold surrounded by hoses' },
+  { k: 'Mycelium', big: '7 to 9 weeks', line: 'to grow, and soaks up water', img: 'mycelium', alt: 'Mycelium material samples' },
+  { k: 'Flax', big: 'Hours', line: 'laid by robots, grown in Europe', img: 'flax', alt: 'Raw flax fibre', pick: true },
 ];
 
 // one set of 1.3 m segments builds every ring; drawn as dashes round a circle, one lit
@@ -101,29 +101,19 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     </div>
   </section>
 
-  <section id="context" class="sec">
-    <h2>Context</h2>
-    <div class="audit" data-reveal>
-      <img class="layup" src={`${A}/hand-layup.webp`} alt="A worker inside a hull mold surrounded by hoses" loading="lazy" />
-      <div class="audit-r">
-        <div class="stat">
-          <span class="label">Styrene in polyester boat resin, by weight</span>
-          <b>30 to 50%</b>
-        </div>
-        <ol class="pains">
-          {pains.map((p, k) => <li><span class="label">0{k + 1}</span>{p}</li>)}
-        </ol>
-      </div>
-    </div>
-    <div class="versus" data-reveal>
-      <figure>
-        <img src={`${A}/mycelium.webp`} alt="Mycelium material samples" loading="lazy" />
-        <figcaption><span class="label">Mycelium</span><b>7 to 9 weeks</b><span>to grow, and soaks up water</span></figcaption>
-      </figure>
-      <figure class="pick">
-        <img src={`${A}/flax.webp`} alt="Raw flax fibre" loading="lazy" />
-        <figcaption><span class="label">Flax</span><b>Hours</b><span>laid by robots, grown in Europe</span></figcaption>
-      </figure>
+  <section id="materials" class="sec">
+    <h2>Materials</h2>
+    <div class="mats" data-reveal>
+      {mats.map((m) => (
+        <figure class:list={[{ pick: m.pick }]}>
+          <img src={`${A}/${m.img}.webp`} alt={m.alt} loading="lazy" />
+          <figcaption>
+            <span class="label">{m.k}</span>
+            <b>{m.big}</b>
+            <span>{m.line}</span>
+          </figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 
@@ -292,21 +282,14 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .wide img { width: 100%; height: auto; border-radius: 14px; background: var(--panel); }
   .wide { display: flex; flex-direction: column; gap: 12px; }
 
-  /* context: the hand layup photo beside the styrene figure and the pain points */
-  .audit { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; }
-  .layup { width: 100%; height: 100%; max-height: 520px; object-fit: cover; border-radius: 14px; }
-  .audit-r { display: flex; flex-direction: column; gap: 16px; }
-  .stat { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 20px; border-radius: 14px; background: var(--panel); }
-  .stat b { font-size: clamp(48px, 6vw, 84px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
-  .pains { margin: 0; padding: 0; list-style: none; }
-  .pains li { display: flex; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--hair); font-size: 17px; }
-  .pains .label { color: var(--orange); }
-  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .versus img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
-  .versus figcaption { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 20px; border-radius: 14px; background: var(--panel); }
-  .versus b { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -0.02em; }
-  .versus figcaption > span:last-child { font-size: 14px; color: var(--muted); }
-  .versus .pick b { color: var(--orange); }
+  /* materials: today's resin hull beside the two bio options, one row that fits the window */
+  .mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mats figure { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); }
+  .mats img { width: 100%; height: min(34vh, 300px); object-fit: cover; }
+  .mats figcaption { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
+  .mats b { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; }
+  .mats figcaption > span:last-child { font-size: 14px; color: var(--muted); }
+  .mats .pick b { color: var(--orange); }
 
   /* ring sizes */
   .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -351,7 +334,7 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .story figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 15px; }
 
   @media (max-width: 860px) {
-    .top, .goals, .audit, .versus, .arm, .story { grid-template-columns: 1fr; }
+    .top, .goals, .mats, .arm, .story { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
     .quad, .screens, .iter-row, .gallery { grid-template-columns: 1fr 1fr; }
