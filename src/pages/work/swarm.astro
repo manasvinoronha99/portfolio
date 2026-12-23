@@ -49,8 +49,8 @@ const steps = [
 
 const stills = [
   { src: 'through', alt: 'Looking through the ring along the hull axis' },
-  { src: 'tapehead', alt: 'A roller pressing flax fiber onto the hull' },
   { src: 'arms', alt: 'Four arms working from inside the ring' },
+  { src: 'elevation', alt: 'A cell side-on, the hull passing through the ring' },
   { src: 'weave', alt: 'Wound flax running into the ring' },
   { src: 'hero', alt: 'A cell from low at the stern, the ring wrapping the hull' },
   { src: 'fault', alt: 'Cell C7 held, its ring glowing red' },
@@ -162,8 +162,12 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
 
   <section id="renders" class="sec">
     <h2>Renders</h2>
-    <div class="gallery">
-      {stills.map((s) => <img src={`${A}/${s.src}.webp`} alt={s.alt} loading="lazy" data-reveal />)}
+    <div class="htrack">
+      <div class="hstick bleed">
+        <div class="strip">
+          {stills.map((s) => <img src={`${A}/${s.src}.webp`} alt={s.alt} decoding="async" />)}
+        </div>
+      </div>
     </div>
   </section>
 
@@ -318,8 +322,10 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .nums div > span:last-child:not(.label) { font-size: 14px; color: var(--muted); }
   .states b { font-size: 19px; }
 
-  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--panel); }
+  /* renders: a full-bleed strip that slides sideways while the page scrolls down */
+  .hstick.bleed { position: sticky; top: 0; height: 100svh; margin-top: 0; display: flex; align-items: center; overflow: hidden; }
+  .strip { flex: none; width: max-content; display: flex; gap: 16px; will-change: transform; }
+  .strip img { flex: none; --h: min(72svh, 680px); height: var(--h); width: calc(var(--h) * 16 / 9); object-fit: cover; border-radius: 14px; background: var(--panel); }
 
   /* screens sit on a dark mat so the dark UI reads as a display */
   .screen img { width: 100%; height: auto; border-radius: 8px; background: #111; }
@@ -337,7 +343,11 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     .top, .goals, .mats, .arm, .story { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
-    .screens, .iter-row, .gallery { grid-template-columns: 1fr 1fr; }
+    .screens, .iter-row { grid-template-columns: 1fr 1fr; }
+    .htrack { height: auto !important; }
+    .hstick.bleed { position: static; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .strip { transform: none !important; }
+    .strip img { height: 56vw; scroll-snap-align: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
@@ -368,6 +378,28 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     };
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+  }
+  // renders: the strip slides left as the track scrolls past, so scrolling down swipes through
+  const htrack = document.querySelector<HTMLElement>('.htrack');
+  if (htrack && matchMedia('(min-width: 861px)').matches) {
+    const strip = htrack.querySelector<HTMLElement>('.strip')!;
+    let run = 0;
+    const size = () => {
+      const left = htrack.getBoundingClientRect().left;
+      strip.style.paddingInline = `${left}px`;
+      run = Math.max(0, strip.offsetWidth - document.documentElement.clientWidth);
+      htrack.style.height = `${innerHeight + run}px`;
+      slide();
+    };
+    const slide = () => {
+      const r = htrack.getBoundingClientRect();
+      const t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      strip.style.transform = `translateX(${-t * run}px)`;
+    };
+    addEventListener('scroll', slide, { passive: true });
+    addEventListener('resize', size);
+    strip.querySelectorAll('img').forEach((im) => im.addEventListener('load', size));
+    size();
   }
   // the side outline steps out of the way while a full-bleed image passes behind it
   const bleeds = document.querySelectorAll('.bleed');
