@@ -17,7 +17,7 @@ const A = '/work/swarm';
 const sections = [
   { id: 'overview', nav: 'Overview' },
   { id: 'materials', nav: 'Materials' },
-  { id: 'ring', nav: 'The ring' },
+  { id: 'ring', nav: 'Concept' },
   { id: 'arm', nav: 'The arm' },
   { id: 'mandrel', nav: 'Mandrel' },
   { id: 'floor', nav: 'Factory floor' },
@@ -33,19 +33,15 @@ const mats = [
   { k: 'Flax', say: 'Placed by robots, grown near the boatyards', big: 'Hours', unit: 'to lay up one hull', img: 'flax', alt: 'Raw flax fibre', pick: true },
 ];
 
-// one set of 1.3 m segments builds every ring; drawn as dashes round a circle, one lit
-const sizes = [
-  { k: 'S', n: 6, d: '2.6', use: 'Kayaks, dinghies' },
-  { k: 'M', n: 12, d: '5.0', use: 'Sailboats' },
-  { k: 'L', n: 16, d: '6.7', use: 'Houseboat floats' },
+// how the cell got to the ring: the three system ideas from Weeks 02 to 04, in order; the last
+// step is the ring that was built. Captions come from the weekly boards.
+const steps = [
+  { k: 'Idea A', t: 'A swarm of pods', img: 'it-pods', c: 'Compact robots, each carrying one arm, wait in a charging bay. A bigger hull just means sending more of them.' },
+  { k: 'Idea A', t: 'Pods on a pin-bed mold', img: 'it-pinbed', c: 'Pins rise to the hull shape and the pods dock around it, so no fixed mold is needed for each model.' },
+  { k: 'Idea A', t: 'Mobile arms on the floor', img: 'it-arms', c: 'Visualized with Gemini: the arms drive in, build the hull and drive away, but they crowd the floor around the boat.' },
+  { k: 'Idea B', t: 'A bridge gantry', img: 'it-gantry', c: 'Telescoping rails stretch to the hull length and the tools work from above, keeping the floor clear.' },
+  { k: 'Idea C', t: 'The ring', img: 'hero', c: 'Like a CT scanner, the object moves and the ring stays. The hull passes through and the arms work from the inside. One set of 1.3 m segments builds rings from 2.6 to 6.7 m.' },
 ];
-const ring = (n: number, d: number) => {
-  const r = 14 + d * 5.2; // radius in the 100-unit box, scaled by diameter
-  const c = 2 * Math.PI * r;
-  const seg = c / n;
-  return { r, dash: `${seg * 0.82} ${seg * 0.18}`, lit: `${seg * 0.82} ${c}` };
-};
-
 const joints = [
   ['Tape head', 'Spool, guide rollers, compaction roller'],
   ['Wrist J4 J5', 'Turns the head to follow the hull'],
@@ -118,29 +114,26 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     </div>
   </section>
 
-  <section id="ring" class="sec">
-    <h2>The ring</h2>
-    <figure class="wide" data-reveal>
-      <img src={`${A}/elevation.webp`} alt="A cell side-on: the hull spinning between headstock and tailstock, passing through the ring" loading="lazy" />
-      <figcaption class="cap">The hull passes through the ring. The arms work from the inside, so nothing hangs over the boat.</figcaption>
-    </figure>
-    <div class="sizes" data-reveal>
-      {sizes.map((s) => {
-        const g = ring(s.n, +s.d);
-        return (
-          <div class="size">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r={g.r} class="seg" stroke-dasharray={g.dash} />
-              <circle cx="50" cy="50" r={g.r} class="lit" stroke-dasharray={g.lit} />
-            </svg>
-            <span class="label">Size {s.k}</span>
-            <b>{s.n} segments, Ø {s.d} m</b>
-            <span class="use">{s.use}</span>
-          </div>
-        );
-      })}
+  <section id="ring" class="sec concept">
+    <h2>Concept</h2>
+    <div class="track" style={`--n: ${steps.length}`}>
+      <div class="stick">
+        <div class="frames">
+          {steps.map((st, k) => <img class:list={['frame', { on: k === 0 }]} src={`${A}/${st.img}.webp`} alt={st.t} loading="lazy" />)}
+        </div>
+        <div class="steps">
+          {steps.map((st, k) => (
+            <div class:list={['step', { on: k === 0, last: k === steps.length - 1 }]}>
+              <span class="label">0{k + 1} {st.k}</span>
+              <p class="say">{st.t}</p>
+            </div>
+          ))}
+        </div>
+        <div class="caps">
+          {steps.map((st, k) => <p class:list={['cap', { on: k === 0 }]}>{st.c}</p>)}
+        </div>
+      </div>
     </div>
-    <p class="cap">One set of 1.3 m segments builds every hull size. Pods roll in from the floor and lock into a ring around the hull.</p>
   </section>
 
   <section id="arm" class="sec">
@@ -294,15 +287,21 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .story-lead { font-size: 19px; max-width: 46em; }
   .mats .pick b { color: var(--orange); }
 
-  /* ring sizes */
-  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .size { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
-  .size svg { width: 100%; aspect-ratio: 1; margin-bottom: 12px; rotate: -90deg; }
-  .size circle { fill: none; stroke-width: 6; }
-  .seg { stroke: #111; }
-  .lit { stroke: var(--orange); }
-  .size b { font-size: 17px; font-weight: 400; }
-  .use { font-size: 14px; color: var(--muted); }
+  /* concept: one big frame that pins while the section scrolls, stepping through the ideas */
+  .track { height: calc(var(--n) * 70vh); }
+  .stick { position: sticky; top: max(24px, (100svh - 760px) / 2); display: flex; flex-direction: column; gap: 20px; }
+  .frames { position: relative; width: 100%; height: min(60vh, 560px); border-radius: 14px; overflow: hidden; background: var(--panel); }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+  .frame.on { opacity: 1; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .step { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 2px solid var(--hair); opacity: 0.35; transition: opacity 0.4s ease, border-color 0.4s ease; }
+  .step .say { margin: 0; font-size: 15px; line-height: 1.3; }
+  .step.on { opacity: 1; border-color: #111; }
+  .caps { display: grid; }
+  .caps .cap { grid-area: 1 / 1; max-width: 44em; font-size: 16px; color: var(--ink); opacity: 0; transition: opacity 0.4s ease; }
+  .caps .cap.on { opacity: 1; }
+  .step.last.on .label { color: var(--orange); }
+  .step.last.on { border-color: var(--orange); }
 
   /* the arm: the cut-out arm on the left, its parts on the right */
   .arm { display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; align-items: center; }
@@ -337,6 +336,8 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .story figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 15px; }
 
   @media (max-width: 860px) {
+    .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .step .say { display: none; }
     .top, .goals, .mats, .arm, .story { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
@@ -352,6 +353,23 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }, { threshold: 0.15 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  // concept: the step follows how far the track has scrolled past the top of the window
+  const track = document.querySelector<HTMLElement>('.track');
+  if (track) {
+    const frames = track.querySelectorAll('.frame'), steps = track.querySelectorAll('.step'), caps = track.querySelectorAll('.caps .cap');
+    let cur = 0;
+    const onScroll = () => {
+      const r = track.getBoundingClientRect();
+      const t = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * 0.9)));
+      const k = Math.floor(t * frames.length);
+      if (k === cur) return;
+      frames[cur].classList.remove('on'); steps[cur].classList.remove('on'); caps[cur].classList.remove('on');
+      frames[k].classList.add('on'); steps[k].classList.add('on'); caps[k].classList.add('on');
+      cur = k;
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
   // reduced motion: the hero holds on its first frame
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video').forEach((v) => v.pause());
 </script>
