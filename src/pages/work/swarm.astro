@@ -22,6 +22,7 @@ const sections = [
   { id: 'floor', nav: 'Factory floor' },
   { id: 'renders', nav: 'Renders' },
   { id: 'interface', nav: 'Interface' },
+  { id: 'signin', nav: 'Face sign-in' },
 ];
 
 // today's resin hull against the two bio materials looked at; flax is the one used
@@ -183,6 +184,16 @@ const films = [
       ))}
     </div>
   </section>
+  <section id="signin" class="sec">
+    <h2>Face sign-in</h2>
+    <article class="film" data-reveal>
+      <div class="film-card">
+        <span class="film-t">Face sign-in</span>
+        <div class="screen-v"><img class="face-shot" src={`${A}/face-signin.webp`} alt="Maitreyi and Manasvi in the iPad's face check, matched as Manasvi, shift supervisor, clearance 3" loading="lazy" /></div>
+      </div>
+      <p class="film-d">Signing in is a face check. The tablet recognizes who is holding it and opens the interface for their role, so an operator lands on their cell and a supervisor lands on the floor with approvals waiting.</p>
+    </article>
+  </section>
 </CaseLayout>
 
 <style>
@@ -224,7 +235,7 @@ const films = [
   .film-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
   .film-t { font-size: 15px; font-weight: 500; }
   .screen-v { border-radius: 12px; overflow: hidden; background: #1a1a1a; box-shadow: 0 24px 48px -28px rgba(10, 10, 20, 0.35); }
-  .screen-v video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  .screen-v video, .face-shot { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
   .film-d { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 
   [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
