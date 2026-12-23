@@ -40,14 +40,7 @@ const steps = [
   { sw: 'Blender', t: 'The first ring', img: 'it-ring-early', c: 'Like a CT scanner, the object moves and the ring stays. The hull passes through instead of robots moving around it.' },
   { sw: 'Blender', t: 'The midterm ring', img: 'it-ring-pods', c: 'The ring rises out of two pods beside the track, and its halves lock together at the top.' },
   { sw: 'Blender', t: 'One panel, three sizes', img: 'it-ring-sizes', c: 'One set of identical 1.3 m segments builds every ring. More segments make a bigger ring.' },
-  { sw: 'Blender, Figma Weave', t: 'The final ring', img: 'hero', c: 'Rebuilt with pivoting arms and real flax tape, working from inside the ring.', last: true },
-];
-// how the arms lay the flax, and why it goes on in strips (from the Week 04 and 08-09 boards)
-const points = [
-  ['Dispensing', 'Each arm carries a spool of flax tape. Rollers feed it out and press it onto the hull as the hull turns.'],
-  ['Following the hull', 'The arms pivot at the shoulder, elbow and wrist, so the tape stays flat as the curve changes.'],
-  ['Strips, not sheets', 'A single sheet would wrinkle over the curved hull. Narrow, overlapping strips follow every curve.'],
-  ['Made to come apart', 'Every wrap is logged. At the end of its life, the arms can unwind the tape instead of crushing the hull.'],
+  { sw: 'Blender, Figma Weave', t: 'The final ring', img: 'hero', c: 'Rebuilt with pivoting arms and real flax fiber, working from inside the ring.', last: true },
 ];
 
 // Mandrel section taken out for now (Dec 22), to come back once the rest is done. Its images are
@@ -56,7 +49,7 @@ const points = [
 
 const stills = [
   { src: 'through', alt: 'Looking through the ring along the hull axis' },
-  { src: 'tapehead', alt: 'Compaction roller pressing flax tape onto the hull' },
+  { src: 'tapehead', alt: 'A roller pressing flax fiber onto the hull' },
   { src: 'arms', alt: 'Four arms working from inside the ring' },
   { src: 'weave', alt: 'Wound flax running into the ring' },
   { src: 'hero', alt: 'A cell from low at the stern, the ring wrapping the hull' },
@@ -93,7 +86,7 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
         <div class="goals">
           <div><span class="label">Problem</span><p>Manufacturing still leans on fixed lines and manual labor that take up space and only make one thing.</p></div>
           <div><span class="label">Solution</span><p>Self-sustaining robotic cells that use space efficiently and adapt to different use cases.</p></div>
-          <div><span class="label">Use case</span><p>Boat hulls. The first cells wind flax tape onto the hull in place of hand layup in fiberglass.</p></div>
+          <div><span class="label">Use case</span><p>Boat hulls. The first cells wrap the hull in flax fiber in place of hand layup in fiberglass.</p></div>
         </div>
       </div>
     </div>
@@ -141,18 +134,19 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   <section id="arm" class="sec">
     <h2>The arm</h2>
     <div class="arm" data-reveal>
-      <img src={`${A}/arm.webp`} alt="One robotic arm with its spool of flax tape" loading="lazy" />
+      <img src={`${A}/arm.webp`} alt="One robotic arm with its roll of flax fiber" loading="lazy" />
       <div class="arm-r">
-        <p class="arm-lead">Four arms work inside each ring, wrapping the hull in strips of flax tape as it turns.</p>
-        <dl class="points">
-          {points.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
-        </dl>
+        <p class="arm-lead">Four arms, each with its own roll of flax fiber.</p>
+        <div class="arm-txt">
+          <p>As the hull turns through the ring, each arm presses a narrow strip of fiber onto it. The arms pivot at the shoulder, elbow and wrist, so the strip stays flat against the curve the whole way round.</p>
+          <p>Working in strips is the point. One big sheet would bunch up over a hull’s curves, but overlapping strips can follow any shape, so the same arms can build a kayak or a houseboat float. Every strip is logged as it goes on, so at the end of its life the hull can be unwound instead of sent to landfill.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <figure class="bleed" data-reveal>
-    <img src={`${A}/tapehead.webp`} alt="A roller pressing a strip of flax tape onto the hull" loading="lazy" />
+    <img src={`${A}/tapehead.webp`} alt="A roller pressing a strip of flax fiber onto the hull" loading="lazy" />
   </figure>
 
   <section id="floor" class="sec">
@@ -305,9 +299,8 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .arm img { width: auto; max-width: 100%; height: min(70vh, 600px); justify-self: center; }
   .arm-r { display: flex; flex-direction: column; gap: 32px; }
   .arm-lead { margin: 0; max-width: 24em; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
-  .points { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; }
-  .points div { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--hair); }
-  .points dd { margin: 0; font-size: 15px; line-height: 1.45; text-wrap: balance; }
+  .arm-txt { display: flex; flex-direction: column; gap: 16px; max-width: 34em; }
+  .arm-txt p { margin: 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
   /* the weave render runs edge to edge between sections */
   .bleed { margin: 120px 0 0; width: 100vw; margin-left: calc(50% - 50vw); }
   :global(nav.outline) { transition: opacity 0.3s ease; }
