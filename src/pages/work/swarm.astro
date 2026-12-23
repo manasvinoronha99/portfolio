@@ -28,9 +28,9 @@ const sections = [
 
 // today's resin hull against the two bio materials looked at; flax is the one used
 const mats = [
-  { k: 'Today: fiberglass', big: '30 to 50%', line: 'styrene in the resin, laid up by hand', img: 'hand-layup', alt: 'A worker inside a hull mold surrounded by hoses' },
-  { k: 'Mycelium', big: '7 to 9 weeks', line: 'to grow, and soaks up water', img: 'mycelium', alt: 'Mycelium material samples' },
-  { k: 'Flax', big: 'Hours', line: 'laid by robots, grown in Europe', img: 'flax', alt: 'Raw flax fibre', pick: true },
+  { k: 'Fiberglass, today', say: 'Laid up by hand in polyester resin', big: '30 to 50%', unit: 'styrene in the resin', img: 'hand-layup', alt: 'A worker inside a hull mold surrounded by hoses' },
+  { k: 'Mycelium', say: 'Slow to grow, and soaks up water', big: '7 to 9 weeks', unit: 'to grow one hull', img: 'mycelium', alt: 'Mycelium material samples' },
+  { k: 'Flax', say: 'Placed by robots, grown near the boatyards', big: 'Hours', unit: 'to lay up one hull', img: 'flax', alt: 'Raw flax fibre', pick: true },
 ];
 
 // one set of 1.3 m segments builds every ring; drawn as dashes round a circle, one lit
@@ -103,14 +103,15 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
 
   <section id="materials" class="sec">
     <h2>Materials</h2>
+    <p class="lead story-lead" data-reveal>Most sailboat hulls are still laid up by hand in fiberglass and polyester resin. Workers breathe styrene at almost every step, every hull model needs its own mold, and the finished boats end up in landfill. I wanted to know if a hull could be made from a natural fiber, by machines instead of by hand, so I compared the two bio materials closest to working: mycelium and flax.</p>
     <div class="mats" data-reveal>
       {mats.map((m) => (
         <figure class:list={[{ pick: m.pick }]}>
           <img src={`${A}/${m.img}.webp`} alt={m.alt} loading="lazy" />
           <figcaption>
             <span class="label">{m.k}</span>
-            <b>{m.big}</b>
-            <span>{m.line}</span>
+            <p class="say">{m.say}</p>
+            <span class="fig"><b>{m.big}</b> {m.unit}</span>
           </figcaption>
         </figure>
       ))}
@@ -285,10 +286,12 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   /* materials: today's resin hull beside the two bio options, one row that fits the window */
   .mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .mats figure { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); }
-  .mats img { width: 100%; height: min(34vh, 300px); object-fit: cover; }
-  .mats figcaption { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
-  .mats b { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; }
-  .mats figcaption > span:last-child { font-size: 14px; color: var(--muted); }
+  .mats img { width: 100%; height: min(28vh, 240px); object-fit: cover; }
+  .mats figcaption { display: flex; flex-direction: column; gap: 8px; padding: 20px; flex: 1; }
+  .mats .say { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
+  .mats .fig { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; color: var(--muted); }
+  .mats .fig b { color: var(--ink); font-weight: 500; }
+  .story-lead { font-size: 19px; max-width: 46em; }
   .mats .pick b { color: var(--orange); }
 
   /* ring sizes */
