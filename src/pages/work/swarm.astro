@@ -27,9 +27,9 @@ const sections = [
 
 // today's resin hull against the two bio materials looked at; flax is the one used
 const mats = [
-  { k: 'Fiberglass, today', say: 'Laid up by hand in polyester resin', big: '30 to 50%', unit: 'styrene in the resin', img: 'hand-layup', alt: 'A worker inside a hull mold surrounded by hoses' },
-  { k: 'Mycelium', say: 'Slow to grow, and soaks up water', big: '7 to 9 weeks', unit: 'to grow one hull', img: 'mycelium', alt: 'Mycelium material samples' },
-  { k: 'Flax', say: 'Placed by robots, grown near the boatyards', big: 'Hours', unit: 'to lay up one hull', img: 'flax', alt: 'Raw flax fibre', pick: true },
+  { k: 'Fiberglass today', say: 'Laid up by hand in polyester resin', big: '30 to 50%', unit: 'styrene in the resin', img: 'hand-layup', alt: 'A worker inside a hull mold surrounded by hoses' },
+  { k: 'Mycelium', say: 'Takes weeks to grow and soaks up water', big: '7 to 9 weeks', unit: 'to grow one hull', img: 'mycelium', alt: 'Mycelium material samples' },
+  { k: 'Flax', say: 'Grown near the boatyards and placed by robots', big: 'Hours', unit: 'to lay up one hull', img: 'flax', alt: 'Raw flax fibre', pick: true },
 ];
 
 // how the cell got to the ring: the three system ideas from Weeks 02 to 04, in order; the last
@@ -136,7 +136,7 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     <div class="arm" data-reveal>
       <img src={`${A}/arm.webp`} alt="One robotic arm with its roll of flax fiber" loading="lazy" />
       <div class="arm-r">
-        <p class="arm-lead">Four arms, each with its own roll of flax fiber.</p>
+        <p class="arm-lead">Every ring holds four arms that each carry their own roll of flax fiber.</p>
         <div class="arm-txt">
           <p>As the hull turns through the ring, each arm presses a narrow strip of fiber onto it. The arms pivot at the shoulder, elbow and wrist, so the strip stays flat against the curve the whole way round.</p>
           <p>Working in strips is the point. One big sheet would bunch up over a hull’s curves, but overlapping strips can follow any shape, so the same arms can build a kayak or a houseboat float. Every strip is logged as it goes on, so at the end of its life the hull can be unwound instead of sent to landfill.</p>
@@ -154,8 +154,8 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
     <figure class="wide" data-reveal>
       <img src={`${A}/floor.webp`} alt="Sixteen cells running from the corner of the hall" loading="lazy" />
       <figcaption class="floor-cap">
-        <p class="say">One floor, every size of boat.</p>
-        <p class="txt">Each row runs on its own track, and the rings resize from the same segments.</p>
+        <p class="say">Sixteen cells share a single floor.</p>
+        <p class="txt">Each row has its own track, and because every ring is built from the same segments, a row can be resized to build a different boat.</p>
       </figcaption>
     </figure>
   </section>
@@ -311,7 +311,7 @@ const states = [['Held', 'Ring pulses red'], ['Cleared', 'Steady amber'], ['Resu
   .floor-cap { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
   .floor-cap p { margin: 0; }
   .floor-cap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; }
-  .floor-cap .txt { font-size: 16px; line-height: 1.45; color: var(--muted); }
+  .floor-cap .txt { max-width: 40em; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
   .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .nums div { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 14px; background: var(--panel); }
   .nums b { margin-top: 24px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 400; letter-spacing: -0.02em; }
