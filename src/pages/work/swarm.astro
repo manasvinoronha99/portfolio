@@ -35,12 +35,12 @@ const mats = [
 // how the cell got to the ring: the three system ideas from Weeks 02 to 04, in order; the last
 // step is the ring that was built. Captions come from the weekly boards.
 const steps = [
-  { sw: 'Blender', t: 'Pods carried the first arms.', img: 'it-pods', c: 'The first idea was a swarm of small robots, each with one arm, that leave a charging bay to work on the hull, so a bigger boat simply calls more of them.' },
-  { sw: 'Blender', t: 'Pins shaped the mold.', img: 'it-pinbed', c: 'A bed of pins rises into the shape of each hull and the pods dock around it, so the system can build any model without a mold made just for it.' },
-  { sw: 'Blender', t: 'Hulls moved through a ring.', img: 'it-ring-early', c: 'Borrowing from a CT scanner, the robots stay fixed in a ring while the hull travels through it on a track, instead of the robots moving around the boat.' },
-  { sw: 'Blender', t: 'Rings split into two halves.', img: 'it-ring-pods', c: 'Each half rises out of a pod beside the track, and the two lock together at the top to close the ring around the hull.' },
-  { sw: 'Blender', t: 'Segments made every cell scalable.', img: 'it-ring-sizes', c: 'Every ring is built from the same segments, so adding or removing a few resizes a cell for a different boat, and the system could adapt to other kinds of large-scale manufacturing.' },
-  { sw: 'Blender, Figma Weave', t: 'Pivoting arms completed the ring.', img: 'hero', c: 'The final ring works from the inside, with pivoting arms that lay flax fiber directly onto the hull as it passes through.', last: true },
+  { sw: 'Blender', t: 'Pods', img: 'it-pods', c: 'Small one-armed robots leave a charging bay to work on the hull, and bigger boats call more of them.' },
+  { sw: 'Blender', t: 'Pin bed', img: 'it-pinbed', c: 'Pins rise into the shape of each hull and the pods dock around it, so no model needs its own mold.' },
+  { sw: 'Blender', t: 'First ring', img: 'it-ring-early', c: 'Like a CT scanner, the robots stay fixed in a ring while the hull travels through it on a track.' },
+  { sw: 'Blender', t: 'Split ring', img: 'it-ring-pods', c: 'Each half of the ring rises out of a pod beside the track, and the two lock together at the top.' },
+  { sw: 'Blender', t: 'Segments', img: 'it-ring-sizes', c: 'Adding or removing segments resizes a cell for any boat, and could adapt it to other kinds of manufacturing.' },
+  { sw: 'Blender, Figma Weave', t: 'Final ring', img: 'hero', c: 'Pivoting arms work from inside the ring, laying flax fiber onto the hull as it passes through.', last: true },
 ];
 
 // Mandrel section taken out for now (Dec 22), to come back once the rest is done. Its images are
@@ -278,7 +278,7 @@ const films = [
   .ccap p { margin: 0; }
   .ccap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
   .ccap.last .say { color: var(--orange); }
-  .ccap .txt { max-width: 36em; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  .ccap .txt { justify-self: end; max-width: 34em; text-align: right; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
 
   /* the arm: the cut-out arm on the left, its parts on the right */
   .arm { display: grid; grid-template-columns: 1fr 1.6fr; gap: 56px; align-items: center; }
@@ -314,6 +314,7 @@ const films = [
   @media (max-width: 860px) {
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .head, .ccap .txt { grid-column: 1; }
+    .ccap .txt { justify-self: start; text-align: left; }
     .top, .goals, .mats, .arm { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
