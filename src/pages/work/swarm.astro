@@ -35,12 +35,12 @@ const mats = [
 // how the cell got to the ring: the three system ideas from Weeks 02 to 04, in order; the last
 // step is the ring that was built. Captions come from the weekly boards.
 const steps = [
-  { sw: 'Blender', t: 'Version 1', img: 'it-pods', c: 'The first idea was a swarm of one-armed robots that leave a charging bay to work on the hull, so bigger boats call more of them.' },
-  { sw: 'Blender', t: 'Version 2', img: 'it-pinbed', c: 'A bed of pins rises into the shape of each hull and the pods dock around it, so no model needs a mold made just for it.' },
-  { sw: 'Blender', t: 'Version 3', img: 'it-ring-early', c: 'Like a CT scanner, the robots stay fixed in a ring while the hull travels through it, instead of moving around the boat.' },
-  { sw: 'Blender', t: 'Version 4', img: 'it-ring-pods', c: 'Each half of the ring rises from a pod beside the track, and the two lock together at the top to close around the hull.' },
-  { sw: 'Blender', t: 'Version 5', img: 'it-ring-sizes', c: 'Every ring uses the same segments, so a cell resizes for any boat and could adapt to other kinds of manufacturing.' },
-  { sw: 'Blender, Figma Weave', t: 'Version 6', img: 'hero', c: 'The final ring works from the inside, with pivoting arms that lay flax fiber onto the hull as it passes through.', last: true },
+  { sw: 'Blender', t: 'Version 1', img: 'it-pods', c: 'The first idea was a swarm of small robots, each with one arm, that leave a charging bay to work on the hull, so bigger boats call more of them.' },
+  { sw: 'Blender', t: 'Version 2', img: 'it-pinbed', c: 'A bed of pins rises into the shape of each hull and the pods dock around it, so the system can build any model without a mold made just for it.' },
+  { sw: 'Blender', t: 'Version 3', img: 'it-ring-early', c: 'Borrowing from a CT scanner, the robots stay fixed in a ring while the hull travels through it on a track, instead of moving around the boat.' },
+  { sw: 'Blender', t: 'Version 4', img: 'it-ring-pods', c: 'Each half of the ring rises out of a pod beside the track, and the two lock together at the top to close the ring around the hull.' },
+  { sw: 'Blender', t: 'Version 5', img: 'it-ring-sizes', c: 'Every ring uses the same segments, so adding or removing a few resizes a cell for any boat and could adapt it to other kinds of manufacturing.' },
+  { sw: 'Blender, Figma Weave', t: 'Version 6', img: 'hero', c: 'The final ring works from the inside, with pivoting arms that lay flax fiber directly onto the hull as it passes through the cell.', last: true },
 ];
 
 // Mandrel section taken out for now (Dec 22), to come back once the rest is done. Its images are
@@ -280,6 +280,7 @@ const films = [
   .ccap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
   .ccap.last .say { color: var(--orange); }
   .ccap .txt { justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  @media (max-width: 1279px) { .ccap .txt { font-size: 15px; } }
 
   /* the arm: the cut-out arm on the left, its parts on the right */
   .arm { display: grid; grid-template-columns: 1fr 1.6fr; gap: 56px; align-items: center; }
