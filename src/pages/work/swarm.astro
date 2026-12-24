@@ -35,12 +35,12 @@ const mats = [
 // how the cell got to the ring: the three system ideas from Weeks 02 to 04, in order; the last
 // step is the ring that was built. Captions come from the weekly boards.
 const steps = [
-  { sw: 'Blender', t: 'Pods', img: 'it-pods', c: 'Small one-armed robots leave a charging bay to work on the hull, and bigger boats call more of them.' },
-  { sw: 'Blender', t: 'Pin bed', img: 'it-pinbed', c: 'Pins rise into the shape of each hull and the pods dock around it, so no model needs its own mold.' },
-  { sw: 'Blender', t: 'First ring', img: 'it-ring-early', c: 'Like a CT scanner, the robots stay fixed in a ring while the hull travels through it on a track.' },
-  { sw: 'Blender', t: 'Split ring', img: 'it-ring-pods', c: 'Each half of the ring rises out of a pod beside the track, and the two lock together at the top.' },
-  { sw: 'Blender', t: 'Segments', img: 'it-ring-sizes', c: 'Adding or removing segments resizes a cell for any boat, and could adapt it to other kinds of manufacturing.' },
-  { sw: 'Blender, Figma Weave', t: 'Final ring', img: 'hero', c: 'Pivoting arms work from inside the ring, laying flax fiber onto the hull as it passes through.', last: true },
+  { sw: 'Blender', t: 'Version 1', img: 'it-pods', c: 'The first idea was a swarm of one-armed robots that leave a charging bay to work on the hull, so bigger boats call more of them.' },
+  { sw: 'Blender', t: 'Version 2', img: 'it-pinbed', c: 'A bed of pins rises into the shape of each hull and the pods dock around it, so no model needs a mold made just for it.' },
+  { sw: 'Blender', t: 'Version 3', img: 'it-ring-early', c: 'Like a CT scanner, the robots stay fixed in a ring while the hull travels through it, instead of moving around the boat.' },
+  { sw: 'Blender', t: 'Version 4', img: 'it-ring-pods', c: 'Each half of the ring rises from a pod beside the track, and the two lock together at the top to close around the hull.' },
+  { sw: 'Blender', t: 'Version 5', img: 'it-ring-sizes', c: 'Every ring uses the same segments, so a cell resizes for any boat and could adapt to other kinds of manufacturing.' },
+  { sw: 'Blender, Figma Weave', t: 'Version 6', img: 'hero', c: 'The final ring works from the inside, with pivoting arms that lay flax fiber onto the hull as it passes through.', last: true },
 ];
 
 // Mandrel section taken out for now (Dec 22), to come back once the rest is done. Its images are
@@ -270,15 +270,16 @@ const films = [
   .tick.on { background: #111; }
   .tick.last.on { background: var(--orange); }
   .caps { display: grid; }
-  /* the caption sits on the same six columns as the ticks: name under the first two, text from the third */
+  /* the caption sits on the same six columns as the ticks: version under the first, text ending flush with the image */
   .ccap { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
-  .ccap .head { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 6px; }
-  .ccap .txt { grid-column: 3 / 7; }
+  .ccap .head { grid-column: 1 / 2; display: flex; flex-direction: column; gap: 6px; }
+  .ccap .txt { grid-column: 2 / 7; }
   .ccap.on { opacity: 1; }
+  .ccap .label { white-space: nowrap; }
   .ccap p { margin: 0; }
   .ccap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
   .ccap.last .say { color: var(--orange); }
-  .ccap .txt { justify-self: end; max-width: 34em; text-align: right; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  .ccap .txt { justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
 
   /* the arm: the cut-out arm on the left, its parts on the right */
   .arm { display: grid; grid-template-columns: 1fr 1.6fr; gap: 56px; align-items: center; }
@@ -314,7 +315,7 @@ const films = [
   @media (max-width: 860px) {
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .head, .ccap .txt { grid-column: 1; }
-    .ccap .txt { justify-self: start; text-align: left; }
+    .ccap .txt { justify-self: start; }
     .top, .goals, .mats, .arm { grid-template-columns: 1fr; }
     .sizes, .nums { grid-template-columns: 1fr; }
     .size svg { width: 55%; }
@@ -353,6 +354,23 @@ const films = [
     };
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    // two lines, the top one longer and ending flush with the image: wrap at a bit over half
+    // the caption's length (capped by the column), then shrink the box to that top line
+    const fit = () => caps.forEach((c) => {
+      const p = c.querySelector<HTMLElement>('.txt')!;
+      p.style.width = '';
+      if (getComputedStyle(p).justifySelf !== 'end') return;
+      p.style.width = 'max-content'; p.style.maxWidth = 'none';
+      const full = p.getBoundingClientRect().width;
+      p.style.maxWidth = '';
+      p.style.width = `${Math.ceil(full * 0.56)}px`;
+      const rg = document.createRange(); rg.selectNodeContents(p);
+      const w = Math.max(...[...rg.getClientRects()].map((x) => x.width));
+      p.style.width = `${Math.ceil(w) + 1}px`;
+    });
+    fit();
+    addEventListener('resize', fit);
+    document.fonts?.ready.then(fit);
   }
   // renders: the strip slides left as the track scrolls past, so scrolling down swipes through
   const htrack = document.querySelector<HTMLElement>('.htrack');
