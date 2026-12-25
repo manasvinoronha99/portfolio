@@ -97,11 +97,12 @@ const flows = [
     <h2>Competition</h2>
     <div class="plot" data-plot>
       <svg viewBox="0 0 800 400" role="img" aria-label="Positioning matrix: every competitor sits on the data-dense side, and Zephyr sits alone in the corner that is glanceable and works with what sailors already bring">
-        <path class="axis" d="M20 200 H780" /><path class="axis" d="M400 16 V384" />
-        <text class="ax" x="20" y="188">Data-dense</text>
-        <text class="ax" x="780" y="188" text-anchor="end">Glanceable</text>
-        <text class="ax" x="410" y="26">Works with what sailors bring</text>
-        <text class="ax" x="410" y="380">Needs a dedicated setup</text>
+        <path class="axis" d="M44 200 H756" /><path class="axis" d="M400 36 V364" />
+        <!-- each label centred on the end of its axis; the x labels read bottom to top -->
+        <text class="ax" x="400" y="22" text-anchor="middle">Works with what sailors bring</text>
+        <text class="ax" x="400" y="388" text-anchor="middle">Needs a dedicated setup</text>
+        <text class="ax" text-anchor="middle" transform="translate(30 200) rotate(-90)">Data-dense</text>
+        <text class="ax" text-anchor="middle" transform="translate(778 200) rotate(-90)">Glanceable</text>
         {rivals.map((r, k) => (
           <g class="pill" style={`--i:${k}`} transform={`translate(${r.x} ${r.y})`}>
             <rect x={-r.w / 2} y="-14" width={r.w} height="28" rx="14" />
@@ -224,7 +225,7 @@ const flows = [
      alone in its corner. It resets once it has left the screen, so it builds again */
   .plot { background: var(--panel); border-radius: 20px; padding: clamp(16px, 2.6vw, 36px); }
   .plot svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
-  .axis { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: 760; stroke-dashoffset: 760; }
+  .axis { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: 712; stroke-dashoffset: 712; }
   .ax { font: 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); opacity: 0; }
   .pill { opacity: 0; }
   .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
