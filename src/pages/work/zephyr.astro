@@ -119,8 +119,8 @@ const board = [
 // the phone and the tablet side by side beneath so their styles can be compared
 const films = {
   glasses: { t: 'AR glasses', d: 'On the water, one line leads her from the dock to the first mark. If the boat goes over, the glasses check on her and walk her through getting back up.' },
-  phone: 'At home, the app checks her wind limit and sends the planned course to her glasses.',
-  tablet: 'From the coach boat, Justin sets the drill, follows every boat live and is alerted the moment anyone capsizes.',
+  phone: 'At home, the app checks her wind limit and sends her course to the glasses.',
+  tablet: 'From the coach boat, Justin sets up the drill, follows every boat live, cues one sailor at a time and is alerted the moment anyone capsizes.',
 };
 ---
 
@@ -505,11 +505,12 @@ const films = {
   .fin figcaption { max-width: 48em; }
   .fin video { display: block; min-width: 0; mix-blend-mode: darken; }
   .v-glasses { width: 100%; height: auto; aspect-ratio: 1700 / 750; }
-  .v-tablet { width: 100%; height: auto; aspect-ratio: 1600 / 1120; }
+  .v-tablet { width: 100%; height: auto; aspect-ratio: 1520 / 1090; }
   /* the phone fills its card's height, which the tablet's card sets */
   .c-phone { position: relative; }
-  .v-phone { position: absolute; top: var(--p); bottom: var(--p); left: 50%; translate: -50% 0; height: calc(100% - 2 * var(--p)); width: auto; aspect-ratio: 800 / 1474; }
-  .duo { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; }
+  .v-phone { position: absolute; top: var(--p); bottom: var(--p); left: 50%; translate: -50% 0; height: calc(100% - 2 * var(--p)); width: auto; aspect-ratio: 600 / 1152; }
+  .duo { display: grid; grid-template-columns: 4.4fr 7.6fr; gap: 16px; }
+  @media (max-width: 1100px) { .duo p { font-size: 15px; } }
 
   @media (max-width: 860px) {
     .top, .goals { grid-template-columns: 1fr; }
