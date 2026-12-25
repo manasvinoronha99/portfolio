@@ -1,0 +1,384 @@
+---
+// Zephyr: the hand-built case study, from Manasvi's Vis IXD final presentation (Figma "Vis IXD
+// Presentation Week 1", Final Presentation page). Same quiet frame as SWARM: the glasses view in
+// the hero, then the three sailors it was designed around, the identity, Mina's sail as a
+// storyboard, the glasses step by step, and the phone app and coach tablet around them.
+import CaseLayout from '../../components/CaseLayout.astro';
+import { PROJECTS } from '../../data/projects';
+
+const live = PROJECTS.filter((p) => p.status === 'live');
+const i = live.findIndex((p) => p.slug === 'zephyr');
+const project = live[i];
+const next = live[(i + 1) % live.length];
+const A = '/work/zephyr';
+
+const sections = [
+  { id: 'overview', nav: 'Overview' },
+  { id: 'sailors', nav: 'Sailors' },
+  { id: 'identity', nav: 'Identity' },
+  { id: 'storyboard', nav: 'Storyboard' },
+  { id: 'glasses', nav: 'Glasses' },
+  { id: 'app', nav: 'Phone app' },
+  { id: 'coach', nav: 'Coach tablet' },
+];
+
+// the personas, each shown in the moment from their posture study and what it asked of the design
+const sailors = [
+  { img: 'mark', k: 'Mark · Solo sailor', say: '“I know the theory. Out on the water, it all disappears.”', fig: 'Rigging takes both of his hands, so the checklist in his glasses is confirmed with a glance or his voice.', alt: 'A sailor kneeling on a dock, rigging a dinghy' },
+  { img: 'mina', k: 'Mina · First-timer', say: '“I can’t even tell where the wind is coming from.”', fig: 'When a gust hits she can only react, so the alert clears everything else and gives one instruction.', alt: 'A sailor hiking out as a small boat heels in a gust' },
+  { img: 'justin', k: 'Justin · Instructor', say: '“I can only be beside one student at a time.”', fig: 'Engine noise drowns out his voice, so his tablet shows the whole fleet and sends cues to one boat.', alt: 'An instructor at the helm of a coach boat' },
+];
+
+const colors = [
+  { n: 'Sea Salt', h: '#F4F2ED' },
+  { n: 'Deep Water', h: '#0D1B26' },
+  { n: 'Fog', h: '#738592' },
+  { n: 'Signal Lime', h: '#C6F23A' },
+];
+
+// Mina's sail, from the storyboard frames in the deck
+const board = ['Plan the sail', 'At the dock', 'On the line', 'A gust hits', 'Capsize', 'Head in'];
+
+// the glasses, one moment at a time; the text under each comes from what the screen shows
+const steps = [
+  { sw: 'Solo sail', t: 'Launch', img: 'g-launch', c: 'At the dock, the line appears on the water and points her to the start, with the wind in one corner and her boat speed in the other.' },
+  { sw: 'Solo sail', t: 'Upwind', img: 'g-upwind', c: 'Upwind, the line traces the best course to the first mark, so she can keep her eyes on the water instead of reading numbers.' },
+  { sw: 'Solo sail', t: 'Wind shift', img: 'g-shift', c: 'When the wind swings, the line bends toward the new heading and a countdown tells her exactly when it is time to tack.' },
+  { sw: 'Solo sail', t: 'Gust', img: 'g-gust', c: 'Seconds before a gust arrives, every other cue clears from the view and a single instruction takes over: ease the sheet.' },
+  { sw: 'Capsize', t: 'Check in', img: 'g-checkin', c: 'If the boat goes over, the glasses ask whether she is okay and share her location for help if she doesn’t answer in eight seconds.' },
+  { sw: 'Capsize', t: 'Head in', img: 'g-reset', c: 'Once she is back aboard, the glasses show how long the recovery took and let her decide by voice to keep sailing or head in.', last: true },
+];
+
+const phones = ['Today', 'Choose a time', 'Session focus', 'Review course', 'Send course', 'Today’s plan'];
+const coach = [
+  { t: 'New session', alt: 'Choosing a drill, guidance level and wind limit for the session' },
+  { t: 'Course', alt: 'The course drawn as marks on a map of Mission Bay' },
+  { t: 'Live fleet', alt: 'Every boat on the map with its speed, ranked by who is falling behind' },
+  { t: 'Cues', alt: 'The cues sent to each sailor and whether they have seen them' },
+  { t: 'Cue to one sailor', alt: 'Sam’s cross-track error and a cue to head up' },
+  { t: 'Capsize', alt: 'Ava capsized, with a timer, her position and a button to go to her' },
+  { t: 'Debrief', alt: 'A recap of shifts, speed and tacks for every sailor' },
+];
+---
+
+<CaseLayout project={project} next={next} sections={sections}>
+  <div slot="hero" class="hero">
+    <img src={`${A}/hero.webp`} alt="The view through Zephyr: a lime line on the water leading upwind, with wind and speed in the corners" />
+  </div>
+
+  <section id="overview" class="sec intro">
+    <h1>{project.title}</h1>
+    <div class="top">
+      <dl class="facts">
+        <div><dt>Role</dt><dd>UX Research, UI + Brand Design</dd></div>
+        <div><dt>Timeline</dt><dd>September to December 2026</dd></div>
+        <div><dt>Course</dt><dd>Visual Interaction Design</dd></div>
+        <div><dt>Tools</dt><dd>Figma</dd></div>
+      </dl>
+      <div class="aims">
+        <p class="hook">AR glasses that help new sailors learn to sail and stay safe while they do it.</p>
+        <div class="goals">
+          <div><span class="label">Problem</span><p>Beginners sailing alone can’t see wind shifts coming, and boat instruments show numbers they don’t know how to read yet.</p></div>
+          <div><span class="label">Solution</span><p>A soft line on the water shows the best course, simple cues say when to act, and the help fades as their skills grow.</p></div>
+          <div><span class="label">Ecosystem</span><p>The glasses work with a phone app for planning at home and a tablet for instructors on the coach boat.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sailors" class="sec">
+    <h2>Sailors</h2>
+    <div class="cards" data-reveal>
+      {sailors.map((s) => (
+        <figure>
+          <img src={`${A}/${s.img}.webp`} alt={s.alt} loading="lazy" />
+          <figcaption>
+            <span class="label">{s.k}</span>
+            <p class="say">{s.say}</p>
+            <p class="fig">{s.fig}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section id="identity" class="sec">
+    <h2>Identity</h2>
+    <figure class="ident" data-reveal>
+      <div class="locks">
+        <img src={`${A}/lock1.webp`} alt="The Zephyr logo, a sail with speed lines, beside the wordmark on Sea Salt" loading="lazy" />
+        <img src={`${A}/lock2.webp`} alt="The Zephyr logo reversed on Deep Water" loading="lazy" />
+      </div>
+      <div class="swatches">
+        {colors.map((c) => (
+          <div class="sw" style={`--c:${c.h}`}><span>{c.n}</span><span class="hex">{c.h}</span></div>
+        ))}
+      </div>
+      <figcaption class="note">The identity grew out of four guidewords: calm, adventurous, precise and weightless. The mark is a sail with speed lines drawn in one stroke weight, and Signal Lime marks guidance on every screen.</figcaption>
+    </figure>
+  </section>
+
+  <section id="storyboard" class="sec">
+    <h2>Storyboard</h2>
+    <figure class="board" data-reveal>
+      <div class="frames6">
+        {board.map((b, k) => (
+          <div class="sb"><img src={`${A}/sb${k + 1}.webp`} alt={`Storyboard: ${b}`} loading="lazy" /><span>{b}</span></div>
+        ))}
+      </div>
+      <figcaption class="note">Mina’s first solo sail, from checking the wind over breakfast to righting the boat after a capsize and heading back in.</figcaption>
+    </figure>
+  </section>
+
+  <section id="glasses" class="sec">
+    <h2>Glasses</h2>
+    <div class="track" style={`--n: ${steps.length}`}>
+      <div class="stick">
+        <div class="frames">
+          {steps.map((st, k) => <img class:list={['frame', { on: k === 0 }]} src={`${A}/${st.img}.webp`} alt={`${st.t}: ${st.c}`} loading="lazy" />)}
+        </div>
+        <div class="ticks" aria-hidden="true">
+          {steps.map((st, k) => <span class:list={['tick', { on: k === 0, last: st.last }]}></span>)}
+        </div>
+        <div class="caps">
+          {steps.map((st, k) => (
+            <div class:list={['ccap', { on: k === 0, last: st.last }]}>
+              <div class="head"><span class="label">{st.sw}</span><p class="say">{st.t}</p></div>
+              <p class="txt">{st.c}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="sec">
+    <h2>Phone app</h2>
+    <article class="film" data-reveal>
+      <div class="film-card">
+        <span class="film-t">Phone app</span>
+        <div class="phones">
+          {phones.map((p, k) => <div class="ph"><img src={`${A}/ph${k + 1}.webp`} alt={`Phone app: ${p}`} loading="lazy" /><span>{p}</span></div>)}
+        </div>
+      </div>
+      <p class="film-d">At home, the app checks the forecast against her own wind limit, then plans the session and sends the course to her glasses.</p>
+    </article>
+  </section>
+
+  <section id="coach" class="sec">
+    <h2>Coach tablet</h2>
+    <div class="htrack">
+      <div class="hstick bleed">
+        <div class="strip">
+          {coach.map((c, k) => <figure><img src={`${A}/co${k + 1}.webp`} alt={c.alt} decoding="async" /><figcaption>{c.t}</figcaption></figure>)}
+        </div>
+        <p class="note strip-note">From the coach boat, Justin sets up the drill, follows every sailor live, sends cues to one boat at a time and is alerted the moment anyone capsizes.</p>
+      </div>
+    </div>
+  </section>
+</CaseLayout>
+
+<style>
+  :global(html), :global(body) { background: #fbfbfa; }
+  :global(body) { --panel: #f0f0ee; --hair: rgba(17, 17, 17, 0.09); --lime: #9fc41f; --deep: #0d1b26; }
+  :global(.back) { background: #fff !important; }
+
+  /* the hero: three quarters of the window, so the title shows beneath it */
+  :global(header.hero.hero) { height: auto; min-height: 0; }
+  .hero { position: relative; height: max(440px, 100svh - 150px); overflow: hidden; background: #6d7a82; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
+  .sec.intro { padding-top: 88px; gap: 80px; }
+  h1 { margin: 0; font-size: clamp(36px, 6.4vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; white-space: nowrap; }
+  h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
+  .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  figure { margin: 0; }
+  img { display: block; }
+  /* one caption style under every image: muted, aligned to the image's left edge */
+  .note { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+
+  /* overview */
+  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
+  .facts { margin: 0; display: flex; flex-direction: column; }
+  .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
+  .facts div:first-child { border-top: 0; padding-top: 0; }
+  .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+  .aims { display: flex; flex-direction: column; gap: 40px; }
+  .hook { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .goals div { display: flex; flex-direction: column; gap: 10px; }
+  .goals p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+
+  [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-reveal].in { opacity: 1; translate: 0 0; }
+
+  /* sailors: one row of three, each in the moment from their posture study */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .cards figure { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); }
+  .cards img { width: 100%; height: min(30vh, 260px); object-fit: cover; }
+  .cards figcaption { display: flex; flex-direction: column; gap: 8px; padding: 20px; flex: 1; }
+  .cards .say { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+  .cards .fig { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+
+  /* identity: the two lockups, the palette under them */
+  .ident { display: flex; flex-direction: column; gap: 16px; }
+  .locks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .locks img { width: 100%; height: auto; border-radius: 14px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sw { display: flex; justify-content: space-between; align-items: flex-end; height: min(16vh, 140px); padding: 16px; border-radius: 14px; background: var(--c); color: #fff; font-size: 15px; box-shadow: inset 0 0 0 1px var(--hair); }
+  .sw:nth-child(1), .sw:nth-child(4) { color: var(--deep); }
+  .sw .hex { font: 12px/1.4 var(--font-mono); opacity: 0.75; }
+  .ident .note { padding-top: 8px; }
+
+  /* storyboard: six frames, three to a row */
+  .board { display: flex; flex-direction: column; gap: 16px; }
+  .frames6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 16px; }
+  .sb { display: flex; flex-direction: column; gap: 8px; }
+  .sb img { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 10px; background: var(--panel); }
+  .sb span { font-size: 13px; color: var(--muted); }
+  .board .note { padding-top: 8px; }
+
+  /* glasses: one big frame that pins while the section scrolls, stepping through the sail */
+  .track { height: calc(var(--n) * 55vh); }
+  .stick { position: sticky; top: max(16px, (100svh - var(--h, 640px)) / 2); display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 1280px) { .stick { margin-inline: -64px; } }
+  /* the screens are wide (1640 × 695), shown whole rather than cropped */
+  .frames { position: relative; width: 100%; aspect-ratio: 1640 / 695; border-radius: 14px; overflow: hidden; background: var(--deep); }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+  .frame.on { opacity: 1; }
+  .ticks, .ccap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .tick { height: 2px; background: var(--hair); transition: background 0.4s ease; }
+  .tick.on { background: #111; }
+  .caps { display: grid; }
+  /* the step's name under the first column, its text ending flush with the image */
+  .ccap { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
+  .ccap .head { grid-column: 1 / 2; display: flex; flex-direction: column; gap: 6px; }
+  .ccap .txt { grid-column: 2 / 7; }
+  .ccap.on { opacity: 1; }
+  .ccap .label { white-space: nowrap; }
+  .ccap p { margin: 0; }
+  .ccap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+  .ccap .txt { justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  @media (max-width: 1279px) { .ccap .txt { font-size: 15px; } }
+
+  /* phone app: the six screens in one grey card, like the UI cards on the other case studies */
+  .film { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .film-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .film-t { font-size: 15px; font-weight: 500; }
+  .film-d { margin: 0; padding-inline: clamp(14px, 2.2vw, 28px); font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  .phones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .ph { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  /* the exports sit on white; multiply drops it into the grey card */
+  .ph img { width: 100%; max-height: min(52vh, 460px); height: auto; object-fit: contain; mix-blend-mode: multiply; }
+  .ph span { font-size: 13px; color: var(--muted); }
+
+  /* coach tablet: a full-bleed strip that slides sideways while the page scrolls down */
+  .bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+  :global(nav.outline) { transition: opacity 0.3s ease; }
+  :global(html.over-bleed nav.outline) { opacity: 0; pointer-events: none; }
+  .hstick.bleed { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; overflow: hidden; }
+  .strip { flex: none; width: max-content; display: flex; gap: 16px; will-change: transform; }
+  .strip figure { flex: none; display: flex; flex-direction: column; gap: 8px; }
+  .strip img { --h: min(64svh, 640px); height: var(--h); width: calc(var(--h) * 1636 / 1143); border-radius: 14px; background: var(--panel); }
+  .strip figcaption { font-size: 13px; color: var(--muted); }
+  .strip-note { max-width: 46em; }
+
+  @media (max-width: 860px) {
+    .ccap { grid-template-columns: 1fr; gap: 8px; }
+    .ccap .head, .ccap .txt { grid-column: 1; }
+    .ccap .txt { justify-self: start; }
+    .top, .goals, .cards, .locks { grid-template-columns: 1fr; }
+    .swatches, .frames6 { grid-template-columns: 1fr 1fr; }
+    .phones { grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
+    .htrack { height: auto !important; }
+    .hstick.bleed { position: static; height: auto; }
+    .strip { transform: none !important; overflow-x: auto; width: auto; padding-inline: 16px; scroll-snap-type: x mandatory; }
+    .strip figure { scroll-snap-align: center; }
+    .strip img { --h: 56vw; }
+    .strip-note { padding-inline: 16px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] { opacity: 1; translate: none; transition: none; }
+  }
+</style>
+
+<script>
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { threshold: 0.15 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  // glasses: the step follows how far the track has scrolled past the top of the window
+  const track = document.querySelector<HTMLElement>('.track');
+  if (track) {
+    const frames = track.querySelectorAll('.frame'), steps = track.querySelectorAll('.tick'), caps = track.querySelectorAll('.caps .ccap');
+    const st = track.querySelector<HTMLElement>('.stick')!;
+    let cur = 0;
+    const onScroll = () => {
+      const r = track.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(st).top) || 0;
+      const t = Math.min(0.999, Math.max(0, (top - r.top) / Math.max(1, r.height - st.offsetHeight)));
+      const k = Math.floor(t * frames.length);
+      if (k === cur) return;
+      frames[cur].classList.remove('on'); steps[cur].classList.remove('on'); caps[cur].classList.remove('on');
+      frames[k].classList.add('on'); steps[k].classList.add('on'); caps[k].classList.add('on');
+      cur = k;
+    };
+    // two lines, the top one longer and ending flush with the image: wrap at a bit over half
+    // the caption's length (capped by the column), then shrink the box to that top line
+    const fit = () => {
+      caps.forEach((c) => {
+        const p = c.querySelector<HTMLElement>('.txt')!;
+        p.style.width = '';
+        if (getComputedStyle(p).justifySelf !== 'end') return;
+        p.style.width = 'max-content'; p.style.maxWidth = 'none';
+        const full = p.getBoundingClientRect().width;
+        p.style.maxWidth = '';
+        p.style.width = `${Math.ceil(full * 0.56)}px`;
+        const rg = document.createRange(); rg.selectNodeContents(p);
+        const w = Math.max(...[...rg.getClientRects()].map((x) => x.width));
+        p.style.width = `${Math.ceil(w) + 1}px`;
+      });
+      // pin the frame and its caption in the middle of the window
+      st.style.setProperty('--h', `${st.offsetHeight}px`);
+      onScroll();
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', fit);
+    fit();
+    document.fonts?.ready.then(fit);
+  }
+  // coach tablet: the strip slides left as the track scrolls past, so scrolling down swipes through
+  const htrack = document.querySelector<HTMLElement>('.htrack');
+  if (htrack && matchMedia('(min-width: 861px)').matches) {
+    const strip = htrack.querySelector<HTMLElement>('.strip')!;
+    const note = htrack.querySelector<HTMLElement>('.strip-note')!;
+    let run = 0;
+    const size = () => {
+      // the strip starts and the caption sits on the text column's left edge
+      const left = htrack.getBoundingClientRect().left;
+      strip.style.paddingInline = `${left}px`;
+      note.style.marginLeft = `${left}px`;
+      run = Math.max(0, strip.offsetWidth - document.documentElement.clientWidth);
+      htrack.style.height = `${innerHeight + run}px`;
+      slide();
+    };
+    const slide = () => {
+      const r = htrack.getBoundingClientRect();
+      const t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      strip.style.transform = `translateX(${-t * run}px)`;
+    };
+    addEventListener('scroll', slide, { passive: true });
+    addEventListener('resize', size);
+    strip.querySelectorAll('img').forEach((im) => im.addEventListener('load', size));
+    size();
+  }
+  // the side outline steps out of the way while the full-bleed strip passes behind it
+  const over = new Set<Element>();
+  const bo = new IntersectionObserver((es) => {
+    for (const e of es) e.isIntersecting ? over.add(e.target) : over.delete(e.target);
+    document.documentElement.classList.toggle('over-bleed', over.size > 0);
+  }, { rootMargin: '-30% 0px -30% 0px' });
+  document.querySelectorAll('.bleed').forEach((el) => bo.observe(el));
+</script>

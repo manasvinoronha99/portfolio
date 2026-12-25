@@ -90,5 +90,13 @@ export const PROJECTS: Project[] = [
     summary: 'A smart manufacturing system for sustainable boating.',
     // hand-built page: src/pages/work/swarm.astro
   },
-  { slug: 'zephyr', title: 'Zephyr', kind: 'Coming soon', year: '', status: 'soon', summary: '' },
+  {
+    slug: 'zephyr',
+    title: 'Zephyr',
+    kind: 'AR Sailing Guidance',
+    year: '2026',
+    status: 'live',
+    summary: 'AR glasses that help new sailors learn to sail and stay safe while they do it.',
+    // hand-built page: src/pages/work/zephyr.astro
+  },
 ];
