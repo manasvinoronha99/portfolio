@@ -399,11 +399,12 @@ const films = {
   .t figcaption { position: absolute; left: 16px; bottom: 14px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
   .t-data { grid-column: 1 / 4; grid-row: 1; }
   .t-guide { grid-column: 4 / 10; grid-row: 1; }
-  .t-photo { grid-column: 10 / 13; grid-row: 1; }
-  .t-colors { grid-column: 1 / 8; grid-row: 2 / 4; display: flex; place-items: stretch; background: none; }
-  .t-cue { grid-column: 8 / 13; grid-row: 2; }
-  .t-type { grid-column: 8 / 11; grid-row: 3; }
-  .t-mark { grid-column: 11 / 13; grid-row: 3; background: var(--lime); cursor: pointer; }
+  .t-mark { grid-column: 10 / 13; grid-row: 1; background: var(--lime); cursor: pointer; }
+  .t-colors { grid-column: 1 / 5; grid-row: 2 / 4; display: flex; flex-direction: column; place-items: stretch; background: none; }
+  .t-cue { grid-column: 5 / 9; grid-row: 2; }
+  .t-type { grid-column: 5 / 9; grid-row: 3; }
+  /* the image + logo pairing, tall like the deck's, so the whole photo and its mark show */
+  .t-photo { grid-column: 9 / 13; grid-row: 2 / 4; }
   /* live data: Deep Water numbers, the one cue in lime */
   .t-data { align-content: center; justify-items: start; gap: 12px; padding: 0 24px 18px; font-family: var(--font-mono); color: var(--deep); }
   .read { display: flex; align-items: baseline; gap: 8px; }
@@ -420,21 +421,22 @@ const films = {
   .gw-strips img.on { opacity: 1; }
   /* image + logo: the photo and its mark crossfade to the second pairing on hover */
   .t-photo { cursor: pointer; }
-  .t-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s ease; }
-  .t-photo svg { position: absolute; width: clamp(34px, 3.2vw, 46px); height: auto; overflow: visible; transition: opacity 0.6s ease; }
+  .t-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; transition: opacity 0.6s ease; }
+  .t-photo svg { position: absolute; overflow: visible; transition: opacity 0.6s ease; }
   .t-photo path { fill: none; stroke-width: 3.2; stroke-linecap: round; }
   .t-photo .sail { stroke: none; }
-  .t-photo .m1 { left: 14px; bottom: 12px; }
+  .t-photo .m1 { left: 0; bottom: 0; }
   .t-photo .m1 path { stroke: var(--deep); } .t-photo .m1 .sail { fill: var(--deep); }
-  .t-photo .m2 { right: 14px; top: 12px; opacity: 0; }
+  .t-photo .m2 { right: 0; top: 0; opacity: 0; }
   .t-photo .m2 path { stroke: #f4f2ed; } .t-photo .m2 .sail { fill: #f4f2ed; }
   /* framed on the dark right side, as in the deck, so the light mark sits on dark */
-  .t-photo .p2 { opacity: 0; object-position: 100% 0; transform: scale(1.45); transform-origin: 100% 0; }
+  .t-photo .p2 { opacity: 0; object-position: 100% 0; }
   .t-photo:hover .p2, .t-photo:focus-visible .p2, .t-photo:hover .m2, .t-photo:focus-visible .m2 { opacity: 1; }
   .t-photo:hover .m1, .t-photo:focus-visible .m1 { opacity: 0; }
-  /* the palette: stripes that open on hover to show the name, the hex and what it's for */
+  /* the palette: bands, stacked in the tall tile, that open on hover to show the name, the hex
+     and what it's for */
   .stripe { position: relative; flex: 1; min-width: 0; background: var(--c); box-shadow: inset 0 0 0 1px var(--hair); transition: flex 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); outline: none; }
-  .stripe:first-child { border-radius: 18px 0 0 18px; } .stripe:last-child { border-radius: 0 18px 18px 0; }
+  .stripe:first-child { border-radius: 18px 18px 0 0; } .stripe:last-child { border-radius: 0 0 18px 18px; }
   .stripe.open, .stripe:hover, .stripe:focus-visible { flex: 4; }
   .t-colors:has(.stripe:not(.open):hover) .stripe.open, .t-colors:has(.stripe:not(.open):focus-visible) .stripe.open { flex: 1; }
   .stripe dl { position: absolute; left: 24px; bottom: 22px; margin: 0; display: flex; flex-direction: column; gap: 4px; color: var(--deep); opacity: 0; translate: 0 8px; transition: opacity 0.35s ease, translate 0.35s ease; white-space: nowrap; }
@@ -514,6 +516,7 @@ const films = {
     .idg .t { grid-column: auto; grid-row: auto; }
     .idg .t-colors, .idg .t-guide, .idg .t-cue { grid-column: 1 / -1; }
     .idg .t-colors { height: 320px; }
+    .idg .t-photo { grid-row: span 2; }
     .eco { overflow-x: auto; }
     .eco svg { min-width: 720px; }
     .plot { overflow-x: auto; }
@@ -622,6 +625,27 @@ const films = {
     guides.addEventListener('mouseleave', () => (held = false));
     guides.addEventListener('click', () => show((cur + 1) % words.length));
     setInterval(() => { if (!held) show((cur + 1) % words.length); }, 2600);
+  }
+
+  // image + logo: place each mark where the deck has it on its photo, at the photo's real scale
+  // (the sky shot's mark sits 3.4% in from the left and 90% down, 13.5% of its width; the dark
+  // sails' sits against the right edge, 1.4% down, 13.2% of its width)
+  const photo = document.querySelector<HTMLElement>('.t-photo');
+  if (photo) {
+    const marks: [string, string, number, number, number, number][] = [['.p1', '.m1', 0.034, 0.9, 0.135, 0], ['.p2', '.m2', 0.987, 0.014, 0.132, 1]];
+    const place = () => marks.forEach(([pi, mi, fx, fy, fw, anchor]) => {
+      const im = photo.querySelector<HTMLImageElement>(pi)!, m = photo.querySelector<SVGSVGElement>(mi)!;
+      if (!im.naturalWidth) return;
+      const tw = photo.clientWidth, th = photo.clientHeight, k = Math.max(tw / im.naturalWidth, th / im.naturalHeight);
+      const w = im.naturalWidth * k, h = im.naturalHeight * k;
+      // object-position: the sky photo hugs the bottom left, the dark one the top right
+      const ox = anchor ? tw - w : 0, oy = anchor ? 0 : th - h;
+      const size = fw * w;
+      Object.assign(m.style, { width: size + 'px', height: size + 'px', left: ox + (anchor ? fx * w - size : fx * w) + 'px', top: oy + fy * h + 'px', right: 'auto', bottom: 'auto' });
+    });
+    photo.querySelectorAll('img').forEach((im) => im.addEventListener('load', place));
+    addEventListener('resize', place);
+    place();
   }
 
   // the UI films play only while they're on screen
