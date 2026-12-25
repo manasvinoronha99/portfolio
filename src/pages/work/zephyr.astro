@@ -44,10 +44,10 @@ const nodes = [
   { n: 'Sailors', s: 'Mark, Mina', x: 80, y: 270, ic: 'users', t: 0.2 },
   { n: 'Zephyr Glasses', s: 'Guidance on the water', k: 'On the water', x: 380, y: 90, ic: 'glasses', z: true, t: 0.6 },
   { n: 'Zephyr App', s: 'Planning and replays', k: 'Home + dock', x: 380, y: 470, ic: 'phone', z: true, t: 0.7 },
-  { n: 'Zephyr Cloud', s: 'Wind model + accounts', x: 680, y: 250, ic: 'cloud', z: true, t: 1.5 },
-  { n: 'Wind Data', s: 'Buoys, stations, boats', x: 880, y: 90, ic: 'wind', t: 2.3 },
-  { n: 'Coach Tablet', s: 'The fleet at a glance', x: 750, y: 480, ic: 'tablet', z: true, t: 2.7 },
-  { n: 'Coach', s: 'Justin', x: 920, y: 480, ic: 'user', t: 2.8 },
+  { n: 'Zephyr Cloud', s: 'Wind model', x: 680, y: 250, ic: 'cloud', z: true, t: 1.5 },
+  { n: 'Wind Data', s: 'Buoys, stations, boats', x: 880, y: 250, ic: 'wind', t: 2.3 },
+  { n: 'Coach Tablet', s: 'The fleet at a glance', x: 760, y: 520, ic: 'tablet', z: true, t: 2.7 },
+  { n: 'Coach', s: 'Justin', x: 920, y: 520, ic: 'user', t: 2.8 },
 ];
 // line-icon paths on a 24px grid
 const icons: Record<string, string[]> = {
@@ -64,14 +64,14 @@ const icons: Record<string, string[]> = {
 // with a small arrow pointing the way it goes
 type Row = { d: 1 | -1 | 0; t: string[] };
 const rels: { a: number[]; b: number[]; t: number; rows: Row[]; under?: boolean; at?: number }[] = [
-  { a: [104, 260], b: [356, 92], t: 0.9, rows: [{ d: 1, t: ['Wears them on the water'] }, { d: -1, t: ['Ghost path, shift cues,', 'safety alerts'] }] },
+  { a: [104, 262], b: [356, 84], t: 0.9, at: 0.42, rows: [{ d: 1, t: ['Wears them on the water'] }, { d: -1, t: ['Ghost path, shift cues,', 'safety alerts'] }] },
   { a: [104, 280], b: [356, 470], t: 1.0, rows: [{ d: 1, t: ['Checks the go card,', 'preps a lesson'] }, { d: -1, t: ['Replay, skill checklist'] }] },
   { a: [380, 150], b: [380, 418], t: 1.2, rows: [{ d: 0, t: ['Syncs track and settings', 'over Bluetooth'] }] },
-  { a: [404, 92], b: [656, 240], t: 1.8, at: 0.6, rows: [{ d: 1, t: ['Position, heading, heel'] }, { d: -1, t: ['Wind-shift predictions,', 'coach prompts'] }] },
-  { a: [404, 470], b: [656, 262], t: 1.9, rows: [{ d: 1, t: ['Track upload'] }, { d: -1, t: ['Forecast, go / no-go'] }] },
-  { a: [858, 106], b: [702, 234], t: 2.5, rows: [{ d: 1, t: ['Wind readings'] }] },
-  { a: [694, 312], b: [744, 444], t: 3.0, rows: [{ d: 1, t: ['Fleet positions,', 'at-risk flags'] }, { d: -1, t: ['Drills, guidance levels,', 'push-to-talk'] }] },
-  { a: [898, 480], b: [772, 480], t: 3.1, under: true, rows: [{ d: 1, t: ['Runs the fleet'] }] },
+  { a: [404, 84], b: [656, 238], t: 1.8, at: 0.6, rows: [{ d: 1, t: ['Position, heading, heel'] }, { d: -1, t: ['Wind-shift predictions,', 'coach prompts'] }] },
+  { a: [404, 470], b: [656, 248], t: 1.9, rows: [{ d: 1, t: ['Track upload'] }, { d: -1, t: ['Forecast, go / no-go'] }] },
+  { a: [856, 250], b: [704, 250], t: 2.5, rows: [{ d: 1, t: ['Wind readings'] }] },
+  { a: [694, 314], b: [750, 484], t: 3.0, rows: [{ d: 1, t: ['Fleet positions,', 'at-risk flags'] }, { d: -1, t: ['Drills, guidance levels,', 'push-to-talk'] }] },
+  { a: [898, 520], b: [782, 520], t: 3.1, under: true, rows: [{ d: 1, t: ['Runs the fleet'] }] },
 ];
 const CH = 6.6, LH = 15;
 const diagram = rels.map((r) => {
@@ -179,7 +179,7 @@ const flows = [
   <section id="ecosystem" class="sec">
     <h2>Ecosystem</h2>
     <div class="eco" data-eco>
-      <svg viewBox="0 0 960 560" role="img" aria-label="Ecosystem: sailors wear the glasses on the water and use the app at home and at the dock; the glasses and app sync over Bluetooth; both talk to Zephyr Cloud, which takes in wind data from buoys, stations and boats; the coach runs the fleet from a tablet on the coach boat that also talks to the cloud">
+      <svg viewBox="0 0 960 580" role="img" aria-label="Ecosystem: sailors wear the glasses on the water and use the app at home and at the dock; the glasses and app sync over Bluetooth; both talk to Zephyr Cloud, which takes in wind data from buoys, stations and boats; the coach runs the fleet from a tablet on the coach boat that also talks to the cloud">
         {diagram.map((l) => (
           <g class="link" style={`--t:${l.t}s; --len:${l.len}`}><path d={l.d} />{l.heads.map((h) => <path class="head" d={h} />)}</g>
         ))}
@@ -194,7 +194,7 @@ const flows = [
             ))}
           </g>
         ))}
-        <g class="grp" style="--t:2.6s"><text x="850" y="424">Coach boat</text><path d="M770 432H944" /></g>
+        <g class="grp" style="--t:2.6s"><text x="850" y="462">Coach boat</text><path d="M762 470H944" /></g>
         {nodes.map((n) => (
           <g class:list={['node', { z: n.z }]} style={`--t:${n.t}s`} transform={`translate(${n.x} ${n.y})`}>
             {n.k && <text class="kick" y="-32">{n.k}</text>}
@@ -415,6 +415,19 @@ const flows = [
       if (e.intersectionRatio >= 0.6) el.classList.add('in');
       else if (!e.isIntersecting) el.classList.remove('in');
     }, { threshold: [0, 0.6] }).observe(el);
+  });
+
+  // ecosystem tags: fit each tag to its real text (10px either side), still centred on its line
+  document.querySelectorAll<SVGGElement>('.eco .tag').forEach((tag) => {
+    const rect = tag.querySelector('rect');
+    if (!rect) return;
+    const boxes = [...tag.querySelectorAll<SVGGElement>(':scope > g')].map((g) => g.getBBox());
+    const x0 = Math.min(...boxes.map((b) => b.x)), x1 = Math.max(...boxes.map((b) => b.x + b.width));
+    const cx = rect.x.baseVal.value + rect.width.baseVal.value / 2;
+    const w = x1 - x0 + 20;
+    rect.setAttribute('x', String(x0 - 10));
+    rect.setAttribute('width', String(w));
+    tag.setAttribute('transform', `translate(${cx - (x0 - 10 + w / 2)} 0)`);
   });
 
   // final design: the tabs switch the flow, the numbered steps pick the screen on the stage
