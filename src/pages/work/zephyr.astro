@@ -236,26 +236,20 @@ const films = {
 
   <section id="final" class="sec">
     <h2>Final design</h2>
-    <article class="film" data-reveal>
-      <div class="film-card">
+    <div class="showcase" data-cover>
+      <figure class="film" data-reveal>
         <span class="film-t">{films.glasses.t}</span>
-        <div class="screen-v glasses"><video src={`${A}/ui-glasses.mp4`} poster={`${A}/ui-glasses.webp`} muted loop playsinline preload="metadata" aria-label={`AR glasses: ${films.glasses.d}`} data-ui></video></div>
-      </div>
-      <p class="film-d">{films.glasses.d}</p>
-    </article>
-    <article class="film" data-reveal>
-      <div class="pair">
-        <div class="film-card">
-          <span class="film-t">Phone app</span>
-          <div class="screen-v phone"><video src={`${A}/ui-phone.mp4`} poster={`${A}/ui-phone.webp`} muted loop playsinline preload="metadata" aria-label="Phone app: today’s conditions, choosing a time and focus, reviewing the course and sending it to the glasses" data-ui></video></div>
+        <video class="v-glasses" src={`${A}/ui-glasses.mp4`} poster={`${A}/ui-glasses.webp`} muted loop playsinline preload="metadata" aria-label={`AR glasses: ${films.glasses.d}`} data-ui></video>
+        <figcaption class="film-d">{films.glasses.d}</figcaption>
+      </figure>
+      <figure class="film" data-reveal>
+        <div class="pair">
+          <div><span class="film-t">Phone app</span><video class="v-phone" src={`${A}/ui-phone.mp4`} poster={`${A}/ui-phone.webp`} muted loop playsinline preload="metadata" aria-label="Phone app: today’s conditions, choosing a time and a focus, reviewing the course and sending it to the glasses" data-ui></video></div>
+          <div><span class="film-t">Coach tablet</span><video class="v-tablet" src={`${A}/ui-tablet.mp4`} poster={`${A}/ui-tablet.webp`} muted loop playsinline preload="metadata" aria-label="Coach tablet: setting up the session and course, the live fleet, a cue to one sailor, a capsize alert and the debrief" data-ui></video></div>
         </div>
-        <div class="film-card">
-          <span class="film-t">Coach tablet</span>
-          <div class="screen-v tablet"><video src={`${A}/ui-tablet.mp4`} poster={`${A}/ui-tablet.webp`} muted loop playsinline preload="metadata" aria-label="Coach tablet: setting up the session and course, the live fleet, cues, a capsize alert and the debrief" data-ui></video></div>
-        </div>
-      </div>
-      <p class="film-d">{films.pair}</p>
-    </article>
+        <figcaption class="film-d">{films.pair}</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section id="identity" class="sec">
@@ -408,27 +402,21 @@ const films = {
   .ccap .txt { grid-column: 2 / 7; justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
   @media (max-width: 1279px) { .ccap .txt { font-size: 15px; } }
 
-  /* final design: the UI films in grey cards, like the other case studies; the phone and the
-     tablet share a row at the same height (columns in proportion to their screens) */
-  .film { margin: 0; display: flex; flex-direction: column; gap: 16px; }
-  .sec > .film + .film { margin-top: 32px; }
-  .film-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
-  .film-t { font-size: 15px; font-weight: 500; }
-  .screen-v { overflow: hidden; }
-  .screen-v video { display: block; width: 100%; height: auto; }
-  .screen-v.glasses { border-radius: 12px; background: var(--deep); box-shadow: 0 24px 48px -28px rgba(10, 10, 20, 0.35); }
-  .screen-v.glasses video { aspect-ratio: 1920 / 814; }
-  .screen-v.phone video { aspect-ratio: 640 / 1180; }
-  /* the phone and tablet films are rendered on the card's grey; darken drops the slight colour
-     shift from video encoding so they sit seamlessly on the card */
-  .screen-v.phone video, .screen-v.tablet video { mix-blend-mode: darken; }
-  .screen-v.tablet video { aspect-ratio: 1600 / 1118; }
-  /* each card grows by its screen's aspect ratio, so both screens end up the same height */
-  .pair { display: flex; gap: 16px; align-items: flex-start; }
-  .pair .film-card { min-width: 0; }
-  .pair .film-card:first-child { flex: 0.5424 1 0; }
-  .pair .film-card:last-child { flex: 1.4311 1 0; }
-  .film-d { margin: 0; padding-inline: clamp(14px, 2.2vw, 28px); max-width: 46em; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  /* final design: a full-bleed grey band, the UI films nearly edge to edge so the screens read
+     at size; the glasses on top, the phone and tablet beneath at the same height */
+  .showcase { width: 100vw; margin-left: calc(50% - 50vw); box-sizing: border-box; padding: 56px 32px 64px; background: var(--panel); display: flex; flex-direction: column; gap: 56px; }
+  .film { margin: 0 auto; width: 100%; max-width: 1760px; display: flex; flex-direction: column; gap: 14px; }
+  .film-t { display: block; margin-bottom: 2px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .film video { display: block; width: 100%; height: auto; }
+  .v-glasses { aspect-ratio: 1640 / 695; }
+  .v-phone { aspect-ratio: 640 / 1180; }
+  .v-tablet { aspect-ratio: 1600 / 1120; }
+  /* each column grows by its film's aspect ratio, so both films end up the same height */
+  .pair { display: flex; gap: 16px; align-items: flex-end; }
+  .pair > div { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .pair > div:first-child { flex: 0.5424 1 0; }
+  .pair > div:last-child { flex: 1.4286 1 0; }
+  .film-d { margin: 0; max-width: 46em; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
   .inhand { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .inhand img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
 
@@ -444,9 +432,10 @@ const films = {
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .say, .ccap .txt { grid-column: 1; }
     .ccap .txt { justify-self: start; }
-    .pair { flex-direction: column; }
-    .pair .film-card { flex: none !important; width: 100%; }
-    .pair .film-card:first-child .screen-v { width: min(100%, 320px); margin: 0 auto; }
+    .showcase { padding: 40px 16px 48px; gap: 40px; }
+    .pair { flex-direction: column; align-items: stretch; }
+    .pair > div { flex: none !important; }
+    .pair > div:first-child video { width: min(100%, 360px); margin: 0 auto; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
