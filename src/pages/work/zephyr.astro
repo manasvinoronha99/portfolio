@@ -206,7 +206,7 @@ const flows = [
         ))}
       </svg>
     </div>
-    <p class="note" data-reveal>Zephyr is three connected devices: glasses for sailing, an app for planning and replays, and a tablet for the coach. They share one cloud that also reads the live wind, so plans, guidance and alerts follow each sailor from the dock to the water.</p>
+    <p class="note" data-reveal>Zephyr is three connected devices: glasses for sailing, an app for planning and replays at home, and a tablet for the coach on the water. One shared cloud keeps them in sync with the live wind, so every plan and alert reaches the right person.</p>
   </section>
 
   <section id="identity" class="sec">
@@ -325,6 +325,9 @@ const flows = [
      cloud, then the coach, each line drawing out as its ends arrive */
   .eco { background: var(--panel); border-radius: 20px; padding: clamp(16px, 2.4vw, 32px); }
   .eco svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  /* its caption runs the full width, two lines */
+  .eco + .note { max-width: none; text-wrap: pretty; }
+  @media (min-width: 1101px) and (max-width: 1439px) { .eco + .note { text-wrap: balance; } }
   .link path { fill: none; stroke: rgba(17, 17, 17, 0.26); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
   .link .head { fill: rgba(17, 17, 17, 0.38); stroke: none; stroke-dasharray: none; opacity: 0; }
   .tag rect { fill: var(--panel); stroke: rgba(17, 17, 17, 0.1); }
@@ -429,6 +432,12 @@ const flows = [
     rect.setAttribute('width', String(w));
     tag.setAttribute('transform', `translate(${cx - (x0 - 10 + w / 2)} 0)`);
   });
+  // then frame the drawing on its own content, so it sits centred in the grey card
+  const eco = document.querySelector<SVGSVGElement>('.eco svg');
+  if (eco) {
+    const bb = eco.getBBox();
+    eco.setAttribute('viewBox', `${bb.x - 8} ${bb.y - 8} ${bb.width + 16} ${bb.height + 16}`);
+  }
 
   // final design: the tabs switch the flow, the numbered steps pick the screen on the stage
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role=tab]')];
