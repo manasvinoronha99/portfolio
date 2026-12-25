@@ -269,7 +269,7 @@ const films = {
         <figcaption>Guidewords</figcaption>
       </figure>
       <figure class="t t-lock" tabindex="0" aria-label="Logo lockups">
-        <img class="l1" src={`${A}/lock1-c.webp`} alt="" loading="lazy" /><img class="l2" src={`${A}/lock2-c.webp`} alt="" loading="lazy" />
+        <div class="lk"><svg viewBox="0 0 260 260" aria-hidden="true"><path d="M109.2 44.2V215.8" /><path class="sail" d="M124.8 52C189.8 78 213.2 153.4 213.2 202.8H124.8V52Z" /><path d="M31.2 109.2H83.2" /><path d="M41.6 143H85.8" /></svg><span>ZEPHYR</span></div>
         <figcaption>Lockups</figcaption>
       </figure>
       <figure class="t t-colors" aria-label="Colour palette">
@@ -419,9 +419,12 @@ const films = {
   /* lockups: the light one, the reversed one on hover */
   .t-lock { background: #f4f2ed; box-shadow: inset 0 0 0 1px var(--hair); transition: background 0.5s ease; }
   .t-lock:hover, .t-lock:focus-visible { background: var(--deep); }
-  .t-lock img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 0 6%; box-sizing: border-box; transition: opacity 0.5s ease; }
-  .t-lock .l2 { opacity: 0; }
-  .t-lock:hover .l2, .t-lock:focus-visible .l2 { opacity: 1; }
+  /* the horizontal lockup, drawn live so it simply changes colour with the tile */
+  .lk { display: flex; align-items: center; gap: 0.7em; font: clamp(12px, 1.2vw, 18px)/1 'Michroma', sans-serif; letter-spacing: 0.12em; color: var(--deep); transition: color 0.5s ease; }
+  .lk svg { width: 1.5em; height: 1.5em; overflow: visible; }
+  .lk path { fill: none; stroke: currentColor; stroke-width: 15; stroke-linecap: round; }
+  .lk .sail { fill: currentColor; stroke: none; }
+  .t-lock:hover .lk, .t-lock:focus-visible .lk { color: #f4f2ed; }
   .t-lock figcaption { z-index: 1; transition: color 0.5s; }
   .t-lock:hover figcaption { color: #8fa0ab; }
   /* the palette: stripes that open on hover to show the name, the hex and what it's for */
@@ -442,8 +445,10 @@ const films = {
   .t-cue figcaption { z-index: 1; color: rgba(244, 242, 237, 0.92); }
   .card { position: relative; display: flex; gap: 12px; max-width: 86%; margin-top: -14px; padding: 14px 20px 15px 14px; border-radius: 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(13, 27, 38, 0.5); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 6px 20px rgba(13, 27, 38, 0.25); color: #f4f2ed; font-family: var(--font-mono); }
   .card i { width: 3px; border-radius: 2px; background: var(--lime); transition: box-shadow 0.4s; }
-  .card > div { display: flex; flex-direction: column; white-space: nowrap; transition: opacity 0.35s ease; }
-  .card .g { position: absolute; left: 29px; top: 14px; opacity: 0; }
+  .card { display: grid; grid-template-columns: auto 1fr; }
+  .card i { grid-row: 1; grid-column: 1; }
+  .card > div { grid-row: 1; grid-column: 2; display: flex; flex-direction: column; white-space: nowrap; transition: opacity 0.35s ease; }
+  .card .g { opacity: 0; }
   .card .k1 { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; opacity: 0.75; margin-bottom: 5px; }
   .card .k2 { font-size: clamp(13px, 1.3vw, 19px); font-weight: 500; }
   .card .k3 { font-size: 11px; letter-spacing: 0.06em; opacity: 0.8; margin-top: 4px; }
