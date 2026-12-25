@@ -26,11 +26,10 @@ const sections = [
 
 // competition: each product placed where the deck's positioning matrix has it (x from
 // data-dense to glanceable, y from "works with what you bring" down to "needs a setup")
-const pillW = (t: string) => Math.round(t.length * 7.2 + 28);
 const rivals = [
-  ['Expedition', 0.12, 0.88], ['Garmin', 0.22, 0.76], ['Sailmon', 0.1, 0.64], ['Velocitek', 0.32, 0.4],
-  ['Tactiqs', 0.16, 0.28], ['Maverick', 0.4, 0.27], ['TackTracker', 0.3, 0.13],
-].map(([n, x, y]) => ({ n: n as string, x: 20 + (x as number) * 760, y: 16 + (y as number) * 368, w: pillW(n as string) }));
+  ['Expedition', 0.12, 0.86], ['Garmin', 0.24, 0.74], ['Sailmon', 0.1, 0.62], ['Velocitek', 0.31, 0.38],
+  ['Tactiqs', 0.15, 0.26], ['Maverick', 0.41, 0.23], ['TackTracker', 0.29, 0.1],
+].map(([n, x, y]) => ({ n: n as string, x: 20 + (x as number) * 760, y: 16 + (y as number) * 368 }));
 // what each kind of product misses for a beginner
 const gaps = [
   { k: 'Chartplotters', n: 'Garmin, B&G', d: 'Mounted at the helm, so the sailor looks away from the water.' },
@@ -105,13 +104,17 @@ const flows = [
         <text class="ax" text-anchor="middle" transform="translate(778 200) rotate(-90)">Glanceable</text>
         {rivals.map((r, k) => (
           <g class="pill" style={`--i:${k}`} transform={`translate(${r.x} ${r.y})`}>
-            <rect x={-r.w / 2} y="-14" width={r.w} height="28" rx="14" />
-            <text y="4.5">{r.n}</text>
+            <image href={`${A}/icon-${r.n.toLowerCase()}.png`} x="-20" y="-26" width="40" height="40" />
+            <text y="30">{r.n}</text>
           </g>
         ))}
-        <g class="pill me" transform="translate(668 80)">
-          <rect x="-48" y="-16" width="96" height="32" rx="16" />
-          <text y="5">Zephyr</text>
+        <g class="pill me" transform="translate(668 84)">
+          <rect x="-26" y="-32" width="52" height="52" rx="12" />
+          <g transform="translate(-20 -26) scale(0.154)" fill="none" stroke-width="13" stroke-linecap="round">
+            <path d="M109.2 44.2V215.8" /><path d="M31.2 109.2H83.2" /><path d="M41.6 143H85.8" />
+            <path class="sail" d="M124.8 52C189.8 78 213.2 153.4 213.2 202.8H124.8V52Z" />
+          </g>
+          <text y="38">Zephyr</text>
         </g>
       </svg>
     </div>
@@ -228,10 +231,13 @@ const flows = [
   .axis { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: 712; stroke-dashoffset: 712; }
   .ax { font: 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); opacity: 0; }
   .pill { opacity: 0; }
-  .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
-  .pill text { font-size: 13px; text-anchor: middle; fill: #55555a; }
-  .pill.me rect { fill: var(--deep); stroke: none; }
-  .pill.me text { font-size: 14px; font-weight: 500; fill: var(--lime); }
+  /* each product as its app icon, its name small underneath */
+  .pill image { filter: drop-shadow(0 2px 6px rgba(17, 17, 17, 0.12)); }
+  .pill text { font-size: 11px; text-anchor: middle; fill: #55555a; }
+  .pill.me rect { fill: var(--deep); }
+  .pill.me path { stroke: var(--lime); }
+  .pill.me .sail { fill: var(--lime); stroke: none; }
+  .pill.me text { font-size: 12px; font-weight: 500; fill: var(--ink); }
   .plot:global(.in) .axis { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
   .plot:global(.in) .ax { opacity: 1; transition: opacity 0.6s ease 0.9s; }
   .plot:global(.in) .pill { opacity: 1; transition: opacity 0.6s ease calc(1.4s + var(--i) * 0.18s); }
