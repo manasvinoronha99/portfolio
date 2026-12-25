@@ -1,8 +1,13 @@
 ---
 // Zephyr: the hand-built case study, from Manasvi's Vis IXD final presentation (Figma "Vis IXD
-// Presentation Week 1", Final Presentation page). Same quiet frame as SWARM: the glasses view in
-// the hero, then the three sailors it was designed around, the identity, Mina's sail as a
-// storyboard, the glasses step by step, and the phone app and coach tablet around them.
+// Presentation Week 1", Final Presentation page). Unlike the other case studies it wears the
+// project's own identity: Sea Salt paper, Deep Water bands, Signal Lime for the one thing that
+// matters, Michroma for the name and Geist / Geist Mono for the rest. It runs the way the
+// project did: research (competition, personas, their days, posture studies, the idea matrix,
+// the ecosystem), then the identity (moodboards, guidewords, logomark, type and color), then
+// the design (wireframes, storyboard, and every final screen in one viewer).
+import '@fontsource/michroma';
+import '@fontsource-variable/geist';
 import CaseLayout from '../../components/CaseLayout.astro';
 import { PROJECTS } from '../../data/projects';
 
@@ -14,19 +19,137 @@ const A = '/work/zephyr';
 
 const sections = [
   { id: 'overview', nav: 'Overview' },
-  { id: 'sailors', nav: 'Sailors' },
-  { id: 'identity', nav: 'Identity' },
+  { id: 'competition', nav: 'Competition' },
+  { id: 'mission', nav: 'Mission' },
+  { id: 'personas', nav: 'Personas' },
+  { id: 'day', nav: 'A day on the water' },
+  { id: 'posture', nav: 'Posture studies' },
+  { id: 'ideas', nav: 'Idea matrix' },
+  { id: 'ecosystem', nav: 'Ecosystem' },
+  { id: 'mood', nav: 'Moodboards' },
+  { id: 'guidewords', nav: 'Guidewords' },
+  { id: 'logomark', nav: 'Logomark' },
+  { id: 'type', nav: 'Type and color' },
+  { id: 'wireframes', nav: 'Wireframes' },
   { id: 'storyboard', nav: 'Storyboard' },
-  { id: 'glasses', nav: 'Glasses' },
-  { id: 'app', nav: 'Phone app' },
-  { id: 'coach', nav: 'Coach tablet' },
+  { id: 'final', nav: 'Final design' },
 ];
 
-// the personas, each shown in the moment from their posture study and what it asked of the design
-const sailors = [
-  { img: 'mark', k: 'Mark · Solo sailor', say: '“I know the theory. Out on the water, it all disappears.”', fig: 'Rigging takes both of his hands, so the checklist in his glasses is confirmed with a glance or his voice.', alt: 'A sailor kneeling on a dock, rigging a dinghy' },
-  { img: 'mina', k: 'Mina · First-timer', say: '“I can’t even tell where the wind is coming from.”', fig: 'When a gust hits she can only react, so the alert clears everything else and gives one instruction.', alt: 'A sailor hiking out as a small boat heels in a gust' },
-  { img: 'justin', k: 'Justin · Instructor', say: '“I can only be beside one student at a time.”', fig: 'Engine noise drowns out his voice, so his tablet shows the whole fleet and sends cues to one boat.', alt: 'An instructor at the helm of a coach boat' },
+// competition: where each product sits on the deck's positioning matrix (0 to 1 across, from
+// data-dense to glanceable; 0 to 1 down, from "works with what you bring" to "needs setup")
+const plot = [
+  { n: 'Expedition', x: 0.09, y: 0.89 },
+  { n: 'Garmin', x: 0.2, y: 0.8 },
+  { n: 'Sailmon', x: 0.13, y: 0.72 },
+  { n: 'Velocitek', x: 0.35, y: 0.44 },
+  { n: 'Tactiqs', x: 0.22, y: 0.29 },
+  { n: 'Maverick', x: 0.38, y: 0.33 },
+  { n: 'TackTracker', x: 0.5, y: 0.2 },
+];
+const rivals = [
+  { n: 'Garmin, Raymarine, B&G', k: 'Chartplotters', d: 'Mounted at the helm, so the sailor looks down and away from the water.' },
+  { n: 'Expedition', k: 'Racing software', d: 'Built for grand prix navigators, with a steep learning curve and a $1,295 price.' },
+  { n: 'Sailmon, Velocitek Shift', k: 'Sensors and compasses', d: 'Still a number to look down at, with no help reading what it means.' },
+  { n: 'Tactiqs + Everysight Maverick', k: 'AR glasses', d: 'The closest in form, but 62 metrics bury someone who only needs the next move.' },
+];
+
+const personas = [
+  { img: 'mark', n: 'Mark', a: '52 · Accountant', k: 'The late-start solo sailor', q: '“I know the theory. Out on the water, it all disappears.”', needs: ['Clear cues for what to do next', 'Eyes up on the water, not on a phone', 'Someone catching his mistakes'] },
+  { img: 'mina', n: 'Mina', a: '18 · College student', k: 'The first-timer', q: '“I can’t even tell where the wind is coming from.”', needs: ['Basic concepts explained in the moment', 'Practice without an instructor beside her', 'Feedback she understands instantly'] },
+  { img: 'justin', n: 'Justin', a: '47 · Head instructor', k: 'The instructor', q: '“I can only be beside one student at a time.”', needs: ['See what each student sees and does', 'Supervise many boats safely at once', 'Teach every student the same lesson'] },
+];
+
+// a day in the life: each stop is what happens, then the design opportunity it opened
+const days = {
+  Mark: [
+    ['6:30', 'Coffee + conditions', 'Wonders if the breeze is too much to sail alone.', 'A plain go or no-go for his skill level, sent the night before.'],
+    ['8:30', 'Rigging', 'Half-remembers the steps from his course.', 'A checklist pinned to the real boat parts, flagging the step he skipped last time.'],
+    ['9:15', 'First leg', 'Unsure of the best way upwind out of the bay.', 'A ghost path to the first turn, with every number hidden.'],
+    ['10:30', 'A wind shift', 'Doesn’t notice until the sail starts to flutter.', 'Catch the shift before he feels it and count down to the tack.'],
+    ['11:45', 'Busy channel', 'Motorboats and paddleboards crowd the way home.', 'Show who has right of way and signal his jibe early.'],
+    ['1:00', 'Docking', 'Docks in front of other sailors.', 'Step-by-step docking cues, then one takeaway for next time.'],
+    ['7:00', 'Evening', 'Thinks about next Saturday.', 'A replay of his track against the ideal line.'],
+  ],
+  Mina: [
+    ['7:30', 'Dorm morning', 'Excited and nervous about her 4 PM lesson.', 'A lesson-day card with the wind, what to wear and three new words.'],
+    ['9:00', 'Classes', 'Sailing is the last thing on her mind.', 'Restraint: nothing about sailing until class is over.'],
+    ['4:00', 'Briefing', 'The instructor names a dozen parts she has never heard of.', 'Label each part in place as the instructor names it.'],
+    ['4:30', 'On the water', 'Can’t tell where the wind is coming from.', 'Draw the wind as lines on the water and shade the no-go zone.'],
+    ['5:15', 'First tacks', 'Tiller, sail and switching sides all happen at once.', 'A step-by-step tack that shrinks to one cue after three good ones.'],
+    ['6:00', 'A gust hits', 'The boat heels hard and she freezes.', 'Tell her to let the sail out, point to the sheet and alert the instructor.'],
+    ['8:00', 'Back on campus', 'Already wants to go again.', 'A shareable replay and her progress toward the beginner rating.'],
+  ],
+  Justin: [
+    ['6:45', 'Lesson plan', 'Plans drills for eight students at different levels.', 'A drill builder that fits the course to the forecast and sends it to every pair of glasses.'],
+    ['8:00', 'Dock briefing', 'Half the students are still putting on life jackets.', 'Everyone sees the same course over the water before they launch.'],
+    ['9:15', 'Fleet drills', 'Watches eight boats but can talk to one.', 'A fleet view on a waterproof tablet, colored by who is struggling.'],
+    ['10:40', 'A gust hits', 'Three boats heel hard at the same moment.', 'Rank the boats most at risk and cue those students first.'],
+    ['12:00', 'Capsize drill', 'Counts every student in the water.', 'A safe zone on the water and a check that every sailor is back upright.'],
+    ['3:00', 'Progress notes', 'Writes notes for every student from memory.', 'A summary of every student’s session, written for him.'],
+    ['5:30', 'A first solo', 'Decides if his strongest student is ready.', 'An evidence-backed solo checklist and guidance turned down in one step.'],
+  ],
+};
+
+// posture studies: how much of each sense is free (0 to 4) in the hardest moment of each day
+const postures = [
+  { img: 'mark', who: 'Mark · rigging at the dock', p: 'Kneeling on the dock with both hands on lines, shackles and the sail.', m: [0, 2, 3, 3], r: 'A hands-free checklist anchored to the boat parts, confirmed with a glance or a short spoken “done.”' },
+  { img: 'mina', who: 'Mina · a gust hits', p: 'Hiked out hard as the boat heels, gripping the tiller and sheet, close to panic.', m: [0, 0, 1, 1], r: 'One top-priority alert with a single instruction and an arrow to the sheet, plus an automatic call to the instructor.' },
+  { img: 'justin', who: 'Justin · coaching the fleet', p: 'At the helm of the coach boat, one hand on the throttle, scanning eight boats.', m: [2, 2, 3, 1], r: 'A fleet view color-coded by status, the most at-risk boats ranked first, and push-to-talk to one student.' },
+];
+const senses = ['Hands', 'Attention', 'Sight', 'Hearing'];
+
+// the idea matrix: five moments × four levels of technology, two ideas each; the third value
+// marks the ideas that made it into the final screens
+const moments = [['Planning', 'Mark'], ['Rigging + launch', 'Mark'], ['On the water', 'Mina'], ['Coaching', 'Justin'], ['Debrief', 'Mina']];
+const matrix: [string, [string, string, boolean?][][]][] = [
+  ['Extreme', [
+    [['Holo Bay', 'Tomorrow’s wind as a tabletop hologram'], ['Booking Agent', 'AI books the best window and a boat']],
+    [['Self-Rigging Boat', 'Sail and lines rig themselves'], ['Haptic Gloves', 'Gloves guide your hands through each knot']],
+    [['Wind Mist', 'Harmless mist makes the airflow visible'], ['Shape-Shifting Sail', 'The sail depowers itself in a gust']],
+    [['Drone Swarm', 'One drone follows and advises each boat'], ['Holo Coach', 'A hologram coach rides in every boat']],
+    [['Sensory Replay', 'Relive the sail in VR, wind and spray'], ['Skill Twin', 'Predicts when you’re ready to solo']],
+  ]],
+  ['Future', [
+    [['AI Wind Briefing', 'Today’s wind in one sentence, for your level'], ['Tabletop Preview', 'See the route in AR on the kitchen table']],
+    [['AR Rigging Steps', 'Steps pinned to the real boat parts'], ['Ghost Path', 'A line on the water to the first turn', true]],
+    [['Wind Lines', 'Wind and the no-go zone drawn on the water'], ['EASE Alert', 'One word and an arrow to the sheet', true]],
+    [['At-Risk Ranking', 'Boats ranked by heel and sail trim', true], ['See What They See', 'View any student’s glasses feed', true]],
+    [['3D Replay', 'Your track against the ideal line'], ['Skill Unlocks', 'Rating progress that feels like leveling up']],
+  ]],
+  ['Now', [
+    [['Go / No-Go Card', 'The forecast turned into a yes or no for you', true], ['Watch Nudge', 'A haptic tap: good wind tomorrow']],
+    [['Video Checklist', 'Short phone clips for each step'], ['Voice Steps', 'A speaker reads each step, say “next”']],
+    [['Masthead Sensor', 'Sends the wind angle to your watch'], ['Heading Buzz', 'Your watch buzzes when you’re on course']],
+    [['Fleet Tablet', 'Every boat’s position on one screen', true], ['Student Earpiece', 'A radio cue to a single student']],
+    [['Rating Tracker', 'The club app tracks skills toward the rating'], ['Highlight Clip', 'An auto-cut 30-second clip to share']],
+  ]],
+  ['No / low', [
+    [['Wind Flag Chart', 'Flag angle means go or no-go'], ['Dock Whiteboard', 'Today’s beginner window, written daily']],
+    [['Color-Coded Lines', 'Tape colors match the rigging card'], ['Range Markers', 'Two posts line up the way out']],
+    [['Telltales', 'Yarn on the sail shows the airflow'], ['No-Go Wedge', 'A painted wedge shows where you can’t sail']],
+    [['Colored Pinnies', 'A color the coach can call out'], ['Whistle Codes', 'One blast tack, two blasts ease']],
+    [['Paper Logbook', 'What went well, one thing to fix'], ['Stamp Card', 'The club stamps each skill toward the rating']],
+  ]],
+];
+
+// the ecosystem: one device per setting, with what lives on it (from the structure map)
+const devices = [
+  { n: 'Glasses', s: 'On the water', who: 'Mark, Mina', g: [['Always on', 'Wind, speed and heading, session'], ['Guidance', 'The line, next mark, layline'], ['Pop-ups', 'Shift, tack countdown, jibe, gust, coach cue'], ['Controls', 'Glance, voice, temple tap']] },
+  { n: 'Phone app', s: 'Home and dock', who: 'Mark, Mina', g: [['Today', 'Go card, forecast'], ['Plan', 'One goal, route'], ['Replay', 'Track map, tacks and shifts, coach notes'], ['Profile', 'Level, glasses pairing']] },
+  { n: 'Coach tablet', s: 'Coach boat', who: 'Justin', g: [['Setup', 'Fleet roster, course and marks, level per sailor'], ['Fleet', 'Live map, wind overlay, sailor status'], ['Cues', 'One word to a sailor, fleet alert'], ['Debrief', 'Replay tracks, notes per sailor']] },
+];
+
+const guidewords = [
+  { w: 'Calm', f: 'Composed + Self-Reliant', d: 'The water is busy; the system never is. One cue at a time, nothing that startles.' },
+  { w: 'Adventurous', f: 'Adventurous + Trusted', d: 'It should make sailors want to go farther, not just stay safe close to the dock.' },
+  { w: 'Precise', f: 'Instinctive + Trusted', d: 'Guidance has to be exact and trustworthy, like a well-made marine instrument.' },
+  { w: 'Weightless', f: 'Self-Reliant + Composed', d: 'The help should feel like part of the light on the water, never a screen stuck on top.' },
+];
+
+const marks = [
+  { k: 'Primary', n: 'Sail + Speed', d: 'The sail and its speed lines share one stroke weight, so the sail reads first and the lines read as motion.' },
+  { k: 'Alternate', n: 'Reflection', d: 'The sail and its reflection sit on one baseline, with ripple lines that step down evenly.' },
+  { k: 'Alternate', n: 'Gust Arcs', d: 'Two arcs and a point, like wind spreading from a source. It works best large, on posters.' },
 ];
 
 const colors = [
@@ -36,268 +159,476 @@ const colors = [
   { n: 'Signal Lime', h: '#C6F23A' },
 ];
 
-// Mina's sail, from the storyboard frames in the deck
 const board = ['Plan the sail', 'At the dock', 'On the line', 'A gust hits', 'Capsize', 'Head in'];
 
-// the glasses, one moment at a time; the text under each comes from what the screen shows
-const steps = [
-  { sw: 'Solo sail', t: 'Launch', img: 'g-launch', c: 'At the dock, the line appears on the water and points her to the start, with the wind in one corner and her boat speed in the other.' },
-  { sw: 'Solo sail', t: 'Upwind', img: 'g-upwind', c: 'Upwind, the line traces the best course to the first mark, so she can keep her eyes on the water instead of reading numbers.' },
-  { sw: 'Solo sail', t: 'Wind shift', img: 'g-shift', c: 'When the wind swings, the line bends toward the new heading and a countdown tells her exactly when it is time to tack.' },
-  { sw: 'Solo sail', t: 'Gust', img: 'g-gust', c: 'Seconds before a gust arrives, every other cue clears from the view and a single instruction takes over: ease the sheet.' },
-  { sw: 'Capsize', t: 'Check in', img: 'g-checkin', c: 'If the boat goes over, the glasses ask whether she is okay and share her location for help if she doesn’t answer in eight seconds.' },
-  { sw: 'Capsize', t: 'Head in', img: 'g-reset', c: 'Once she is back aboard, the glasses show how long the recovery took and let her decide by voice to keep sailing or head in.', last: true },
-];
-
-const phones = ['Today', 'Choose a time', 'Session focus', 'Review course', 'Send course', 'Today’s plan'];
-const coach = [
-  { t: 'New session', alt: 'Choosing a drill, guidance level and wind limit for the session' },
-  { t: 'Course', alt: 'The course drawn as marks on a map of Mission Bay' },
-  { t: 'Live fleet', alt: 'Every boat on the map with its speed, ranked by who is falling behind' },
-  { t: 'Cues', alt: 'The cues sent to each sailor and whether they have seen them' },
-  { t: 'Cue to one sailor', alt: 'Sam’s cross-track error and a cue to head up' },
-  { t: 'Capsize', alt: 'Ava capsized, with a timer, her position and a button to go to her' },
-  { t: 'Debrief', alt: 'A recap of shifts, speed and tacks for every sailor' },
+// the final design: every screen in one viewer, one tab per flow
+const flows = [
+  { k: 'Solo sail', kind: 'wide', c: 'One line on the water leads her from the dock to the first mark, bending when the wind shifts and clearing everything else when a gust arrives.',
+    s: [['g-launch', 'Launch'], ['g-upwind', 'Upwind line'], ['g-shift', 'Shift'], ['g-tack', 'Tack'], ['g-gust', 'Gust ahead'], ['g-round', 'Round the mark']] },
+  { k: 'Capsize', kind: 'wide', c: 'If the boat goes over, the glasses check that she is okay, share her location and walk her through righting the boat one step at a time.',
+    s: [['g-knock', 'Knockdown'], ['g-checkin', 'Check in'], ['g-board', 'Find the board'], ['g-right', 'Right the boat'], ['g-aboard', 'Back aboard'], ['g-reset', 'Reset']] },
+  { k: 'Phone app', kind: 'tall', c: 'At home, the app checks the forecast against her own wind limit, plans the session around one focus and sends the course to her glasses.',
+    s: [['ph1', 'Today'], ['ph2', 'Choose a time'], ['ph3', 'Session focus'], ['ph4', 'Review course'], ['ph5', 'Send course'], ['ph6', 'Today’s plan']] },
+  { k: 'Coach tablet', kind: 'tablet', c: 'Justin sets up the drill, follows every boat live, sends a cue to one sailor at a time and is alerted the moment anyone capsizes.',
+    s: [['co1', 'New session'], ['co2', 'Course'], ['co3', 'Live fleet'], ['co4', 'Cues'], ['co5', 'Cue to one sailor'], ['co6', 'Capsize'], ['co7', 'Debrief']] },
 ];
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
   <div slot="hero" class="hero">
-    <img src={`${A}/hero.webp`} alt="The view through Zephyr: a lime line on the water leading upwind, with wind and speed in the corners" />
+    <img src={`${A}/hero-dark.webp`} alt="The view through Zephyr: a lime line on the water leading upwind to the first mark" />
   </div>
 
   <section id="overview" class="sec intro">
-    <h1>{project.title}</h1>
-    <div class="top">
-      <dl class="facts">
-        <div><dt>Role</dt><dd>UX Research, UI + Brand Design</dd></div>
-        <div><dt>Timeline</dt><dd>September to December 2026</dd></div>
-        <div><dt>Course</dt><dd>Visual Interaction Design</dd></div>
-        <div><dt>Tools</dt><dd>Figma</dd></div>
-      </dl>
-      <div class="aims">
-        <p class="hook">AR glasses that help new sailors learn to sail and stay safe while they do it.</p>
-        <div class="goals">
-          <div><span class="label">Problem</span><p>Beginners sailing alone can’t see wind shifts coming, and boat instruments show numbers they don’t know how to read yet.</p></div>
-          <div><span class="label">Solution</span><p>A soft line on the water shows the best course, simple cues say when to act, and the help fades as their skills grow.</p></div>
-          <div><span class="label">Ecosystem</span><p>The glasses work with a phone app for planning at home and a tablet for instructors on the coach boat.</p></div>
-        </div>
-      </div>
+    <div class="title">
+      <h1>Zephyr</h1>
+      <p class="hook">AR glasses that help new sailors learn to sail and stay safe while they do it.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>UX Research, UI + Brand Design</dd></div>
+      <div><dt>Timeline</dt><dd>September to December 2026</dd></div>
+      <div><dt>Course</dt><dd>Visual Interaction Design</dd></div>
+      <div><dt>Tools</dt><dd>Figma</dd></div>
+    </dl>
+    <div class="what">
+      <div><span class="k">What it is</span><p>Zephyr turns the wind into guidance you can see. A soft line on the water shows the best course, simple cues say when to tack or ease the sail, and safety alerts step in when a gust hits. The help fades as a sailor improves, so they learn to read the water themselves.</p></div>
+      <div><span class="k">Who it’s for</span><p>Beginners learning without a skipper beside them: first-timers at a college or community club, late starters sailing solo on weekends, and the instructors who teach them.</p></div>
     </div>
   </section>
 
-  <section id="sailors" class="sec">
-    <h2>Sailors</h2>
-    <div class="cards" data-reveal>
-      {sailors.map((s) => (
-        <figure>
-          <img src={`${A}/${s.img}.webp`} alt={s.alt} loading="lazy" />
-          <figcaption>
-            <span class="label">{s.k}</span>
-            <p class="say">{s.say}</p>
-            <p class="fig">{s.fig}</p>
-          </figcaption>
+  <section id="competition" class="sec">
+    <header class="sh"><span class="k">Research</span><h2>Competition</h2><p>Everything on the market gives racers more numbers to read. Nothing tells a beginner what to do next.</p></header>
+    <div class="comp" data-reveal>
+      <figure class="matrix">
+        <svg viewBox="0 0 400 400" role="img" aria-label="Positioning matrix: every competitor sits on the data-dense side; Zephyr sits alone on the glanceable side, working with what sailors already bring">
+          <line x1="200" y1="20" x2="200" y2="380" />
+          <line x1="20" y1="200" x2="380" y2="200" />
+          {plot.map((d) => (
+            <g class="pt"><circle cx={20 + d.x * 360} cy={20 + d.y * 360} r="5" /><text x={20 + d.x * 360 + 9} y={20 + d.y * 360 + 4}>{d.n}</text></g>
+          ))}
+          <g class="me"><circle cx={20 + 0.85 * 360} cy={20 + 0.15 * 360} r="9" /><text x={20 + 0.85 * 360} y={20 + 0.15 * 360 + 28} text-anchor="middle">Zephyr</text></g>
+        </svg>
+        <span class="ax top">Works with what sailors bring</span>
+        <span class="ax bot">Needs a dedicated setup</span>
+        <span class="ax lft">Data-dense</span>
+        <span class="ax rgt">Glanceable</span>
+      </figure>
+      <ul class="rivals">
+        {rivals.map((r) => (
+          <li><span class="k">{r.k}</span><b>{r.n}</b><p>{r.d}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="mission" class="band" data-cover>
+    <div class="band-in">
+      <span class="k">Mission</span>
+      <p class="mission">Give every new sailor the confidence to read the water on their own.</p>
+      <p class="mission-sub">By turning the wind into guidance they can simply see, beginners keep their eyes up, learn by doing and go further than they thought they could.</p>
+    </div>
+  </section>
+
+  <section id="personas" class="sec">
+    <header class="sh"><span class="k">Research</span><h2>Personas</h2><p>Three people learning or teaching on the water, each without anyone beside them.</p></header>
+    <div class="people" data-reveal>
+      {personas.map((p) => (
+        <article class="person">
+          <img src={`${A}/p-${p.img}.webp`} alt={`${p.n}, ${p.k.toLowerCase()}`} loading="lazy" />
+          <div class="who"><b>{p.n}</b><span>{p.a}</span></div>
+          <span class="k">{p.k}</span>
+          <p class="q">{p.q}</p>
+          <ul>{p.needs.map((n) => <li>{n}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="day" class="sec">
+    <header class="sh"><span class="k">Research</span><h2>A day on the water</h2><p>Following each persona from morning to evening showed where Zephyr should step in and where it should stay quiet.</p></header>
+    <div class="tabs" role="tablist" data-tabs="day">
+      {Object.keys(days).map((n, k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-i={k}>{n}</button>)}
+    </div>
+    {Object.entries(days).map(([n, stops], k) => (
+      <ol class="line" data-panel="day" hidden={k !== 0} aria-label={`A day with ${n}`}>
+        {stops.map(([t, h, m, o]) => (
+          <li><span class="t">{t}</span><b>{h}</b><p class="m">{m}</p><p class="o">{o}</p></li>
+        ))}
+      </ol>
+    ))}
+  </section>
+
+  <section id="posture" class="sec">
+    <header class="sh"><span class="k">Research</span><h2>Posture studies</h2><p>How much of each sense is free in the hardest moment decides what the interface is allowed to ask for.</p></header>
+    <div class="postures" data-reveal>
+      {postures.map((p) => (
+        <div class="pst">
+          <img src={`${A}/${p.img}.webp`} alt="" loading="lazy" />
+          <div class="pst-t"><b>{p.who}</b><p>{p.p}</p></div>
+          <dl class="meters">
+            {senses.map((s, k) => (
+              <div><dt>{s}</dt><dd style={`--v:${p.m[k]}`}><i /><i /><i /><i /></dd></div>
+            ))}
+          </dl>
+          <p class="pst-r">{p.r}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="ideas" class="sec">
+    <header class="sh"><span class="k">Research</span><h2>Idea matrix</h2><p>Forty ideas across five moments, from no technology to the extreme. The highlighted ones made it into the final screens.</p></header>
+    <div class="sku wide" data-reveal>
+      <div class="row head"><span></span>{moments.map(([m, p]) => <span><b>{m}</b>{p}</span>)}</div>
+      {matrix.map(([lvl, cols]) => (
+        <div class="row">
+          <span class="lvl">{lvl}</span>
+          {cols.map((cell) => (
+            <div class="cell">{cell.map(([t, d, on]) => <p class:list={[{ on }]}><b>{t}</b>{d}</p>)}</div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="ecosystem" class="sec">
+    <header class="sh"><span class="k">Research</span><h2>Ecosystem</h2><p>Three devices, one for each setting, all drawing on one cloud that holds the wind model, each sailor’s level and every session.</p></header>
+    <div class="eco" data-reveal>
+      {devices.map((d) => (
+        <article class="dev">
+          <span class="k">{d.s}</span>
+          <b>{d.n}</b>
+          <span class="for">{d.who}</span>
+          <dl>{d.g.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        </article>
+      ))}
+      <div class="cloud"><b>Zephyr Cloud</b><span>Wind model</span><span>Sailor level</span><span>Session log</span><span class="src">Fed by buoys, weather stations and nearby boats</span></div>
+    </div>
+  </section>
+
+  <section id="mood" class="sec">
+    <header class="sh"><span class="k">Identity</span><h2>Moodboards</h2><p>Light on the water, the instruments sailors already read, and the type and glasses that set the tone.</p></header>
+    <div class="moods wide" data-reveal>
+      {[1, 2, 3].map((k) => <button class="zoom" data-zoom={`${A}/mood${k}.webp`}><img src={`${A}/mood${k}.webp`} alt={`Moodboard ${k}`} loading="lazy" /></button>)}
+    </div>
+  </section>
+
+  <section id="guidewords" class="sec">
+    <header class="sh"><span class="k">Identity</span><h2>Guidewords</h2><p>Four words drawn from the personas set the tone, and six quick form sketches tested each one.</p></header>
+    <div class="gw" data-reveal>
+      {guidewords.map((g, k) => (
+        <div class="gw-row">
+          <div class="gw-t"><b>{g.w}</b><span>From {g.f}</span><p>{g.d}</p></div>
+          <img src={`${A}/sketch${k + 1}.webp`} alt={`Six form sketches for ${g.w.toLowerCase()}`} loading="lazy" />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="logomark" class="sec">
+    <header class="sh"><span class="k">Identity</span><h2>Logomark</h2><p>Three finalists from the sketches, redrawn on a shared grid and tested down to 16 pixels.</p></header>
+    <div class="marks" data-reveal>
+      {marks.map((m, k) => (
+        <figure class:list={[{ pick: k === 0 }]}>
+          <img src={`${A}/logo${k + 1}.webp`} alt={`${m.n} logomark on its construction grid`} loading="lazy" />
+          <figcaption><span class="k">{m.k}</span><b>{m.n}</b><p>{m.d}</p></figcaption>
         </figure>
       ))}
     </div>
   </section>
 
-  <section id="identity" class="sec">
-    <h2>Identity</h2>
-    <figure class="ident" data-reveal>
-      <div class="locks">
-        <img src={`${A}/lock1.webp`} alt="The Zephyr logo, a sail with speed lines, beside the wordmark on Sea Salt" loading="lazy" />
-        <img src={`${A}/lock2.webp`} alt="The Zephyr logo reversed on Deep Water" loading="lazy" />
+  <section id="type" class="sec">
+    <header class="sh"><span class="k">Identity</span><h2>Type and color</h2><p>Eight typefaces were tried for the name. Michroma won, with Geist Mono for the numbers and Geist for everything else.</p></header>
+    <div class="tc" data-reveal>
+      <button class="zoom tx" data-zoom={`${A}/type-explore.webp`}><img src={`${A}/type-explore.webp`} alt="Zephyr set in eight candidate typefaces" loading="lazy" /></button>
+      <div class="roles">
+        <div><span class="k">Michroma</span><p class="r-mi">ZEPHYR</p></div>
+        <div><span class="k">Geist Mono Medium</span><p class="r-mo">12 KN NE · TACK IN 3</p></div>
+        <div><span class="k">Geist Regular</span><p class="r-ge">One soft line on the water.</p></div>
       </div>
       <div class="swatches">
-        {colors.map((c) => (
-          <div class="sw" style={`--c:${c.h}`}><span>{c.n}</span><span class="hex">{c.h}</span></div>
-        ))}
+        {colors.map((c) => <div class="sw" style={`--c:${c.h}`}><span>{c.n}</span><span class="hex">{c.h}</span></div>)}
       </div>
-      <figcaption class="note">The identity grew out of four guidewords: calm, adventurous, precise and weightless. The mark is a sail with speed lines drawn in one stroke weight, and Signal Lime marks guidance on every screen.</figcaption>
-    </figure>
+      <div class="locks">
+        <img src={`${A}/lock1.webp`} alt="The horizontal lockup on Sea Salt" loading="lazy" />
+        <img src={`${A}/lock2.webp`} alt="The horizontal lockup reversed on Deep Water" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section id="wireframes" class="sec">
+    <header class="sh"><span class="k">Design</span><h2>Wireframes</h2><p>Nine low-fi screens mapped a session from the dock to heading home, before any color or imagery.</p></header>
+    <button class="zoom lofi wide" data-zoom={`${A}/lofi.webp`} data-reveal><img src={`${A}/lofi.webp`} alt="Nine low-fidelity glasses screens, from home to heading home" loading="lazy" /></button>
   </section>
 
   <section id="storyboard" class="sec">
-    <h2>Storyboard</h2>
-    <figure class="board" data-reveal>
-      <div class="frames6">
-        {board.map((b, k) => (
-          <div class="sb"><img src={`${A}/sb${k + 1}.webp`} alt={`Storyboard: ${b}`} loading="lazy" /><span>{b}</span></div>
-        ))}
-      </div>
-      <figcaption class="note">Mina’s first solo sail, from checking the wind over breakfast to righting the boat after a capsize and heading back in.</figcaption>
-    </figure>
+    <header class="sh"><span class="k">Design</span><h2>Storyboard</h2><p>Mina’s first solo sail, the scenario every final screen was designed around.</p></header>
+    <div class="sb6 wide" data-reveal>
+      {board.map((b, k) => <figure><img src={`${A}/sb${k + 1}.webp`} alt={`Storyboard: ${b}`} loading="lazy" /><figcaption><span>{String(k + 1).padStart(2, '0')}</span>{b}</figcaption></figure>)}
+    </div>
   </section>
 
-  <section id="glasses" class="sec">
-    <h2>Glasses</h2>
-    <div class="track" style={`--n: ${steps.length}`}>
-      <div class="stick">
-        <div class="frames">
-          {steps.map((st, k) => <img class:list={['frame', { on: k === 0 }]} src={`${A}/${st.img}.webp`} alt={`${st.t}: ${st.c}`} loading="lazy" />)}
+  <section id="final" class="band final" data-cover>
+    <div class="band-in">
+      <header class="sh"><span class="k">Design</span><h2>Final design</h2></header>
+      <div class="tabs dark" role="tablist" data-tabs="flow">
+        {flows.map((f, k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-i={k}>{f.k}</button>)}
+      </div>
+      {flows.map((f, k) => (
+        <div class="viewer" data-panel="flow" data-kind={f.kind} hidden={k !== 0}>
+          <div class="stage">
+            {f.s.map(([src, t], j) => <img class:list={[{ on: j === 0 }]} src={`${A}/${src}.webp`} alt={`${f.k}: ${t}`} loading="lazy" />)}
+          </div>
+          <div class="steps">
+            {f.s.map(([, t], j) => <button class:list={[{ on: j === 0 }]} data-j={j}><span>{String(j + 1).padStart(2, '0')}</span>{t}</button>)}
+          </div>
+          <p class="vcap">{f.c}</p>
         </div>
-        <div class="ticks" aria-hidden="true">
-          {steps.map((st, k) => <span class:list={['tick', { on: k === 0, last: st.last }]}></span>)}
-        </div>
-        <div class="caps">
-          {steps.map((st, k) => (
-            <div class:list={['ccap', { on: k === 0, last: st.last }]}>
-              <div class="head"><span class="label">{st.sw}</span><p class="say">{st.t}</p></div>
-              <p class="txt">{st.c}</p>
-            </div>
-          ))}
-        </div>
+      ))}
+      <div class="inhand">
+        <img src={`${A}/inhand-phone.webp`} alt="The phone app in hand, showing today’s conditions" loading="lazy" />
+        <img src={`${A}/inhand-ipad.webp`} alt="The coach tablet in hand, showing the fleet on the map" loading="lazy" />
       </div>
     </div>
   </section>
 
-  <section id="app" class="sec">
-    <h2>Phone app</h2>
-    <article class="film" data-reveal>
-      <div class="film-card">
-        <span class="film-t">Phone app</span>
-        <div class="phones">
-          {phones.map((p, k) => <div class="ph"><img src={`${A}/ph${k + 1}.webp`} alt={`Phone app: ${p}`} loading="lazy" /><span>{p}</span></div>)}
-        </div>
-      </div>
-      <p class="film-d">At home, the app checks the forecast against her own wind limit, then plans the session and sends the course to her glasses.</p>
-    </article>
-  </section>
-
-  <section id="coach" class="sec">
-    <h2>Coach tablet</h2>
-    <div class="htrack">
-      <div class="hstick bleed">
-        <div class="strip">
-          {coach.map((c, k) => <figure><img src={`${A}/co${k + 1}.webp`} alt={c.alt} decoding="async" /><figcaption>{c.t}</figcaption></figure>)}
-        </div>
-        <p class="note strip-note">From the coach boat, Justin sets up the drill, follows every sailor live, sends cues to one boat at a time and is alerted the moment anyone capsizes.</p>
-      </div>
-    </div>
-  </section>
+  <dialog class="lb" aria-label="Enlarged image"><img alt="" /><button class="lb-x" aria-label="Close">Close</button></dialog>
 </CaseLayout>
 
 <style>
-  :global(html), :global(body) { background: #fbfbfa; }
-  :global(body) { --panel: #f0f0ee; --hair: rgba(17, 17, 17, 0.09); --lime: #9fc41f; --deep: #0d1b26; }
-  :global(.back) { background: #fff !important; }
+  /* Zephyr's own palette and type, scoped to this page */
+  :global(html), :global(body) { background: #f4f2ed; }
+  :global(body) {
+    --salt: #f4f2ed; --deep: #0d1b26; --fog: #738592; --lime: #c6f23a;
+    --ink: #0d1b26; --muted: #5d6c77; --hair: rgba(13, 27, 38, 0.12); --card: #ebe8e1;
+    --geist: 'Geist Variable', system-ui, sans-serif;
+    font-family: var(--geist);
+  }
+  :global(.back) { background: var(--salt) !important; }
 
-  /* the hero: three quarters of the window, so the title shows beneath it */
-  :global(header.hero.hero) { height: auto; min-height: 0; }
-  .hero { position: relative; height: max(440px, 100svh - 150px); overflow: hidden; background: #6d7a82; }
+  .hero { position: relative; height: max(440px, 100svh - 150px); overflow: hidden; background: var(--deep); }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  :global(header.hero.hero) { height: auto; min-height: 0; }
 
-  .sec { padding-top: 120px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 24px; }
-  .sec.intro { padding-top: 88px; gap: 80px; }
-  h1 { margin: 0; font-size: clamp(36px, 6.4vw, 96px); line-height: 1; letter-spacing: -0.035em; font-weight: 400; white-space: nowrap; }
-  h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sec:not(.intro)::before { content: ''; display: block; height: 1px; margin-bottom: 16px; background: repeating-linear-gradient(90deg, rgba(17, 17, 17, 0.4) 0 2px, transparent 2px 6px); }
-  .label, .facts dt { font: 11px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   figure { margin: 0; }
   img { display: block; }
-  /* one caption style under every image: muted, aligned to the image's left edge */
-  .note { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  button { font: inherit; color: inherit; }
+  /* the mono label Zephyr's own screens use (WIND, SPEED, GUST) */
+  .k { font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fog); }
 
-  /* overview */
-  .top { display: grid; grid-template-columns: 1fr 2fr; gap: 16px 48px; align-items: start; }
-  .facts { margin: 0; display: flex; flex-direction: column; }
-  .facts div { padding: 12px 0; border-top: 1px solid var(--hair); }
-  .facts div:first-child { border-top: 0; padding-top: 0; }
-  .facts dd { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
-  .aims { display: flex; flex-direction: column; gap: 40px; }
-  .hook { margin: 0; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
-  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .goals div { display: flex; flex-direction: column; gap: 10px; }
-  .goals p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
-
-  [data-reveal] { opacity: 0; translate: 0 24px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sec { padding-top: 136px; scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 32px; }
+  /* section header: the group, the name, and one line on why it matters */
+  .sh { display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: auto auto; column-gap: 48px; row-gap: 8px; align-items: end; padding-bottom: 20px; border-bottom: 1px solid var(--hair); }
+  .sh .k { grid-column: 1; }
+  .sh h2 { grid-column: 1; margin: 0; font-size: 30px; line-height: 1.1; font-weight: 400; letter-spacing: -0.02em; }
+  .sh p { grid-column: 2; grid-row: 1 / 3; margin: 0; max-width: 34em; font-size: 17px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  @media (min-width: 1280px) { .wide { margin-inline: -64px; } }
+  [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
   [data-reveal].in { opacity: 1; translate: 0 0; }
 
-  /* sailors: one row of three, each in the moment from their posture study */
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .cards figure { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); }
-  .cards img { width: 100%; height: min(30vh, 260px); object-fit: cover; }
-  .cards figcaption { display: flex; flex-direction: column; gap: 8px; padding: 20px; flex: 1; }
-  .cards .say { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
-  .cards .fig { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  /* overview */
+  .intro { padding-top: 96px; gap: 56px; }
+  .title { display: flex; flex-direction: column; gap: 20px; }
+  h1 { margin: 0; font: 400 clamp(40px, 6.4vw, 88px)/1 'Michroma', var(--geist); letter-spacing: 0.08em; text-transform: uppercase; }
+  .hook { margin: 0; max-width: 24em; font-size: clamp(20px, 2vw, 26px); line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+  .facts { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 20px 0; border-block: 1px solid var(--hair); }
+  .facts dt { font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fog); }
+  .facts dd { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+  .what { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .what div { display: flex; flex-direction: column; gap: 10px; }
+  .what p { margin: 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 
-  /* identity: the two lockups, the palette under them */
-  .ident { display: flex; flex-direction: column; gap: 16px; }
-  .locks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .locks img { width: 100%; height: auto; border-radius: 14px; }
-  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .sw { display: flex; justify-content: space-between; align-items: flex-end; height: min(16vh, 140px); padding: 16px; border-radius: 14px; background: var(--c); color: #fff; font-size: 15px; box-shadow: inset 0 0 0 1px var(--hair); }
+  /* competition: the matrix rebuilt, and what each kind of product misses */
+  .comp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .matrix { position: relative; padding: 28px 0; }
+  .matrix svg { display: block; width: 100%; max-width: 400px; margin: 0 auto; overflow: visible; }
+  .matrix line { stroke: var(--hair); stroke-width: 1.5; }
+  .pt circle { fill: var(--fog); }
+  .pt text { font: 11px var(--font-mono); fill: var(--muted); }
+  .me circle { fill: var(--lime); stroke: var(--deep); stroke-width: 2; }
+  .me text { font: 500 13px var(--geist); fill: var(--deep); }
+  .ax { position: absolute; font: 500 10px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fog); }
+  .ax.top { top: 0; left: 50%; translate: -50% 0; white-space: nowrap; }
+  .ax.bot { bottom: 0; left: 50%; translate: -50% 0; white-space: nowrap; }
+  .ax.lft { left: 0; top: 50%; translate: 0 -150%; }
+  .ax.rgt { right: 0; top: 50%; translate: 0 -150%; }
+  .rivals { display: flex; flex-direction: column; }
+  .rivals li { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-top: 1px solid var(--hair); }
+  .rivals li:first-child { border-top: 0; padding-top: 0; }
+  .rivals b { font-size: 17px; font-weight: 500; }
+  .rivals p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+
+  /* Deep Water bands run edge to edge */
+  .band { margin-top: 136px; width: 100vw; margin-left: calc(50% - 50vw); background: var(--deep); color: var(--salt); scroll-margin-top: 0; }
+  .band-in { width: min(1000px, 100vw - 2 * var(--gutter)); margin: 0 auto; padding: 120px 0; display: flex; flex-direction: column; gap: 28px; }
+  @media (min-width: 1101px) { .band-in { width: min(1000px, 100vw - 2 * 248px); } }
+  .mission { margin: 0; max-width: 18em; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; padding-left: 24px; border-left: 4px solid var(--lime); }
+  .mission-sub { margin: 0; max-width: 34em; padding-left: 28px; font-size: 18px; line-height: 1.5; color: #a9b6bf; text-wrap: balance; }
+
+  /* personas */
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .person { display: flex; flex-direction: column; gap: 10px; }
+  .person img { width: 100%; height: min(28vh, 250px); object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+  .who { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .who b { font-size: 20px; font-weight: 500; }
+  .who span { font-size: 13px; color: var(--muted); }
+  .q { margin: 2px 0 4px; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+  .person ul { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .person li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .person li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 8px; height: 2px; background: var(--deep); }
+
+  /* tabs, shared by the day timeline and the final viewer */
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); align-self: flex-start; }
+  .tabs button { padding: 8px 18px; border: 0; border-radius: 999px; background: none; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--deep); color: var(--salt); }
+  .tabs.dark { background: rgba(244, 242, 237, 0.08); }
+  .tabs.dark button { color: #a9b6bf; }
+  .tabs.dark button[aria-selected='true'] { background: var(--lime); color: var(--deep); }
+
+  /* a day on the water: seven stops, each with the moment and the opportunity it opened */
+  .line { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  .line[hidden] { display: none; }
+  .line li { position: relative; display: flex; flex-direction: column; gap: 6px; padding-top: 20px; }
+  .line li::before { content: ''; position: absolute; top: 0; left: 0; right: -12px; height: 1px; background: var(--hair); }
+  .line li::after { content: ''; position: absolute; top: -4px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--deep); }
+  .line li:last-child::before { right: 0; }
+  .line .t { font: 500 12px var(--font-mono); color: var(--fog); }
+  .line b { font-size: 15px; font-weight: 500; line-height: 1.25; }
+  .line .m { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); text-wrap: pretty; }
+  .line .o { margin: auto 0 0; padding: 10px 12px; border-radius: 8px; background: var(--card); font-size: 13px; line-height: 1.4; text-wrap: pretty; box-shadow: inset 3px 0 0 var(--deep); }
+
+  /* posture studies: one row each, the senses as four-step meters */
+  .postures { display: flex; flex-direction: column; }
+  .pst { display: grid; grid-template-columns: 120px 1.3fr 1fr 1.5fr; gap: 28px; align-items: center; padding: 18px 0; border-top: 1px solid var(--hair); }
+  .pst:first-child { border-top: 0; padding-top: 0; }
+  .pst img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; }
+  .pst-t { display: flex; flex-direction: column; gap: 6px; }
+  .pst-t b { font-size: 16px; font-weight: 500; }
+  .pst-t p, .pst-r { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+  .pst-r { color: var(--ink); padding-left: 14px; border-left: 3px solid var(--lime); }
+  .meters { margin: 0; display: grid; gap: 8px; }
+  .meters div { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 10px; }
+  .meters dt { font: 500 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fog); }
+  .meters dd { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .meters i { height: 6px; border-radius: 2px; background: var(--hair); }
+  .meters dd[style*='--v:1'] i:nth-child(-n + 1), .meters dd[style*='--v:2'] i:nth-child(-n + 2),
+  .meters dd[style*='--v:3'] i:nth-child(-n + 3), .meters dd[style*='--v:4'] i { background: var(--deep); }
+
+  /* the idea matrix */
+  .sku { display: flex; flex-direction: column; font-size: 12px; line-height: 1.35; }
+  .sku .row { display: grid; grid-template-columns: 64px repeat(5, 1fr); gap: 6px; padding: 6px 0; border-top: 1px solid var(--hair); }
+  .sku .head { border-top: 0; padding-top: 0; }
+  .sku .head span { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+  .sku .head b { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .lvl { font: 500 10px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fog); padding-top: 6px; }
+  .cell { display: flex; flex-direction: column; gap: 4px; }
+  .cell p { margin: 0; padding: 6px 8px; border-radius: 6px; color: var(--muted); }
+  .cell b { display: block; font-weight: 500; color: var(--ink); }
+  .cell p.on { background: var(--lime); color: var(--deep); }
+
+  /* ecosystem: three devices over the cloud they share */
+  .eco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .dev { display: flex; flex-direction: column; gap: 6px; padding: 22px; border-radius: 12px; background: var(--card); }
+  .dev > b { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+  .dev .for { font-size: 13px; color: var(--muted); }
+  .dev dl { margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  .dev dt { font: 500 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fog); }
+  .dev dd { margin: 2px 0 0; font-size: 14px; line-height: 1.4; }
+  .cloud { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 18px 22px; border-radius: 12px; background: var(--deep); color: var(--salt); font-size: 14px; }
+  .cloud b { font-weight: 500; }
+  .cloud span:not(.src)::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--lime); vertical-align: middle; }
+  .cloud .src { margin-left: auto; color: #a9b6bf; font-size: 13px; }
+
+  /* images that open larger */
+  .zoom { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .zoom img { width: 100%; height: auto; border-radius: 10px; }
+  .moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  /* guidewords: the word and why, beside its six sketches */
+  .gw { display: flex; flex-direction: column; }
+  .gw-row { display: grid; grid-template-columns: 1fr 2.1fr; gap: 32px; align-items: center; padding: 14px 0; border-top: 1px solid var(--hair); }
+  .gw-row:first-child { border-top: 0; padding-top: 0; }
+  .gw-t { display: flex; flex-direction: column; gap: 4px; }
+  .gw-t b { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+  .gw-t span { font-size: 12px; color: var(--fog); }
+  .gw-t p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); text-wrap: pretty; }
+  .gw-row img { width: 100%; height: auto; }
+
+  /* logomark finalists, the chosen one marked */
+  .marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .marks figure { display: flex; flex-direction: column; gap: 14px; }
+  .marks img { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--hair); }
+  .marks .pick img { box-shadow: 0 0 0 2px var(--deep); }
+  .marks figcaption { display: flex; flex-direction: column; gap: 4px; }
+  .marks .pick .k { color: var(--deep); }
+  .marks b { font-size: 18px; font-weight: 500; }
+  .marks p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+
+  /* type and color */
+  .tc { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+  .tx img { border-radius: 10px; }
+  .roles { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .roles div { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px; border-radius: 10px; background: var(--card); }
+  .roles p { margin: 8px 0 0; }
+  .r-mi { font: 22px 'Michroma', sans-serif; letter-spacing: 0.08em; }
+  .r-mo { font: 500 17px var(--font-mono); }
+  .r-ge { font-size: 18px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .sw { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 96px; padding: 12px; border-radius: 10px; background: var(--c); color: var(--salt); font-size: 13px; box-shadow: inset 0 0 0 1px var(--hair); }
   .sw:nth-child(1), .sw:nth-child(4) { color: var(--deep); }
-  .sw .hex { font: 12px/1.4 var(--font-mono); opacity: 0.75; }
-  .ident .note { padding-top: 8px; }
+  .sw .hex { font: 11px var(--font-mono); opacity: 0.75; }
+  .locks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .locks img { width: 100%; height: 96px; object-fit: cover; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--hair); }
 
-  /* storyboard: six frames, three to a row */
-  .board { display: flex; flex-direction: column; gap: 16px; }
-  .frames6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 16px; }
-  .sb { display: flex; flex-direction: column; gap: 8px; }
-  .sb img { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 10px; background: var(--panel); }
-  .sb span { font-size: 13px; color: var(--muted); }
-  .board .note { padding-top: 8px; }
+  /* storyboard */
+  .sb6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
+  .sb6 img { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 8px; }
+  .sb6 figcaption { display: flex; gap: 10px; padding-top: 8px; font-size: 14px; }
+  .sb6 figcaption span { font: 500 12px var(--font-mono); color: var(--fog); padding-top: 1px; }
 
-  /* glasses: one big frame that pins while the section scrolls, stepping through the sail */
-  .track { height: calc(var(--n) * 55vh); }
-  .stick { position: sticky; top: max(16px, (100svh - var(--h, 640px)) / 2); display: flex; flex-direction: column; gap: 16px; }
-  @media (min-width: 1280px) { .stick { margin-inline: -64px; } }
-  /* the screens are wide (1640 × 695), shown whole rather than cropped */
-  .frames { position: relative; width: 100%; aspect-ratio: 1640 / 695; border-radius: 14px; overflow: hidden; background: var(--deep); }
-  .frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
-  .frame.on { opacity: 1; }
-  .ticks, .ccap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .tick { height: 2px; background: var(--hair); transition: background 0.4s ease; }
-  .tick.on { background: #111; }
-  .caps { display: grid; }
-  /* the step's name under the first column, its text ending flush with the image */
-  .ccap { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
-  .ccap .head { grid-column: 1 / 2; display: flex; flex-direction: column; gap: 6px; }
-  .ccap .txt { grid-column: 2 / 7; }
-  .ccap.on { opacity: 1; }
-  .ccap .label { white-space: nowrap; }
-  .ccap p { margin: 0; }
-  .ccap .say { font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
-  .ccap .txt { justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
-  @media (max-width: 1279px) { .ccap .txt { font-size: 15px; } }
+  /* the final design: every screen, one viewer */
+  .final .band-in { gap: 24px; padding-top: 96px; }
+  .final .sh { border-color: rgba(244, 242, 237, 0.14); grid-template-columns: 1fr; }
+  .final .k { color: #8fa0ab; }
+  .viewer { display: flex; flex-direction: column; gap: 16px; }
+  .viewer[hidden] { display: none; }
+  .stage { position: relative; height: min(56svh, 540px); }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.4s ease; }
+  .stage img.on { opacity: 1; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .steps button { display: flex; gap: 8px; align-items: baseline; padding: 8px 12px; border: 0; border-radius: 8px; background: rgba(244, 242, 237, 0.06); color: #a9b6bf; font-size: 13px; cursor: pointer; }
+  .steps button span { font: 500 11px var(--font-mono); color: #6f8190; }
+  .steps button.on { background: rgba(198, 242, 58, 0.14); color: var(--salt); box-shadow: inset 0 -2px 0 var(--lime); }
+  .steps button.on span { color: var(--lime); }
+  .vcap { margin: 4px 0 0; max-width: 40em; font-size: 17px; line-height: 1.5; color: #c4ced4; text-wrap: balance; }
+  .inhand { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 72px; }
+  .inhand img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
 
-  /* phone app: the six screens in one grey card, like the UI cards on the other case studies */
-  .film { margin: 0; display: flex; flex-direction: column; gap: 16px; }
-  .film-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
-  .film-t { font-size: 15px; font-weight: 500; }
-  .film-d { margin: 0; padding-inline: clamp(14px, 2.2vw, 28px); font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
-  .phones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .ph { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  /* the exports sit on white; multiply drops it into the grey card */
-  .ph img { width: 100%; max-height: min(52vh, 460px); height: auto; object-fit: contain; mix-blend-mode: multiply; }
-  .ph span { font-size: 13px; color: var(--muted); }
-
-  /* coach tablet: a full-bleed strip that slides sideways while the page scrolls down */
-  .bleed { width: 100vw; margin-left: calc(50% - 50vw); }
-  :global(nav.outline) { transition: opacity 0.3s ease; }
-  :global(html.over-bleed nav.outline) { opacity: 0; pointer-events: none; }
-  .hstick.bleed { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px; overflow: hidden; }
-  .strip { flex: none; width: max-content; display: flex; gap: 16px; will-change: transform; }
-  .strip figure { flex: none; display: flex; flex-direction: column; gap: 8px; }
-  .strip img { --h: min(64svh, 640px); height: var(--h); width: calc(var(--h) * 1636 / 1143); border-radius: 14px; background: var(--panel); }
-  .strip figcaption { font-size: 13px; color: var(--muted); }
-  .strip-note { max-width: 46em; }
+  /* lightbox */
+  .lb { width: min(92vw, 1600px); max-height: 92svh; padding: 0; border: 0; border-radius: 12px; background: var(--salt); }
+  .lb::backdrop { background: rgba(13, 27, 38, 0.8); }
+  .lb img { width: 100%; height: auto; max-height: 92svh; object-fit: contain; }
+  .lb-x { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--deep); color: var(--salt); font-size: 13px; cursor: pointer; }
 
   @media (max-width: 860px) {
-    .ccap { grid-template-columns: 1fr; gap: 8px; }
-    .ccap .head, .ccap .txt { grid-column: 1; }
-    .ccap .txt { justify-self: start; }
-    .top, .goals, .cards, .locks { grid-template-columns: 1fr; }
-    .swatches, .frames6 { grid-template-columns: 1fr 1fr; }
-    .phones { grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
-    .htrack { height: auto !important; }
-    .hstick.bleed { position: static; height: auto; }
-    .strip { transform: none !important; overflow-x: auto; width: auto; padding-inline: 16px; scroll-snap-type: x mandatory; }
-    .strip figure { scroll-snap-align: center; }
-    .strip img { --h: 56vw; }
-    .strip-note { padding-inline: 16px !important; }
+    .sh { grid-template-columns: 1fr; }
+    .sh p { grid-column: 1; grid-row: auto; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .what, .comp, .people, .eco, .marks, .tc, .moods, .inhand { grid-template-columns: 1fr; }
+    .line { grid-template-columns: 1fr; gap: 0; }
+    .line li { padding: 0 0 20px 24px; }
+    .line li::before { top: 0; bottom: 0; left: 4px; right: auto; width: 1px; height: auto; }
+    .line li::after { top: 4px; }
+    .pst { grid-template-columns: 88px 1fr; }
+    .pst img { width: 88px; height: 88px; }
+    .meters, .pst-r { grid-column: 1 / -1; }
+    .sku { overflow-x: auto; }
+    .sku .row { min-width: 760px; }
+    .gw-row { grid-template-columns: 1fr; gap: 12px; }
+    .sb6 { grid-template-columns: 1fr 1fr; }
+    .stage { height: 60vw; }
+    .viewer[data-kind='tall'] .stage { height: 110vw; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
@@ -307,78 +638,36 @@ const coach = [
 <script>
   const io = new IntersectionObserver((es) => {
     for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { threshold: 0.15 });
+  }, { threshold: 0.12 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
-  // glasses: the step follows how far the track has scrolled past the top of the window
-  const track = document.querySelector<HTMLElement>('.track');
-  if (track) {
-    const frames = track.querySelectorAll('.frame'), steps = track.querySelectorAll('.tick'), caps = track.querySelectorAll('.caps .ccap');
-    const st = track.querySelector<HTMLElement>('.stick')!;
-    let cur = 0;
-    const onScroll = () => {
-      const r = track.getBoundingClientRect();
-      const top = parseFloat(getComputedStyle(st).top) || 0;
-      const t = Math.min(0.999, Math.max(0, (top - r.top) / Math.max(1, r.height - st.offsetHeight)));
-      const k = Math.floor(t * frames.length);
-      if (k === cur) return;
-      frames[cur].classList.remove('on'); steps[cur].classList.remove('on'); caps[cur].classList.remove('on');
-      frames[k].classList.add('on'); steps[k].classList.add('on'); caps[k].classList.add('on');
-      cur = k;
-    };
-    // two lines, the top one longer and ending flush with the image: wrap at a bit over half
-    // the caption's length (capped by the column), then shrink the box to that top line
-    const fit = () => {
-      caps.forEach((c) => {
-        const p = c.querySelector<HTMLElement>('.txt')!;
-        p.style.width = '';
-        if (getComputedStyle(p).justifySelf !== 'end') return;
-        p.style.width = 'max-content'; p.style.maxWidth = 'none';
-        const full = p.getBoundingClientRect().width;
-        p.style.maxWidth = '';
-        p.style.width = `${Math.ceil(full * 0.56)}px`;
-        const rg = document.createRange(); rg.selectNodeContents(p);
-        const w = Math.max(...[...rg.getClientRects()].map((x) => x.width));
-        p.style.width = `${Math.ceil(w) + 1}px`;
-      });
-      // pin the frame and its caption in the middle of the window
-      st.style.setProperty('--h', `${st.offsetHeight}px`);
-      onScroll();
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', fit);
-    fit();
-    document.fonts?.ready.then(fit);
-  }
-  // coach tablet: the strip slides left as the track scrolls past, so scrolling down swipes through
-  const htrack = document.querySelector<HTMLElement>('.htrack');
-  if (htrack && matchMedia('(min-width: 861px)').matches) {
-    const strip = htrack.querySelector<HTMLElement>('.strip')!;
-    const note = htrack.querySelector<HTMLElement>('.strip-note')!;
-    let run = 0;
-    const size = () => {
-      // the strip starts and the caption sits on the text column's left edge
-      const left = htrack.getBoundingClientRect().left;
-      strip.style.paddingInline = `${left}px`;
-      note.style.marginLeft = `${left}px`;
-      run = Math.max(0, strip.offsetWidth - document.documentElement.clientWidth);
-      htrack.style.height = `${innerHeight + run}px`;
-      slide();
-    };
-    const slide = () => {
-      const r = htrack.getBoundingClientRect();
-      const t = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-      strip.style.transform = `translateX(${-t * run}px)`;
-    };
-    addEventListener('scroll', slide, { passive: true });
-    addEventListener('resize', size);
-    strip.querySelectorAll('img').forEach((im) => im.addEventListener('load', size));
-    size();
-  }
-  // the side outline steps out of the way while the full-bleed strip passes behind it
-  const over = new Set<Element>();
-  const bo = new IntersectionObserver((es) => {
-    for (const e of es) e.isIntersecting ? over.add(e.target) : over.delete(e.target);
-    document.documentElement.classList.toggle('over-bleed', over.size > 0);
-  }, { rootMargin: '-30% 0px -30% 0px' });
-  document.querySelectorAll('.bleed').forEach((el) => bo.observe(el));
+
+  // tabs: each tablist switches the panels that share its name
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((list) => {
+    const name = list.dataset.tabs;
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...document.querySelectorAll<HTMLElement>(`[data-panel="${name}"]`)];
+    tabs.forEach((t, k) => t.addEventListener('click', () => {
+      tabs.forEach((x, j) => x.setAttribute('aria-selected', String(j === k)));
+      panels.forEach((p, j) => (p.hidden = j !== k));
+    }));
+  });
+
+  // the final viewer: the numbered steps pick the screen on the stage
+  document.querySelectorAll<HTMLElement>('.viewer').forEach((v) => {
+    const imgs = v.querySelectorAll('.stage img'), btns = v.querySelectorAll<HTMLButtonElement>('.steps button');
+    btns.forEach((b, k) => b.addEventListener('click', () => {
+      imgs.forEach((im, j) => im.classList.toggle('on', j === k));
+      btns.forEach((x, j) => x.classList.toggle('on', j === k));
+    }));
+  });
+
+  // the lightbox, for the images too dense to read at column width
+  const lb = document.querySelector<HTMLDialogElement>('.lb')!;
+  const lbImg = lb.querySelector('img')!;
+  document.querySelectorAll<HTMLElement>('[data-zoom]').forEach((z) => z.addEventListener('click', () => {
+    lbImg.src = z.dataset.zoom!;
+    lbImg.alt = z.querySelector('img')?.alt ?? '';
+    lb.showModal();
+  }));
+  lb.addEventListener('click', () => lb.close());
 </script>
