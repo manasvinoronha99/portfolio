@@ -119,7 +119,8 @@ const board = [
 // the phone and the tablet side by side beneath so their styles can be compared
 const films = {
   glasses: { t: 'AR glasses', d: 'On the water, one line leads her from the dock to the first mark. If the boat goes over, the glasses check on her and walk her through getting back up.' },
-  pair: 'Mina plans at home on the phone app, which stays dark like the glasses. Justin runs the fleet from a brighter, denser tablet that shows every boat at once.',
+  phone: 'At home, the app checks her wind limit and sends the planned course to her glasses.',
+  tablet: 'From the coach boat, Justin sets the drill, follows every boat live and is alerted the moment anyone capsizes.',
 };
 ---
 
@@ -243,13 +244,13 @@ const films = {
         <div class="fin-card" data-reveal><video class="v-glasses" src={`${A}/ui-glasses.mp4`} poster={`${A}/ui-glasses.webp`} muted loop playsinline preload="metadata" aria-label={`AR glasses: ${films.glasses.d}`} data-ui></video></div>
         <figcaption>{films.glasses.d}</figcaption>
       </figure>
-      <figure class="fin">
-        <div class="fin-card pair" data-reveal>
-          <video class="v-phone" src={`${A}/ui-phone.mp4`} poster={`${A}/ui-phone.webp`} muted loop playsinline preload="metadata" aria-label="Phone app: today’s conditions, choosing a time and a focus, reviewing the course and sending it to the glasses" data-ui></video>
-          <video class="v-tablet" src={`${A}/ui-tablet.mp4`} poster={`${A}/ui-tablet.webp`} muted loop playsinline preload="metadata" aria-label="Coach tablet: setting up the session and course, the live fleet, a cue to one sailor, a capsize alert and the debrief" data-ui></video>
-        </div>
-        <figcaption>{films.pair}</figcaption>
-      </figure>
+      <!-- the phone and the tablet in their own cards, side by side at one height -->
+      <div class="fin duo">
+        <div class="fin-card c-phone" data-reveal><video class="v-phone" src={`${A}/ui-phone.mp4`} poster={`${A}/ui-phone.webp`} muted loop playsinline preload="metadata" aria-label={`Phone app: ${films.phone}`} data-ui></video></div>
+        <div class="fin-card c-tablet" data-reveal><video class="v-tablet" src={`${A}/ui-tablet.mp4`} poster={`${A}/ui-tablet.webp`} muted loop playsinline preload="metadata" aria-label={`Coach tablet: ${films.tablet}`} data-ui></video></div>
+        <p class="cap-phone">{films.phone}</p>
+        <p class="cap-tablet">{films.tablet}</p>
+      </div>
     </div>
   </section>
 
@@ -499,16 +500,16 @@ const films = {
   .fin { width: min(1240px, 100vw - 2 * var(--gutter)); margin: 0 0 0 50%; translate: -50% 0; display: flex; flex-direction: column; gap: 16px; }
   .fin + .fin { margin-top: 40px; }
   .fin-card { --p: clamp(14px, 2.2vw, 32px); padding: var(--p); border-radius: 20px; background: var(--panel); }
-  .fin figcaption { padding: 0 clamp(14px, 2.2vw, 32px); max-width: 46em; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: balance; }
-  /* the films are rendered on the card's grey; darken drops the slight shift from encoding */
-  .fin video { display: block; width: 100%; height: auto; min-width: 0; mix-blend-mode: darken; }
-  .v-glasses { aspect-ratio: 1640 / 695; }
-  .v-phone { aspect-ratio: 640 / 1180; }
-  .v-tablet { aspect-ratio: 1600 / 1120; }
-  /* each film grows by its aspect ratio, so the phone and tablet end up the same height */
-  .pair { display: flex; gap: 16px; }
-  .pair .v-phone { flex: 0.5424 1 0; }
-  .pair .v-tablet { flex: 1.4286 1 0; }
+  /* captions: two lines, the longer one on top */
+  .fin figcaption, .duo p { margin: 0; padding: 0 clamp(14px, 2.2vw, 32px); font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+  .fin figcaption { max-width: 48em; }
+  .fin video { display: block; min-width: 0; mix-blend-mode: darken; }
+  .v-glasses { width: 100%; height: auto; aspect-ratio: 1700 / 750; }
+  .v-tablet { width: 100%; height: auto; aspect-ratio: 1600 / 1120; }
+  /* the phone fills its card's height, which the tablet's card sets */
+  .c-phone { position: relative; }
+  .v-phone { position: absolute; top: var(--p); bottom: var(--p); left: 50%; translate: -50% 0; height: calc(100% - 2 * var(--p)); width: auto; aspect-ratio: 800 / 1474; }
+  .duo { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; }
 
   @media (max-width: 860px) {
     .top, .goals { grid-template-columns: 1fr; }
@@ -525,9 +526,10 @@ const films = {
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .say, .ccap .txt { grid-column: 1; }
     .ccap .txt { justify-self: start; }
-    .pair { flex-direction: column; }
-    .pair video { flex: none !important; }
-    .pair .v-phone { width: min(100%, 360px); margin: 0 auto; }
+    .duo { grid-template-columns: 1fr; }
+    .c-phone { order: 1; } .cap-phone { order: 2; } .c-tablet { order: 3; } .cap-tablet { order: 4; }
+    .c-phone { display: flex; justify-content: center; }
+    .v-phone { position: static; translate: none; height: auto; width: min(100%, 360px); }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
