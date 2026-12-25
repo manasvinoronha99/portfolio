@@ -109,12 +109,12 @@ const flows = [
           </g>
         ))}
         <g class="pill me" transform="translate(668 84)">
-          <rect x="-26" y="-32" width="52" height="52" rx="12" />
-          <g transform="translate(-20 -26) scale(0.154)" fill="none" stroke-width="13" stroke-linecap="round">
+          <rect x="-20" y="-26" width="40" height="40" rx="9" />
+          <g transform="translate(-15 -21) scale(0.115)" fill="none" stroke-width="13" stroke-linecap="round">
             <path d="M109.2 44.2V215.8" /><path d="M31.2 109.2H83.2" /><path d="M41.6 143H85.8" />
             <path class="sail" d="M124.8 52C189.8 78 213.2 153.4 213.2 202.8H124.8V52Z" />
           </g>
-          <text y="38">Zephyr</text>
+          <text y="30">Zephyr</text>
         </g>
       </svg>
     </div>
@@ -234,10 +234,10 @@ const flows = [
   /* each product as its app icon, its name small underneath */
   .pill image { filter: drop-shadow(0 2px 6px rgba(17, 17, 17, 0.12)); }
   .pill text { font-size: 11px; text-anchor: middle; fill: #55555a; }
-  .pill.me rect { fill: var(--deep); }
+  .pill.me rect { fill: var(--deep); filter: drop-shadow(0 2px 6px rgba(17, 17, 17, 0.12)); }
   .pill.me path { stroke: var(--lime); }
   .pill.me .sail { fill: var(--lime); stroke: none; }
-  .pill.me text { font-size: 12px; font-weight: 500; fill: var(--ink); }
+  .pill.me text { font-weight: 500; fill: var(--ink); }
   .plot:global(.in) .axis { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
   .plot:global(.in) .ax { opacity: 1; transition: opacity 0.6s ease 0.9s; }
   .plot:global(.in) .pill { opacity: 1; transition: opacity 0.6s ease calc(1.4s + var(--i) * 0.18s); }
