@@ -38,17 +38,18 @@ const gaps = [
   { k: 'AR glasses', n: 'Tactiqs, Maverick', d: 'Shows 62 racing metrics instead of the next move.' },
 ];
 
-// the ecosystem, redrawn from the deck's diagram: who and what (n), where it sits, the icon,
-// and when it arrives (t, in seconds) as the diagram builds
+// the ecosystem, redrawn from the deck's diagram: each piece (n), its role, the setting it
+// lives in (k), its icon, and when it arrives (t, seconds) as the diagram builds
 const nodes = [
-  { n: 'Sailors', s: 'Mark, Mina', x: 70, y: 250, ic: 'users', t: 0.3 },
-  { n: 'Zephyr Glasses', s: 'On the water', x: 330, y: 90, ic: 'glasses', z: true, t: 0.7 },
-  { n: 'Zephyr App', s: 'Home and dock', x: 330, y: 410, ic: 'phone', z: true, t: 0.8 },
-  { n: 'Zephyr Cloud', s: 'Wind model + accounts', x: 600, y: 250, ic: 'cloud', z: true, t: 1.6 },
-  { n: 'Wind Data', s: 'Buoys, stations, boats', x: 820, y: 80, ic: 'wind', t: 2.4 },
-  { n: 'Coach Tablet', s: 'On the coach boat', x: 720, y: 410, ic: 'tablet', z: true, t: 2.8 },
-  { n: 'Coach', s: 'Justin', x: 840, y: 410, ic: 'user', t: 2.9 },
-];// line-icon paths on a 24px grid
+  { n: 'Sailors', s: 'Mark, Mina', x: 80, y: 270, ic: 'users', t: 0.2 },
+  { n: 'Zephyr Glasses', s: 'Guidance on the water', k: 'On the water', x: 380, y: 90, ic: 'glasses', z: true, t: 0.6 },
+  { n: 'Zephyr App', s: 'Planning and replays', k: 'Home + dock', x: 380, y: 470, ic: 'phone', z: true, t: 0.7 },
+  { n: 'Zephyr Cloud', s: 'Wind model + accounts', x: 680, y: 250, ic: 'cloud', z: true, t: 1.5 },
+  { n: 'Wind Data', s: 'Buoys, stations, boats', x: 880, y: 90, ic: 'wind', t: 2.3 },
+  { n: 'Coach Tablet', s: 'The fleet at a glance', x: 750, y: 480, ic: 'tablet', z: true, t: 2.7 },
+  { n: 'Coach', s: 'Justin', x: 920, y: 480, ic: 'user', t: 2.8 },
+];
+// line-icon paths on a 24px grid
 const icons: Record<string, string[]> = {
   users: ['M3.5 19.5c0-3.1 2.4-5.2 5.5-5.2s5.5 2.1 5.5 5.2', 'M9 11.3a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2Z', 'M16.2 11.2a2.6 2.6 0 1 0-.9-5', 'M16.4 14.4c2.5.3 4.1 2.2 4.1 5.1'],
   user: ['M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6', 'M12 11.5a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2Z'],
@@ -58,37 +59,45 @@ const icons: Record<string, string[]> = {
   cloud: ['M7.2 18.5h9.6a4.1 4.1 0 0 0 .5-8.2 5.4 5.4 0 0 0-10.3 1.3A3.5 3.5 0 0 0 7.2 18.5Z'],
   wind: ['M3 8.5h9.5a2.5 2.5 0 1 0-2.4-3.2', 'M3 12h14.5a2.5 2.5 0 1 1-2.4 3.2', 'M3 15.5h6'],
 };
-// links between them: a to b, with the label for each direction (b2a is the way back, drawn
-// as a second line beside the first); l1 / l2 place those labels
-type Lbl = { x: number; y: number; a: 'start' | 'end' | 'middle'; t: string[] };
-const links: { a: number[]; b: number[]; t: number; l1?: Lbl; l2?: Lbl; back?: boolean }[] = [
-  { a: [94, 238], b: [302, 98], t: 1.0, back: true, l1: { x: 214, y: 188, a: 'start', t: ['Wears them on the water'] }, l2: { x: 180, y: 126, a: 'end', t: ['Ghost path, shift cues,', 'safety alerts'] } },
-  { a: [94, 262], b: [302, 402], t: 1.1, back: true, l1: { x: 180, y: 360, a: 'end', t: ['Checks the go card,', 'preps a lesson'] }, l2: { x: 204, y: 312, a: 'start', t: ['Replay, skill checklist'] } },
-  { a: [330, 152], b: [330, 382], t: 1.3, back: true, l1: { x: 344, y: 262, a: 'start', t: ['Sync track and settings', 'over Bluetooth'] } },
-  { a: [358, 98], b: [574, 238], t: 1.9, back: true, l1: { x: 484, y: 150, a: 'start', t: ['Position, heading, heel'] }, l2: { x: 452, y: 196, a: 'end', t: ['Live wind-shift', 'predictions,', 'coach prompts'] } },
-  { a: [358, 402], b: [574, 262], t: 2.0, back: true, l1: { x: 476, y: 352, a: 'start', t: ['Track upload'] }, l2: { x: 452, y: 318, a: 'end', t: ['Forecast, go / no-go'] } },
-  { a: [776, 142], b: [626, 236], t: 2.6, l1: { x: 712, y: 198, a: 'start', t: ['Wind readings'] } },
-  { a: [630, 310], b: [710, 382], t: 3.1, back: true, l1: { x: 680, y: 318, a: 'start', t: ['Fleet positions,', 'at-risk flags'] }, l2: { x: 652, y: 386, a: 'end', t: ['Drills, guidance levels,', 'push-to-talk'] } },
-  { a: [816, 410], b: [746, 410], t: 3.2, l1: { x: 781, y: 396, a: 'middle', t: ['Runs the fleet'] } },
-];// each link as one or two lines offset either side of the centre line, with a small head at the end
-const lines = links.flatMap((l) => {
-  const [ax, ay] = l.a, [bx, by] = l.b;
-  const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
-  const o = l.back ? 3.5 : 0;
-  const seg = (x1: number, y1: number, x2: number, y2: number) => {
-    const dx = (x2 - x1) / len, dy = (y2 - y1) / len;
-    const head = `M${x2} ${y2} L${x2 - dx * 7 - dy * 3.5} ${y2 - dy * 7 + dx * 3.5} L${x2 - dx * 7 + dy * 3.5} ${y2 - dy * 7 - dx * 3.5}Z`;
-    return { d: `M${x1} ${y1} L${x2} ${y2}`, head, len: Math.ceil(len), t: l.t };
-  };
-  const out = [seg(ax + nx * o, ay + ny * o, bx + nx * o, by + ny * o)];
-  if (l.back) out.push({ ...seg(bx - nx * o, by - ny * o, ax - nx * o, ay - ny * o), t: l.t + 0.15 });
-  return out;
-});
-const zones = [
-  { k: 'On the water', x: 250, y: 24, w: 160, h: 136, c: 'water', ly: 42 },
-  { k: 'Home + dock', x: 250, y: 342, w: 160, h: 140, c: 'home', ly: 360 },
-  { k: 'Coach boat', x: 660, y: 346, w: 230, h: 136, c: 'boat', ly: 364 },
+// one line per relationship, from a to b. Its label sits on the line in a small tag that hides
+// the line behind it; each group of text says what flows one way (d: 1 from a to b, -1 back),
+// with a small arrow pointing the way it goes
+type Row = { d: 1 | -1 | 0; t: string[] };
+const rels: { a: number[]; b: number[]; t: number; rows: Row[]; under?: boolean; at?: number }[] = [
+  { a: [104, 260], b: [356, 92], t: 0.9, rows: [{ d: 1, t: ['Wears them on the water'] }, { d: -1, t: ['Ghost path, shift cues,', 'safety alerts'] }] },
+  { a: [104, 280], b: [356, 470], t: 1.0, rows: [{ d: 1, t: ['Checks the go card,', 'preps a lesson'] }, { d: -1, t: ['Replay, skill checklist'] }] },
+  { a: [380, 150], b: [380, 418], t: 1.2, rows: [{ d: 0, t: ['Syncs track and settings', 'over Bluetooth'] }] },
+  { a: [404, 92], b: [656, 240], t: 1.8, at: 0.6, rows: [{ d: 1, t: ['Position, heading, heel'] }, { d: -1, t: ['Wind-shift predictions,', 'coach prompts'] }] },
+  { a: [404, 470], b: [656, 262], t: 1.9, rows: [{ d: 1, t: ['Track upload'] }, { d: -1, t: ['Forecast, go / no-go'] }] },
+  { a: [858, 106], b: [702, 234], t: 2.5, rows: [{ d: 1, t: ['Wind readings'] }] },
+  { a: [694, 312], b: [744, 444], t: 3.0, rows: [{ d: 1, t: ['Fleet positions,', 'at-risk flags'] }, { d: -1, t: ['Drills, guidance levels,', 'push-to-talk'] }] },
+  { a: [898, 480], b: [772, 480], t: 3.1, under: true, rows: [{ d: 1, t: ['Runs the fleet'] }] },
 ];
+const CH = 6.6, LH = 15;
+const diagram = rels.map((r) => {
+  const [ax, ay] = r.a, [bx, by] = r.b;
+  const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+  const head = (x: number, y: number, dx: number, dy: number) => `M${x} ${y} L${x - dx * 7 - dy * 3.5} ${y - dy * 7 + dx * 3.5} L${x - dx * 7 + dy * 3.5} ${y - dy * 7 - dx * 3.5}Z`;
+  const ds = new Set(r.rows.map((w) => w.d));
+  const heads = [ds.has(1) || ds.has(0) ? head(bx, by, ux, uy) : '', ds.has(-1) || ds.has(0) ? head(ax, ay, -ux, -uy) : ''].filter(Boolean);
+  // the tag: rows of text, left aligned, an arrow before the first line of each direction
+  const arrows = !r.under && r.rows.some((w) => w.d !== 0);
+  const tw = Math.max(...r.rows.flatMap((w) => w.t.map((l) => l.length * CH)));
+  const w = Math.round(tw + (arrows ? 18 : 0) + 20);
+  const n = r.rows.reduce((k, w) => k + w.t.length, 0);
+  const h = n * LH + (r.rows.length - 1) * 5 + 12;
+  // the tag sits halfway along its line unless `at` moves it
+  const f = r.at ?? 0.5, mx = ax + (bx - ax) * f, my = ay + (by - ay) * f;
+  // a plain label (no tag) sits just above its line
+  const x = Math.round(mx - w / 2), y = Math.round(r.under ? my - 26 : my - h / 2);
+  let cy = y + 6 + 11;
+  const lines = r.rows.flatMap((row) => {
+    const out = row.t.map((t, k) => ({ t, x: x + 10 + (arrows ? 18 : 0), y: cy + k * LH, arrow: k === 0 && arrows && row.d !== 0 ? (row.d === 1 ? Math.atan2(uy, ux) : Math.atan2(-uy, -ux)) * 180 / Math.PI : null }));
+    cy += row.t.length * LH + 5;
+    return out;
+  });
+  return { d: `M${ax} ${ay} L${bx} ${by}`, len: Math.ceil(len), heads, t: r.t, tag: { x, y, w, h, lines, plain: r.under }, };
+});
 const colors = [
   { n: 'Sea Salt', h: '#F4F2ED' },
   { n: 'Deep Water', h: '#0D1B26' },
@@ -170,28 +179,34 @@ const flows = [
   <section id="ecosystem" class="sec">
     <h2>Ecosystem</h2>
     <div class="eco" data-eco>
-      <svg viewBox="0 0 900 490" role="img" aria-label="Ecosystem: sailors wear the glasses on the water and use the app at home and at the dock; the glasses and app sync over Bluetooth; both talk to Zephyr Cloud, which takes in wind data from buoys, stations and boats; the coach runs the fleet from a tablet on the coach boat that also talks to the cloud">
-        {zones.map((z) => (
-          <g class={`zone ${z.c}`}><rect x={z.x} y={z.y} width={z.w} height={z.h} rx="14" /><text x={z.x + 12} y={z.ly}>{z.k}</text></g>
+      <svg viewBox="0 0 960 560" role="img" aria-label="Ecosystem: sailors wear the glasses on the water and use the app at home and at the dock; the glasses and app sync over Bluetooth; both talk to Zephyr Cloud, which takes in wind data from buoys, stations and boats; the coach runs the fleet from a tablet on the coach boat that also talks to the cloud">
+        {diagram.map((l) => (
+          <g class="link" style={`--t:${l.t}s; --len:${l.len}`}><path d={l.d} />{l.heads.map((h) => <path class="head" d={h} />)}</g>
         ))}
-        {lines.map((l) => (
-          <g class="link" style={`--t:${l.t}s; --len:${l.len}`}><path d={l.d} /><path class="head" d={l.head} /></g>
+        {diagram.map((l) => (
+          <g class:list={['tag', { plain: l.tag.plain }]} style={`--t:${l.t + 0.5}s`}>
+            {!l.tag.plain && <rect x={l.tag.x} y={l.tag.y} width={l.tag.w} height={l.tag.h} rx="8" />}
+            {l.tag.lines.map((ln) => (
+              <g>
+                {ln.arrow !== null && <path class="dir" d="M-4 0H4M1 -3L4 0L1 3" transform={`translate(${ln.x - 11} ${ln.y - 4}) rotate(${ln.arrow})`} />}
+                <text x={l.tag.plain ? l.tag.x + 10 : ln.x} y={ln.y}>{ln.t}</text>
+              </g>
+            ))}
+          </g>
         ))}
-        {links.flatMap((l) => [l.l1, l.l2].filter(Boolean).map((b) => (
-          <text class="lbl" style={`--t:${l.t + 0.5}s`} x={b!.x} y={b!.y} text-anchor={b!.a}>
-            {b!.t.map((ln, k) => <tspan x={b!.x} dy={k ? 14 : 0}>{ln}</tspan>)}
-          </text>
-        )))}
+        <g class="grp" style="--t:2.6s"><text x="850" y="424">Coach boat</text><path d="M770 432H944" /></g>
         {nodes.map((n) => (
           <g class:list={['node', { z: n.z }]} style={`--t:${n.t}s`} transform={`translate(${n.x} ${n.y})`}>
+            {n.k && <text class="kick" y="-32">{n.k}</text>}
             <rect x="-20" y="-20" width="40" height="40" rx="11" />
             <g class="ic" transform="translate(-12 -12)">{icons[n.ic].map((d) => <path d={d} />)}</g>
             <text class="nm" y="36">{n.n}</text>
-            <text class="sb" y="50">{n.s}</text>
+            <text class="sb" y="51">{n.s}</text>
           </g>
         ))}
       </svg>
     </div>
+    <p class="note" data-reveal>Zephyr is three connected devices: glasses for sailing, an app for planning and replays, and a tablet for the coach. They share one cloud that also reads the live wind, so plans, guidance and alerts follow each sailor from the dock to the water.</p>
   </section>
 
   <section id="identity" class="sec">
@@ -304,35 +319,30 @@ const flows = [
   .gaps p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
 
   /* ecosystem: the deck's diagram redrawn. Zephyr's own pieces are Deep Water tiles with lime
-     icons, people and outside data are white; each setting is a tinted zone; the links are
-     thin pairs, one line each way. It builds like the matrix: zones, sailors, the devices, the
-     cloud, then the coach, each link drawing out as its pieces arrive */
+     icons, people and outside data are white; the setting each one lives in is a small mono
+     label above it. One thin line per relationship, its label in a tag that sits on the line,
+     so no text ever touches an arrow. It builds like the matrix: sailors, the devices, the
+     cloud, then the coach, each line drawing out as its ends arrive */
   .eco { background: var(--panel); border-radius: 20px; padding: clamp(16px, 2.4vw, 32px); }
   .eco svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
-  .zone rect { stroke-width: 1; stroke-dasharray: 4 4; }
-  .zone text { font: 10px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
-  .zone.water rect { fill: rgba(38, 102, 229, 0.05); stroke: rgba(38, 102, 229, 0.35); }
-  .zone.water text { fill: #2f62c9; }
-  .zone.home rect { fill: rgba(170, 120, 40, 0.06); stroke: rgba(170, 120, 40, 0.35); }
-  .zone.home text { fill: #9a6a1f; }
-  .zone.boat rect { fill: rgba(150, 190, 20, 0.1); stroke: rgba(110, 145, 10, 0.45); }
-  .zone.boat text { fill: #5f7d0b; }
-  .link path { fill: none; stroke: rgba(17, 17, 17, 0.3); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
-  .link .head { fill: rgba(17, 17, 17, 0.4); stroke: none; opacity: 0; }
-  .lbl { font-size: 11.5px; fill: #6b6b70; opacity: 0; }
+  .link path { fill: none; stroke: rgba(17, 17, 17, 0.26); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
+  .link .head { fill: rgba(17, 17, 17, 0.38); stroke: none; stroke-dasharray: none; opacity: 0; }
+  .tag rect { fill: var(--panel); stroke: rgba(17, 17, 17, 0.1); }
+  .tag text { font-size: 11.5px; fill: #5f5f64; }
+  .tag .dir { fill: none; stroke: #8a8a90; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .kick, .grp text { font: 10px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; text-anchor: middle; fill: var(--muted); }
+  .grp path { stroke: rgba(17, 17, 17, 0.18); stroke-width: 1; }
   .node rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
   .node .ic path { fill: none; stroke: #3a3a3f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .node.z rect { fill: var(--deep); stroke: none; }
   .node.z .ic path { stroke: var(--lime); }
   .nm { font-size: 13.5px; font-weight: 500; text-anchor: middle; fill: var(--ink); }
   .sb { font-size: 11.5px; text-anchor: middle; fill: var(--muted); }
-  .zone, .node { opacity: 0; }
-  .eco:global(.in) .zone { opacity: 1; transition: opacity 0.6s ease; }
-  .eco:global(.in) .node { opacity: 1; transition: opacity 0.6s ease var(--t); }
+  .node, .tag, .grp { opacity: 0; }
+  .eco:global(.in) .node, .eco:global(.in) .tag, .eco:global(.in) .grp { opacity: 1; transition: opacity 0.6s ease var(--t); }
   .eco:global(.in) .node.z { animation: glow 1.8s ease var(--t); }
   .eco:global(.in) .link path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1) var(--t); }
   .eco:global(.in) .link .head { opacity: 1; transition: opacity 0.3s ease calc(var(--t) + 0.75s); }
-  .eco:global(.in) .lbl { opacity: 1; transition: opacity 0.6s ease var(--t); }
   @keyframes glow { 0% { filter: drop-shadow(0 0 0 rgba(198, 242, 58, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(198, 242, 58, 0.7)); } 100% { filter: drop-shadow(0 0 0 rgba(198, 242, 58, 0)); } }
 
   /* visual identity: the lockup, the palette and the type as one board */
