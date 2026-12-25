@@ -20,8 +20,8 @@ const sections = [
   { id: 'competition', nav: 'Competition' },
   { id: 'ecosystem', nav: 'Ecosystem' },
   { id: 'storyboard', nav: 'Storyboard' },
-  { id: 'identity', nav: 'Visual identity' },
   { id: 'final', nav: 'Final design' },
+  { id: 'identity', nav: 'Visual identity' },
 ];
 
 // competition: each product placed where the deck's positioning matrix has it (x from
@@ -115,17 +115,12 @@ const board = [
   { t: 'Head in', c: 'Back upright, she sees how long the recovery took and chooses by voice to head in, following the line back to the harbor.' },
 ];
 
-// every final screen in one viewer, one tab per flow
-const flows = [
-  { k: 'Solo sail', c: 'One line on the water leads her from the dock to the first mark, bending when the wind shifts and clearing everything else when a gust arrives.',
-    s: [['g-launch', 'Launch'], ['g-upwind', 'Upwind line'], ['g-shift', 'Shift'], ['g-tack', 'Tack'], ['g-gust', 'Gust ahead'], ['g-round', 'Round the mark']] },
-  { k: 'Capsize', c: 'If the boat goes over, the glasses check that she is okay, share her location and walk her through righting the boat one step at a time.',
-    s: [['g-knock', 'Knockdown'], ['g-checkin', 'Check in'], ['g-board', 'Find the board'], ['g-right', 'Right the boat'], ['g-aboard', 'Back aboard'], ['g-reset', 'Reset']] },
-  { k: 'Phone app', c: 'At home, the app checks the forecast against her own wind limit, plans the session around one focus and sends the course to her glasses.',
-    s: [['ph1', 'Today'], ['ph2', 'Choose a time'], ['ph3', 'Session focus'], ['ph4', 'Review course'], ['ph5', 'Send course'], ['ph6', 'Today’s plan']] },
-  { k: 'Coach tablet', c: 'Justin sets up the drill, follows every boat live, sends a cue to one sailor at a time and is alerted the moment anyone capsizes.',
-    s: [['co1', 'New session'], ['co2', 'Course'], ['co3', 'Live fleet'], ['co4', 'Cues'], ['co5', 'Cue to one sailor'], ['co6', 'Capsize'], ['co7', 'Debrief']] },
-];
+// the final UI as three looping films (rendered from the final screens): the glasses on top,
+// the phone and the tablet side by side beneath so their styles can be compared
+const films = {
+  glasses: { t: 'AR glasses', d: 'On the water, one line leads her from the dock to the first mark. If the boat goes over, the glasses check on her and walk her through getting back up.' },
+  pair: 'Mina plans at home on the phone app, which stays dark like the glasses. Justin runs the fleet from a brighter, denser tablet that shows every boat at once.',
+};
 ---
 
 <CaseLayout project={project} next={next} sections={sections}>
@@ -239,6 +234,30 @@ const flows = [
     </div>
   </section>
 
+  <section id="final" class="sec">
+    <h2>Final design</h2>
+    <article class="film" data-reveal>
+      <div class="film-card">
+        <span class="film-t">{films.glasses.t}</span>
+        <div class="screen-v glasses"><video src={`${A}/ui-glasses.mp4`} poster={`${A}/ui-glasses.webp`} muted loop playsinline preload="metadata" aria-label={`AR glasses: ${films.glasses.d}`} data-ui></video></div>
+      </div>
+      <p class="film-d">{films.glasses.d}</p>
+    </article>
+    <article class="film" data-reveal>
+      <div class="pair">
+        <div class="film-card">
+          <span class="film-t">Phone app</span>
+          <div class="screen-v phone"><video src={`${A}/ui-phone.mp4`} poster={`${A}/ui-phone.webp`} muted loop playsinline preload="metadata" aria-label="Phone app: today’s conditions, choosing a time and focus, reviewing the course and sending it to the glasses" data-ui></video></div>
+        </div>
+        <div class="film-card">
+          <span class="film-t">Coach tablet</span>
+          <div class="screen-v tablet"><video src={`${A}/ui-tablet.mp4`} poster={`${A}/ui-tablet.webp`} muted loop playsinline preload="metadata" aria-label="Coach tablet: setting up the session and course, the live fleet, cues, a capsize alert and the debrief" data-ui></video></div>
+        </div>
+      </div>
+      <p class="film-d">{films.pair}</p>
+    </article>
+  </section>
+
   <section id="identity" class="sec">
     <h2>Visual identity</h2>
     <div class="idb" data-reveal>
@@ -256,23 +275,6 @@ const flows = [
   </section>
 
 
-  <section id="final" class="sec">
-    <h2>Final design</h2>
-    <div class="tabs" role="tablist" data-reveal>
-      {flows.map((f, k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'}>{f.k}</button>)}
-    </div>
-    {flows.map((f, k) => (
-      <div class="viewer" hidden={k !== 0}>
-        <div class="stage">
-          {f.s.map(([src, t], j) => <img class:list={[{ on: j === 0 }]} src={`${A}/${src}.webp`} alt={`${f.k}: ${t}`} loading="lazy" />)}
-        </div>
-        <div class="steps">
-          {f.s.map(([, t], j) => <button class:list={[{ on: j === 0 }]}><span>{String(j + 1).padStart(2, '0')}</span>{t}</button>)}
-        </div>
-        <p class="note">{f.c}</p>
-      </div>
-    ))}
-  </section>
 
   <figure class="inhand" data-reveal>
     <img src={`${A}/inhand-phone.webp`} alt="The phone app in hand, showing today’s conditions" loading="lazy" />
@@ -406,20 +408,27 @@ const flows = [
   .ccap .txt { grid-column: 2 / 7; justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
   @media (max-width: 1279px) { .ccap .txt { font-size: 15px; } }
 
-  /* final design: every screen in one viewer, a tab per flow, a numbered step per screen */
-  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); align-self: flex-start; }
-  .tabs button { padding: 8px 18px; border: 0; border-radius: 999px; background: none; font-size: 14px; color: var(--muted); cursor: pointer; }
-  .tabs button[aria-selected='true'] { background: var(--deep); color: #f4f2ed; }
-  .viewer { display: flex; flex-direction: column; gap: 14px; }
-  .viewer[hidden] { display: none; }
-  .stage { position: relative; height: min(58svh, 560px); padding: 24px; border-radius: 18px; background: var(--deep); }
-  .stage img { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain; opacity: 0; transition: opacity 0.4s ease; }
-  .stage img.on { opacity: 1; }
-  .steps { display: flex; flex-wrap: wrap; gap: 6px; }
-  .steps button { display: flex; gap: 8px; align-items: baseline; padding: 7px 12px; border: 0; border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 13px; cursor: pointer; }
-  .steps button span { font: 11px var(--font-mono); }
-  .steps button.on { background: var(--deep); color: #f4f2ed; }
-  .steps button.on span { color: var(--lime); }
+  /* final design: the UI films in grey cards, like the other case studies; the phone and the
+     tablet share a row at the same height (columns in proportion to their screens) */
+  .film { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .sec > .film + .film { margin-top: 32px; }
+  .film-card { background: var(--panel); border-radius: 24px; padding: clamp(14px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+  .film-t { font-size: 15px; font-weight: 500; }
+  .screen-v { overflow: hidden; }
+  .screen-v video { display: block; width: 100%; height: auto; }
+  .screen-v.glasses { border-radius: 12px; background: var(--deep); box-shadow: 0 24px 48px -28px rgba(10, 10, 20, 0.35); }
+  .screen-v.glasses video { aspect-ratio: 1920 / 814; }
+  .screen-v.phone video { aspect-ratio: 640 / 1180; }
+  /* the phone and tablet films are rendered on the card's grey; darken drops the slight colour
+     shift from video encoding so they sit seamlessly on the card */
+  .screen-v.phone video, .screen-v.tablet video { mix-blend-mode: darken; }
+  .screen-v.tablet video { aspect-ratio: 1600 / 1118; }
+  /* each card grows by its screen's aspect ratio, so both screens end up the same height */
+  .pair { display: flex; gap: 16px; align-items: flex-start; }
+  .pair .film-card { min-width: 0; }
+  .pair .film-card:first-child { flex: 0.5424 1 0; }
+  .pair .film-card:last-child { flex: 1.4311 1 0; }
+  .film-d { margin: 0; padding-inline: clamp(14px, 2.2vw, 28px); max-width: 46em; font-size: 16px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
   .inhand { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .inhand img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
 
@@ -435,8 +444,9 @@ const flows = [
     .ccap { grid-template-columns: 1fr; gap: 8px; }
     .ccap .say, .ccap .txt { grid-column: 1; }
     .ccap .txt { justify-self: start; }
-    .stage { height: 64vw; padding: 12px; }
-    .stage img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
+    .pair { flex-direction: column; }
+    .pair .film-card { flex: none !important; width: 100%; }
+    .pair .film-card:first-child .screen-v { width: min(100%, 320px); margin: 0 auto; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; translate: none; transition: none; }
@@ -517,18 +527,9 @@ const flows = [
     document.fonts?.ready.then(fit);
   }
 
-  // final design: the tabs switch the flow, the numbered steps pick the screen on the stage
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role=tab]')];
-  const viewers = [...document.querySelectorAll<HTMLElement>('.viewer')];
-  tabs.forEach((t, k) => t.addEventListener('click', () => {
-    tabs.forEach((x, j) => x.setAttribute('aria-selected', String(j === k)));
-    viewers.forEach((v, j) => (v.hidden = j !== k));
-  }));
-  viewers.forEach((v) => {
-    const imgs = v.querySelectorAll('.stage img'), btns = v.querySelectorAll<HTMLButtonElement>('.steps button');
-    btns.forEach((b, k) => b.addEventListener('click', () => {
-      imgs.forEach((im, j) => im.classList.toggle('on', j === k));
-      btns.forEach((x, j) => x.classList.toggle('on', j === k));
-    }));
-  });
+  // the UI films play only while they're on screen
+  const uio = new IntersectionObserver((es) => {
+    for (const e of es) { const v = e.target as HTMLVideoElement; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }
+  }, { threshold: 0.4 });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('[data-ui]').forEach((v) => uio.observe(v));
 </script>
