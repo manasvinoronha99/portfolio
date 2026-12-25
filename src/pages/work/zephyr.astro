@@ -1,8 +1,8 @@
 ---
 // Zephyr: the hand-built case study, from Manasvi's Vis IXD final presentation (Figma "Vis IXD
 // Presentation Week 1", Final Presentation page). Same frame and overview as the other case
-// studies; its own layouts after that: the mission as one statement, the three devices of the
-// ecosystem, the visual identity as one board, Mina's storyboard, and every final screen in a
+// studies; its own layouts after that: the competition as an animated matrix, the ecosystem as
+// an animated diagram, the visual identity as one board, Mina's storyboard, and every final screen in a
 // single tabbed viewer.
 import '@fontsource/michroma';
 import '@fontsource-variable/geist';
@@ -38,13 +38,57 @@ const gaps = [
   { k: 'AR glasses', n: 'Tactiqs, Maverick', d: 'Shows 62 racing metrics instead of the next move.' },
 ];
 
-// one device per setting, with what lives on it (from the deck's ecosystem and structure slides)
-const devices = [
-  { n: 'Glasses', s: 'On the water', who: 'Mark, Mina', g: [['Always on', 'Wind, speed and heading'], ['Guidance', 'The line, next mark, layline'], ['Alerts', 'Shifts, gusts and coach cues'], ['Controls', 'Glance, voice, temple tap']] },
-  { n: 'Phone app', s: 'Home and dock', who: 'Mark, Mina', g: [['Today', 'Go card and forecast'], ['Plan', 'One focus and a route'], ['Replay', 'Track, tacks and shifts'], ['Profile', 'Level and glasses pairing']] },
-  { n: 'Coach tablet', s: 'Coach boat', who: 'Justin', g: [['Setup', 'Drill, course and level per sailor'], ['Fleet', 'Live map and sailor status'], ['Cues', 'One word to a sailor or the fleet'], ['Debrief', 'Tracks and notes per sailor']] },
+// the ecosystem, redrawn from the deck's diagram: who and what (n), where it sits, the icon,
+// and when it arrives (t, in seconds) as the diagram builds
+const nodes = [
+  { n: 'Sailors', s: 'Mark, Mina', x: 70, y: 250, ic: 'users', t: 0.3 },
+  { n: 'Zephyr Glasses', s: 'On the water', x: 330, y: 90, ic: 'glasses', z: true, t: 0.7 },
+  { n: 'Zephyr App', s: 'Home and dock', x: 330, y: 410, ic: 'phone', z: true, t: 0.8 },
+  { n: 'Zephyr Cloud', s: 'Wind model + accounts', x: 600, y: 250, ic: 'cloud', z: true, t: 1.6 },
+  { n: 'Wind Data', s: 'Buoys, stations, boats', x: 820, y: 80, ic: 'wind', t: 2.4 },
+  { n: 'Coach Tablet', s: 'On the coach boat', x: 720, y: 410, ic: 'tablet', z: true, t: 2.8 },
+  { n: 'Coach', s: 'Justin', x: 840, y: 410, ic: 'user', t: 2.9 },
+];// line-icon paths on a 24px grid
+const icons: Record<string, string[]> = {
+  users: ['M3.5 19.5c0-3.1 2.4-5.2 5.5-5.2s5.5 2.1 5.5 5.2', 'M9 11.3a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2Z', 'M16.2 11.2a2.6 2.6 0 1 0-.9-5', 'M16.4 14.4c2.5.3 4.1 2.2 4.1 5.1'],
+  user: ['M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6', 'M12 11.5a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2Z'],
+  glasses: ['M2.5 10.5h7.5v3.8a2.7 2.7 0 0 1-2.7 2.7H5.2a2.7 2.7 0 0 1-2.7-2.7Z', 'M14 10.5h7.5v3.8a2.7 2.7 0 0 1-2.7 2.7h-2.1a2.7 2.7 0 0 1-2.7-2.7Z', 'M10 11.6c1.3-.8 2.7-.8 4 0', 'M2.5 10.5 4.2 7', 'M21.5 10.5 19.8 7'],
+  phone: ['M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z', 'M11 18.2h2'],
+  tablet: ['M4.5 5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'M18.2 12h.01'],
+  cloud: ['M7.2 18.5h9.6a4.1 4.1 0 0 0 .5-8.2 5.4 5.4 0 0 0-10.3 1.3A3.5 3.5 0 0 0 7.2 18.5Z'],
+  wind: ['M3 8.5h9.5a2.5 2.5 0 1 0-2.4-3.2', 'M3 12h14.5a2.5 2.5 0 1 1-2.4 3.2', 'M3 15.5h6'],
+};
+// links between them: a to b, with the label for each direction (b2a is the way back, drawn
+// as a second line beside the first); l1 / l2 place those labels
+type Lbl = { x: number; y: number; a: 'start' | 'end' | 'middle'; t: string[] };
+const links: { a: number[]; b: number[]; t: number; l1?: Lbl; l2?: Lbl; back?: boolean }[] = [
+  { a: [94, 238], b: [302, 98], t: 1.0, back: true, l1: { x: 214, y: 188, a: 'start', t: ['Wears them on the water'] }, l2: { x: 180, y: 126, a: 'end', t: ['Ghost path, shift cues,', 'safety alerts'] } },
+  { a: [94, 262], b: [302, 402], t: 1.1, back: true, l1: { x: 180, y: 360, a: 'end', t: ['Checks the go card,', 'preps a lesson'] }, l2: { x: 204, y: 312, a: 'start', t: ['Replay, skill checklist'] } },
+  { a: [330, 152], b: [330, 382], t: 1.3, back: true, l1: { x: 344, y: 262, a: 'start', t: ['Sync track and settings', 'over Bluetooth'] } },
+  { a: [358, 98], b: [574, 238], t: 1.9, back: true, l1: { x: 484, y: 150, a: 'start', t: ['Position, heading, heel'] }, l2: { x: 452, y: 196, a: 'end', t: ['Live wind-shift', 'predictions,', 'coach prompts'] } },
+  { a: [358, 402], b: [574, 262], t: 2.0, back: true, l1: { x: 476, y: 352, a: 'start', t: ['Track upload'] }, l2: { x: 452, y: 318, a: 'end', t: ['Forecast, go / no-go'] } },
+  { a: [776, 142], b: [626, 236], t: 2.6, l1: { x: 712, y: 198, a: 'start', t: ['Wind readings'] } },
+  { a: [630, 310], b: [710, 382], t: 3.1, back: true, l1: { x: 680, y: 318, a: 'start', t: ['Fleet positions,', 'at-risk flags'] }, l2: { x: 652, y: 386, a: 'end', t: ['Drills, guidance levels,', 'push-to-talk'] } },
+  { a: [816, 410], b: [746, 410], t: 3.2, l1: { x: 781, y: 396, a: 'middle', t: ['Runs the fleet'] } },
+];// each link as one or two lines offset either side of the centre line, with a small head at the end
+const lines = links.flatMap((l) => {
+  const [ax, ay] = l.a, [bx, by] = l.b;
+  const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+  const o = l.back ? 3.5 : 0;
+  const seg = (x1: number, y1: number, x2: number, y2: number) => {
+    const dx = (x2 - x1) / len, dy = (y2 - y1) / len;
+    const head = `M${x2} ${y2} L${x2 - dx * 7 - dy * 3.5} ${y2 - dy * 7 + dx * 3.5} L${x2 - dx * 7 + dy * 3.5} ${y2 - dy * 7 - dx * 3.5}Z`;
+    return { d: `M${x1} ${y1} L${x2} ${y2}`, head, len: Math.ceil(len), t: l.t };
+  };
+  const out = [seg(ax + nx * o, ay + ny * o, bx + nx * o, by + ny * o)];
+  if (l.back) out.push({ ...seg(bx - nx * o, by - ny * o, ax - nx * o, ay - ny * o), t: l.t + 0.15 });
+  return out;
+});
+const zones = [
+  { k: 'On the water', x: 250, y: 24, w: 160, h: 136, c: 'water', ly: 42 },
+  { k: 'Home + dock', x: 250, y: 342, w: 160, h: 140, c: 'home', ly: 360 },
+  { k: 'Coach boat', x: 660, y: 346, w: 230, h: 136, c: 'boat', ly: 364 },
 ];
-
 const colors = [
   { n: 'Sea Salt', h: '#F4F2ED' },
   { n: 'Deep Water', h: '#0D1B26' },
@@ -125,18 +169,29 @@ const flows = [
 
   <section id="ecosystem" class="sec">
     <h2>Ecosystem</h2>
-    <div class="eco" data-reveal>
-      {devices.map((d) => (
-        <article class="dev">
-          <span class="label">{d.s}</span>
-          <b>{d.n}</b>
-          <span class="for">{d.who}</span>
-          <dl>{d.g.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-        </article>
-      ))}
-      <div class="cloud"><b>Zephyr Cloud</b><span>Wind model</span><span>Sailor level</span><span>Session log</span></div>
+    <div class="eco" data-eco>
+      <svg viewBox="0 0 900 490" role="img" aria-label="Ecosystem: sailors wear the glasses on the water and use the app at home and at the dock; the glasses and app sync over Bluetooth; both talk to Zephyr Cloud, which takes in wind data from buoys, stations and boats; the coach runs the fleet from a tablet on the coach boat that also talks to the cloud">
+        {zones.map((z) => (
+          <g class={`zone ${z.c}`}><rect x={z.x} y={z.y} width={z.w} height={z.h} rx="14" /><text x={z.x + 12} y={z.ly}>{z.k}</text></g>
+        ))}
+        {lines.map((l) => (
+          <g class="link" style={`--t:${l.t}s; --len:${l.len}`}><path d={l.d} /><path class="head" d={l.head} /></g>
+        ))}
+        {links.flatMap((l) => [l.l1, l.l2].filter(Boolean).map((b) => (
+          <text class="lbl" style={`--t:${l.t + 0.5}s`} x={b!.x} y={b!.y} text-anchor={b!.a}>
+            {b!.t.map((ln, k) => <tspan x={b!.x} dy={k ? 14 : 0}>{ln}</tspan>)}
+          </text>
+        )))}
+        {nodes.map((n) => (
+          <g class:list={['node', { z: n.z }]} style={`--t:${n.t}s`} transform={`translate(${n.x} ${n.y})`}>
+            <rect x="-20" y="-20" width="40" height="40" rx="11" />
+            <g class="ic" transform="translate(-12 -12)">{icons[n.ic].map((d) => <path d={d} />)}</g>
+            <text class="nm" y="36">{n.n}</text>
+            <text class="sb" y="50">{n.s}</text>
+          </g>
+        ))}
+      </svg>
     </div>
-    <p class="note" data-reveal>All three devices share one cloud, so a course planned at home or a drill sent from the coach boat shows up in the glasses.</p>
   </section>
 
   <section id="identity" class="sec">
@@ -248,17 +303,37 @@ const flows = [
   .gaps b { font-size: 15px; font-weight: 500; }
   .gaps p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
 
-  /* ecosystem: three devices over the cloud they share */
-  .eco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .dev { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 14px; background: var(--panel); }
-  .dev > b { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
-  .dev .for { font-size: 14px; color: var(--muted); }
-  .dev dl { margin: 16px 0 0; display: flex; flex-direction: column; gap: 12px; }
-  .dev dt { font: 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .dev dd { margin: 3px 0 0; font-size: 15px; line-height: 1.4; }
-  .cloud { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 18px 24px; border-radius: 14px; background: var(--deep); color: #f4f2ed; font-size: 15px; }
-  .cloud b { font-weight: 500; }
-  .cloud span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; border-radius: 50%; background: var(--lime); vertical-align: middle; }
+  /* ecosystem: the deck's diagram redrawn. Zephyr's own pieces are Deep Water tiles with lime
+     icons, people and outside data are white; each setting is a tinted zone; the links are
+     thin pairs, one line each way. It builds like the matrix: zones, sailors, the devices, the
+     cloud, then the coach, each link drawing out as its pieces arrive */
+  .eco { background: var(--panel); border-radius: 20px; padding: clamp(16px, 2.4vw, 32px); }
+  .eco svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .zone rect { stroke-width: 1; stroke-dasharray: 4 4; }
+  .zone text { font: 10px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .zone.water rect { fill: rgba(38, 102, 229, 0.05); stroke: rgba(38, 102, 229, 0.35); }
+  .zone.water text { fill: #2f62c9; }
+  .zone.home rect { fill: rgba(170, 120, 40, 0.06); stroke: rgba(170, 120, 40, 0.35); }
+  .zone.home text { fill: #9a6a1f; }
+  .zone.boat rect { fill: rgba(150, 190, 20, 0.1); stroke: rgba(110, 145, 10, 0.45); }
+  .zone.boat text { fill: #5f7d0b; }
+  .link path { fill: none; stroke: rgba(17, 17, 17, 0.3); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
+  .link .head { fill: rgba(17, 17, 17, 0.4); stroke: none; opacity: 0; }
+  .lbl { font-size: 11.5px; fill: #6b6b70; opacity: 0; }
+  .node rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
+  .node .ic path { fill: none; stroke: #3a3a3f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .node.z rect { fill: var(--deep); stroke: none; }
+  .node.z .ic path { stroke: var(--lime); }
+  .nm { font-size: 13.5px; font-weight: 500; text-anchor: middle; fill: var(--ink); }
+  .sb { font-size: 11.5px; text-anchor: middle; fill: var(--muted); }
+  .zone, .node { opacity: 0; }
+  .eco:global(.in) .zone { opacity: 1; transition: opacity 0.6s ease; }
+  .eco:global(.in) .node { opacity: 1; transition: opacity 0.6s ease var(--t); }
+  .eco:global(.in) .node.z { animation: glow 1.8s ease var(--t); }
+  .eco:global(.in) .link path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1) var(--t); }
+  .eco:global(.in) .link .head { opacity: 1; transition: opacity 0.3s ease calc(var(--t) + 0.75s); }
+  .eco:global(.in) .lbl { opacity: 1; transition: opacity 0.6s ease var(--t); }
+  @keyframes glow { 0% { filter: drop-shadow(0 0 0 rgba(198, 242, 58, 0)); } 40% { filter: drop-shadow(0 0 10px rgba(198, 242, 58, 0.7)); } 100% { filter: drop-shadow(0 0 0 rgba(198, 242, 58, 0)); } }
 
   /* visual identity: the lockup, the palette and the type as one board */
   .idb { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: auto auto; gap: 12px; }
@@ -299,7 +374,9 @@ const flows = [
   .inhand img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
 
   @media (max-width: 860px) {
-    .top, .goals, .eco, .idb, .type, .inhand { grid-template-columns: 1fr; }
+    .top, .goals, .idb, .type, .inhand { grid-template-columns: 1fr; }
+    .eco { overflow-x: auto; }
+    .eco svg { min-width: 720px; }
     .plot { overflow-x: auto; }
     .plot svg { min-width: 640px; }
     .gaps { grid-template-columns: 1fr 1fr; }
@@ -321,14 +398,14 @@ const flows = [
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
   // competition: build the matrix once most of it is on screen, reset it once it has left
-  const plot = document.querySelector<HTMLElement>('[data-plot]');
-  if (plot) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) plot.classList.add('in');
+  // (the ecosystem diagram builds the same way)
+  document.querySelectorAll<HTMLElement>('[data-plot], [data-eco]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.classList.add('in');
     else new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio >= 0.6) plot.classList.add('in');
-      else if (!e.isIntersecting) plot.classList.remove('in');
-    }, { threshold: [0, 0.6] }).observe(plot);
-  }
+      if (e.intersectionRatio >= 0.6) el.classList.add('in');
+      else if (!e.isIntersecting) el.classList.remove('in');
+    }, { threshold: [0, 0.6] }).observe(el);
+  });
 
   // final design: the tabs switch the flow, the numbered steps pick the screen on the stage
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role=tab]')];
