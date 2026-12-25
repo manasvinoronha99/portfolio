@@ -19,8 +19,8 @@ const sections = [
   { id: 'overview', nav: 'Overview' },
   { id: 'competition', nav: 'Competition' },
   { id: 'ecosystem', nav: 'Ecosystem' },
-  { id: 'identity', nav: 'Visual identity' },
   { id: 'storyboard', nav: 'Storyboard' },
+  { id: 'identity', nav: 'Visual identity' },
   { id: 'final', nav: 'Final design' },
 ];
 
@@ -105,7 +105,15 @@ const colors = [
   { n: 'Signal Lime', h: '#C6F23A' },
 ];
 
-const board = ['Plan the sail', 'At the dock', 'On the line', 'A gust hits', 'Capsize', 'Head in'];
+// Mina's first solo sail, frame by frame: what each moment is and what Zephyr does in it
+const board = [
+  { t: 'Plan the sail', c: 'Over breakfast, Mina checks the forecast on her phone. Zephyr tells her the wind is within her limit and plans a session around upwind shifts.' },
+  { t: 'At the dock', c: 'She puts on the glasses at the dock, and the course she planned appears as a soft line on the water leading out to the start.' },
+  { t: 'On the line', c: 'Sailing upwind, she follows the line toward the first mark and keeps her eyes on the water instead of on a screen full of numbers.' },
+  { t: 'A gust hits', c: 'A gust rolls in from the right. Every other cue clears from her view, and a single instruction tells her to ease the sheet.' },
+  { t: 'Capsize', c: 'The boat goes over anyway. The glasses check that she is okay, share her location and walk her through righting the boat.' },
+  { t: 'Head in', c: 'Back upright, she sees how long the recovery took and chooses by voice to head in, following the line back to the harbor.' },
+];
 
 // every final screen in one viewer, one tab per flow
 const flows = [
@@ -209,6 +217,28 @@ const flows = [
     <p class="note" data-reveal>Zephyr is three connected devices: glasses for sailing, an app for planning and replays at home, and a tablet for the coach on the water. One shared cloud keeps them in sync with the live wind, so every plan and alert reaches the right person.</p>
   </section>
 
+  <section id="storyboard" class="sec">
+    <h2>Storyboard</h2>
+    <div class="track" style={`--n: ${board.length}`}>
+      <div class="stick">
+        <div class="frames">
+          {board.map((b, k) => <img class:list={['frame', { on: k === 0 }]} src={`${A}/sb${k + 1}.webp`} alt={`Storyboard: ${b.t}. ${b.c}`} loading="lazy" />)}
+        </div>
+        <div class="ticks" aria-hidden="true">
+          {board.map((_, k) => <span class:list={['tick', { on: k === 0 }]}></span>)}
+        </div>
+        <div class="caps">
+          {board.map((b, k) => (
+            <div class:list={['ccap', { on: k === 0 }]}>
+              <p class="say">{b.t}</p>
+              <p class="txt">{b.c}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="identity" class="sec">
     <h2>Visual identity</h2>
     <div class="idb" data-reveal>
@@ -225,13 +255,6 @@ const flows = [
     <p class="note" data-reveal>The identity follows four guidewords from the research: calm, adventurous, precise and weightless. The sail mark is drawn in one stroke weight, and Signal Lime marks guidance across every screen.</p>
   </section>
 
-  <section id="storyboard" class="sec">
-    <h2>Storyboard</h2>
-    <div class="sb6" data-reveal>
-      {board.map((b, k) => <figure><img src={`${A}/sb${k + 1}.webp`} alt={`Storyboard: ${b}`} loading="lazy" /><figcaption><span>{String(k + 1).padStart(2, '0')}</span>{b}</figcaption></figure>)}
-    </div>
-    <p class="note" data-reveal>Mina’s first solo sail, from checking the wind at breakfast to heading back in after a capsize, is the scenario the final screens were designed around.</p>
-  </section>
 
   <section id="final" class="sec">
     <h2>Final design</h2>
@@ -364,10 +387,24 @@ const flows = [
   .t-ge { font: 19px 'Geist Variable', sans-serif; }
 
   /* storyboard: six frames, three to a row */
-  .sb6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
-  .sb6 img { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 10px; }
-  .sb6 figcaption { display: flex; gap: 10px; padding-top: 8px; font-size: 14px; }
-  .sb6 figcaption span { font: 12px var(--font-mono); color: var(--muted); padding-top: 1px; }
+  /* storyboard: the frame pins in the middle of the window while the section scrolls, stepping
+     through Mina's sail; under it, the moment's name and what happens, the text's longer top
+     line ending flush with the frame */
+  .track { height: calc(var(--n) * 55vh); }
+  .stick { position: sticky; top: max(16px, (100svh - var(--h, 640px)) / 2); display: flex; flex-direction: column; gap: 16px; }
+  .frames { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100svh - 240px); border-radius: 14px; overflow: hidden; background: var(--panel); }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+  .frame.on { opacity: 1; }
+  .ticks, .ccap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .tick { height: 2px; background: var(--hair); transition: background 0.4s ease; }
+  .tick.on { background: #111; }
+  .caps { display: grid; }
+  .ccap { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
+  .ccap.on { opacity: 1; }
+  .ccap p { margin: 0; }
+  .ccap .say { grid-column: 1 / 2; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+  .ccap .txt { grid-column: 2 / 7; justify-self: end; max-width: 100%; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  @media (max-width: 1279px) { .ccap .txt { font-size: 15px; } }
 
   /* final design: every screen in one viewer, a tab per flow, a numbered step per screen */
   .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); align-self: flex-start; }
@@ -395,7 +432,9 @@ const flows = [
     .gaps { grid-template-columns: 1fr 1fr; }
     .swatches { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
     .sw { height: 64px; }
-    .sb6 { grid-template-columns: 1fr 1fr; }
+    .ccap { grid-template-columns: 1fr; gap: 8px; }
+    .ccap .say, .ccap .txt { grid-column: 1; }
+    .ccap .txt { justify-self: start; }
     .stage { height: 64vw; padding: 12px; }
     .stage img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
   }
@@ -437,6 +476,45 @@ const flows = [
   if (eco) {
     const bb = eco.getBBox();
     eco.setAttribute('viewBox', `${bb.x - 8} ${bb.y - 8} ${bb.width + 16} ${bb.height + 16}`);
+  }
+
+  // storyboard: the frame follows how far the track has scrolled past the top of the window
+  const track = document.querySelector<HTMLElement>('.track');
+  if (track) {
+    const frames = track.querySelectorAll('.frame'), ticks = track.querySelectorAll('.tick'), caps = track.querySelectorAll('.ccap');
+    const st = track.querySelector<HTMLElement>('.stick')!;
+    let cur = 0;
+    const onScroll = () => {
+      const r = track.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(st).top) || 0;
+      const t = Math.min(0.999, Math.max(0, (top - r.top) / Math.max(1, r.height - st.offsetHeight)));
+      const k = Math.floor(t * frames.length);
+      if (k === cur) return;
+      [frames, ticks, caps].forEach((l) => { l[cur].classList.remove('on'); l[k].classList.add('on'); });
+      cur = k;
+    };
+    // two lines, the top one longer and ending flush with the frame: wrap at a bit over half
+    // the caption's length (capped by the column), then shrink the box to that top line
+    const fit = () => {
+      caps.forEach((c) => {
+        const p = c.querySelector<HTMLElement>('.txt')!;
+        p.style.width = '';
+        if (getComputedStyle(p).justifySelf !== 'end') return;
+        p.style.width = 'max-content'; p.style.maxWidth = 'none';
+        const full = p.getBoundingClientRect().width;
+        p.style.maxWidth = '';
+        p.style.width = `${Math.ceil(full * 0.56)}px`;
+        const rg = document.createRange(); rg.selectNodeContents(p);
+        p.style.width = `${Math.ceil(Math.max(...[...rg.getClientRects()].map((x) => x.width))) + 1}px`;
+      });
+      // pin the frame and caption in the middle of the window
+      st.style.setProperty('--h', `${st.offsetHeight}px`);
+      onScroll();
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', fit);
+    fit();
+    document.fonts?.ready.then(fit);
   }
 
   // final design: the tabs switch the flow, the numbered steps pick the screen on the stage
