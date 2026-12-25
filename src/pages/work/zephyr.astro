@@ -266,11 +266,13 @@ const films = {
       <figure class="t t-guide" data-guides tabindex="0" aria-label="Guidewords and their form sketches">
         <div class="gw">{['Calm', 'Adventurous', 'Precise', 'Weightless'].map((g, k) => <span class:list={[{ on: k === 0 }]}>{g}</span>)}</div>
         <div class="gw-strips">{[1, 2, 3, 4].map((k) => <img class:list={[{ on: k === 1 }]} src={`${A}/sketch${k}.webp`} alt="" loading="lazy" />)}</div>
-        <figcaption>Guidewords</figcaption>
       </figure>
-      <figure class="t t-lock" tabindex="0" aria-label="Logo lockups">
-        <div class="lk"><svg viewBox="0 0 260 260" aria-hidden="true"><path d="M109.2 44.2V215.8" /><path class="sail" d="M124.8 52C189.8 78 213.2 153.4 213.2 202.8H124.8V52Z" /><path d="M31.2 109.2H83.2" /><path d="M41.6 143H85.8" /></svg><span>ZEPHYR</span></div>
-        <figcaption>Lockups</figcaption>
+      <!-- image + logo, as in the deck: the mark set on the sails, Deep Water on the sky,
+           Sea Salt on the dark sails on hover -->
+      <figure class="t t-photo" tabindex="0" aria-label="The Zephyr mark on sail photography">
+        <img class="p1" src={`${A}/il-sky.webp`} alt="" loading="lazy" /><img class="p2" src={`${A}/il-dark.webp`} alt="" loading="lazy" />
+        <svg class="m1" viewBox="0 0 72 72" aria-hidden="true"><path d="M30.2 24.2V71.8" /><path class="sail" d="M34.6 26.4C52.6 33.6 59 54.5 59 68.2H34.6V26.4Z" /><path d="M8.6 42.2H23" /><path d="M11.5 51.6H23.8" /></svg>
+        <svg class="m2" viewBox="0 0 72 72" aria-hidden="true"><path d="M30.2 24.2V71.8" /><path class="sail" d="M34.6 26.4C52.6 33.6 59 54.5 59 68.2H34.6V26.4Z" /><path d="M8.6 42.2H23" /><path d="M11.5 51.6H23.8" /></svg>
       </figure>
       <figure class="t t-colors" aria-label="Colour palette">
         {colors.map((c, k) => (
@@ -397,7 +399,7 @@ const films = {
   .t figcaption { position: absolute; left: 16px; bottom: 14px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
   .t-data { grid-column: 1 / 4; grid-row: 1; }
   .t-guide { grid-column: 4 / 10; grid-row: 1; }
-  .t-lock { grid-column: 10 / 13; grid-row: 1; }
+  .t-photo { grid-column: 10 / 13; grid-row: 1; }
   .t-colors { grid-column: 1 / 8; grid-row: 2 / 4; display: flex; place-items: stretch; background: none; }
   .t-cue { grid-column: 8 / 13; grid-row: 2; }
   .t-type { grid-column: 8 / 11; grid-row: 3; }
@@ -413,20 +415,23 @@ const films = {
   .gw { position: relative; height: 1.15em; font-size: clamp(26px, 2.6vw, 38px); letter-spacing: -0.02em; color: var(--ink); }
   .gw span { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; transition: opacity 0.45s ease; }
   .gw span.on { opacity: 1; }
-  .gw-strips { position: relative; width: min(100%, 420px); aspect-ratio: 2928 / 399; }
+  .gw-strips { position: relative; width: min(100%, 420px); aspect-ratio: 2942 / 407; }
   .gw-strips img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.45s ease; }
   .gw-strips img.on { opacity: 1; }
-  /* lockups: the light one, the reversed one on hover */
-  .t-lock { background: #f4f2ed; box-shadow: inset 0 0 0 1px var(--hair); transition: background 0.5s ease; }
-  .t-lock:hover, .t-lock:focus-visible { background: var(--deep); }
-  /* the horizontal lockup, drawn live so it simply changes colour with the tile */
-  .lk { display: flex; align-items: center; gap: 0.7em; font: clamp(12px, 1.2vw, 18px)/1 'Michroma', sans-serif; letter-spacing: 0.12em; color: var(--deep); transition: color 0.5s ease; }
-  .lk svg { width: 1.5em; height: 1.5em; overflow: visible; }
-  .lk path { fill: none; stroke: currentColor; stroke-width: 15; stroke-linecap: round; }
-  .lk .sail { fill: currentColor; stroke: none; }
-  .t-lock:hover .lk, .t-lock:focus-visible .lk { color: #f4f2ed; }
-  .t-lock figcaption { z-index: 1; transition: color 0.5s; }
-  .t-lock:hover figcaption { color: #8fa0ab; }
+  /* image + logo: the photo and its mark crossfade to the second pairing on hover */
+  .t-photo { cursor: pointer; }
+  .t-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s ease; }
+  .t-photo svg { position: absolute; width: clamp(34px, 3.2vw, 46px); height: auto; overflow: visible; transition: opacity 0.6s ease; }
+  .t-photo path { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+  .t-photo .sail { stroke: none; }
+  .t-photo .m1 { left: 14px; bottom: 12px; }
+  .t-photo .m1 path { stroke: var(--deep); } .t-photo .m1 .sail { fill: var(--deep); }
+  .t-photo .m2 { right: 14px; top: 12px; opacity: 0; }
+  .t-photo .m2 path { stroke: #f4f2ed; } .t-photo .m2 .sail { fill: #f4f2ed; }
+  /* framed on the dark right side, as in the deck, so the light mark sits on dark */
+  .t-photo .p2 { opacity: 0; object-position: 100% 0; transform: scale(1.45); transform-origin: 100% 0; }
+  .t-photo:hover .p2, .t-photo:focus-visible .p2, .t-photo:hover .m2, .t-photo:focus-visible .m2 { opacity: 1; }
+  .t-photo:hover .m1, .t-photo:focus-visible .m1 { opacity: 0; }
   /* the palette: stripes that open on hover to show the name, the hex and what it's for */
   .stripe { position: relative; flex: 1; min-width: 0; background: var(--c); box-shadow: inset 0 0 0 1px var(--hair); transition: flex 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); outline: none; }
   .stripe:first-child { border-radius: 18px 0 0 18px; } .stripe:last-child { border-radius: 0 18px 18px 0; }
