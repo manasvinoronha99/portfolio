@@ -17,11 +17,26 @@ const A = '/work/zephyr';
 
 const sections = [
   { id: 'overview', nav: 'Overview' },
-  { id: 'mission', nav: 'Mission' },
+  { id: 'competition', nav: 'Competition' },
   { id: 'ecosystem', nav: 'Ecosystem' },
   { id: 'identity', nav: 'Visual identity' },
   { id: 'storyboard', nav: 'Storyboard' },
   { id: 'final', nav: 'Final design' },
+];
+
+// competition: each product placed where the deck's positioning matrix has it (x from
+// data-dense to glanceable, y from "works with what you bring" down to "needs a setup")
+const pillW = (t: string) => Math.round(t.length * 7.2 + 28);
+const rivals = [
+  ['Expedition', 0.12, 0.88], ['Garmin', 0.22, 0.76], ['Sailmon', 0.1, 0.64], ['Velocitek', 0.32, 0.4],
+  ['Tactiqs', 0.16, 0.28], ['Maverick', 0.4, 0.27], ['TackTracker', 0.3, 0.13],
+].map(([n, x, y]) => ({ n: n as string, x: 20 + (x as number) * 760, y: 16 + (y as number) * 368, w: pillW(n as string) }));
+// what each kind of product misses for a beginner
+const gaps = [
+  { k: 'Chartplotters', n: 'Garmin, B&G', d: 'Mounted at the helm, so the sailor looks away from the water.' },
+  { k: 'Racing software', n: 'Expedition', d: 'Built for grand prix navigators, not for beginners.' },
+  { k: 'Sensors', n: 'Sailmon, Velocitek', d: 'Shows the numbers without explaining what they mean.' },
+  { k: 'AR glasses', n: 'Tactiqs, Maverick', d: 'Shows 62 racing metrics instead of the next move.' },
 ];
 
 // one device per setting, with what lives on it (from the deck's ecosystem and structure slides)
@@ -78,12 +93,30 @@ const flows = [
     </div>
   </section>
 
-  <section id="mission" class="sec">
-    <h2>Mission</h2>
-    <div class="mission" data-reveal>
-      <p class="m-big">Give every new sailor the confidence to read the water on their own.</p>
-      <p class="m-sub">Every product on the market gives racers more numbers to read. Zephyr turns the wind into guidance a beginner can simply see, so they keep their eyes up, learn by doing and go further than they thought they could.</p>
+  <section id="competition" class="sec">
+    <h2>Competition</h2>
+    <div class="plot" data-plot>
+      <svg viewBox="0 0 800 400" role="img" aria-label="Positioning matrix: every competitor sits on the data-dense side, and Zephyr sits alone in the corner that is glanceable and works with what sailors already bring">
+        <path class="axis" d="M20 200 H780" /><path class="axis" d="M400 16 V384" />
+        <text class="ax" x="20" y="188">Data-dense</text>
+        <text class="ax" x="780" y="188" text-anchor="end">Glanceable</text>
+        <text class="ax" x="410" y="26">Works with what sailors bring</text>
+        <text class="ax" x="410" y="380">Needs a dedicated setup</text>
+        {rivals.map((r, k) => (
+          <g class="pill" style={`--i:${k}`} transform={`translate(${r.x} ${r.y})`}>
+            <rect x={-r.w / 2} y="-14" width={r.w} height="28" rx="14" />
+            <text y="4.5">{r.n}</text>
+          </g>
+        ))}
+        <g class="pill me" transform="translate(668 80)">
+          <rect x="-48" y="-16" width="96" height="32" rx="16" />
+          <text y="5">Zephyr</text>
+        </g>
+      </svg>
     </div>
+    <ul class="gaps" data-reveal>
+      {gaps.map((g) => <li><span class="label">{g.k}</span><b>{g.n}</b><p>{g.d}</p></li>)}
+    </ul>
   </section>
 
   <section id="ecosystem" class="sec">
@@ -186,10 +219,27 @@ const flows = [
   .goals div { display: flex; flex-direction: column; gap: 10px; }
   .goals p { margin: 0; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
 
-  /* mission: one statement, the reason for it underneath */
-  .mission { display: flex; flex-direction: column; gap: 24px; padding-left: 28px; border-left: 4px solid var(--lime); }
-  .m-big { margin: 0; max-width: 17em; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
-  .m-sub { margin: 0; max-width: 36em; font-size: 18px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  /* competition: the positioning matrix in a grey panel, built up like the EV9 site map: the
+     axes draw out, their labels arrive, the competitors land one by one, then Zephyr lights up
+     alone in its corner. It resets once it has left the screen, so it builds again */
+  .plot { background: var(--panel); border-radius: 20px; padding: clamp(16px, 2.6vw, 36px); }
+  .plot svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .axis { fill: none; stroke: rgba(17, 17, 17, 0.28); stroke-width: 1; stroke-dasharray: 760; stroke-dashoffset: 760; }
+  .ax { font: 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); opacity: 0; }
+  .pill { opacity: 0; }
+  .pill rect { fill: #fff; stroke: rgba(17, 17, 17, 0.1); }
+  .pill text { font-size: 13px; text-anchor: middle; fill: #55555a; }
+  .pill.me rect { fill: var(--deep); stroke: none; }
+  .pill.me text { font-size: 14px; font-weight: 500; fill: var(--lime); }
+  .plot:global(.in) .axis { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+  .plot:global(.in) .ax { opacity: 1; transition: opacity 0.6s ease 0.9s; }
+  .plot:global(.in) .pill { opacity: 1; transition: opacity 0.6s ease calc(1.4s + var(--i) * 0.18s); }
+  .plot:global(.in) .pill.me { transition-delay: 2.9s; animation: light 1.8s ease 2.9s; }
+  @keyframes light { 0% { filter: drop-shadow(0 0 0 rgba(198, 242, 58, 0)); } 40% { filter: drop-shadow(0 0 14px rgba(198, 242, 58, 0.9)); } 100% { filter: drop-shadow(0 0 0 rgba(198, 242, 58, 0)); } }
+  .gaps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .gaps li { display: flex; flex-direction: column; gap: 6px; }
+  .gaps b { font-size: 15px; font-weight: 500; }
+  .gaps p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
 
   /* ecosystem: three devices over the cloud they share */
   .eco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -243,6 +293,9 @@ const flows = [
 
   @media (max-width: 860px) {
     .top, .goals, .eco, .idb, .type, .inhand { grid-template-columns: 1fr; }
+    .plot { overflow-x: auto; }
+    .plot svg { min-width: 640px; }
+    .gaps { grid-template-columns: 1fr 1fr; }
     .swatches { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
     .sw { height: 64px; }
     .sb6 { grid-template-columns: 1fr 1fr; }
@@ -259,6 +312,16 @@ const flows = [
     for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }, { threshold: 0.15 });
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  // competition: build the matrix once most of it is on screen, reset it once it has left
+  const plot = document.querySelector<HTMLElement>('[data-plot]');
+  if (plot) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) plot.classList.add('in');
+    else new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.6) plot.classList.add('in');
+      else if (!e.isIntersecting) plot.classList.remove('in');
+    }, { threshold: [0, 0.6] }).observe(plot);
+  }
 
   // final design: the tabs switch the flow, the numbered steps pick the screen on the stage
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs [role=tab]')];
