@@ -15,8 +15,9 @@
 import { PROJECTS } from '../data/projects';
 
 const COLS = 3;
-// the Kia EV9 HMI starts in the spotlight (top middle); coming-soon tiles flank Miffy
-const order = ['camera-ai', 'vehicle-assistant', 'lookup', 'swarm', 'miffy', 'zephyr'];
+// read left to right: SWARM, Kia EV9, Zephyr / Yashica AI, LookUp, Miffy; the Kia EV9 HMI starts
+// in the spotlight (top middle)
+const order = ['swarm', 'vehicle-assistant', 'zephyr', 'camera-ai', 'lookup', 'miffy'];
 const items = order.map((s) => PROJECTS.find((p) => p.slug === s)!);
 const start = 1;
 // tiles with a photo cover (the case study's hero, or a mockup of the work): opening one grows
