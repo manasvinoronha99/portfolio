@@ -26,7 +26,6 @@ const sections = [
   { id: 'landscape', nav: 'Competitive analysis' },
   { id: 'ia', nav: 'Information architecture' },
   { id: 'colour', nav: 'Colour' },
-  { id: 'film', nav: 'Demo' },
   { id: 'decisions', nav: 'Design decisions' },
   { id: 'process', nav: 'Process' },
 ];
@@ -123,7 +122,7 @@ const ia: Branch = { t: 'HMI Concept', kids: [
 
 <CaseLayout project={project} next={next} sections={sections}>
   <div slot="hero" class="hero">
-    <img class="hero-shot" src={`${A}/hero-cabin.webp`} alt="The EV9 cabin at dusk, the centre screen asking what it can help with: feeling overwhelmed, staying calm, or staying awake" />
+    <video class="hero-shot" src={`${A}/drive-loop.mp4`} poster={`${A}/drive-loop.webp`} autoplay muted loop playsinline aria-label="Demo film: driving the EV9 while the assistant helps the driver stay calm"></video>
   </div>
 
   <section id="overview" class="sec intro">
@@ -224,12 +223,6 @@ const ia: Branch = { t: 'HMI Concept', kids: [
         ))}
       </div>
     </div>
-  </section>
-
-  <!-- the demo film, edge to edge: a drive in the cabin, staying calm -->
-  <section id="film" class="film" data-cover>
-    <h2>Demo</h2>
-    <video src={`${A}/drive-calm.mp4`} poster={`${A}/drive-calm.webp`} muted loop playsinline preload="metadata" aria-label="Demo film: driving the EV9 while the assistant helps the driver stay calm" data-film></video>
   </section>
 
   <section id="decisions" class="sec">
@@ -336,7 +329,7 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
   [data-reveal].in { opacity: 1; translate: 0 0; }
 
-  /* the cabin render, edge to edge; it is the same photo as the Work tile, which grows into it */
+  /* the demo film, edge to edge; it is the same film as the Work tile, which grows into it */
   /* shorter than the screen, like the other case studies, so the title peeks in below */
   :global(header.hero.hero) { height: auto; min-height: 0; }
   .hero { position: relative; height: max(440px, 100svh - 150px); overflow: hidden; background: #0b0c0e; }
@@ -404,10 +397,6 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   /* staggered entrances for the grids */
   .cols > * { opacity: 0; translate: 0 12px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--k) * 0.09s); }
   .cols.in > * { opacity: 1; translate: 0 0; }
-
-  /* the demo film, edge to edge, on the dashboards' own dark; it plays while on screen */
-  .film { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); background: #0a0a0c; scroll-margin-top: 0; }
-  .film video { display: block; width: 100%; height: min(100svh, 56.25vw); object-fit: cover; }
 
   /* design decisions: one board of dark tiles, each one piece of the UI up close with what
      it's for (the same board as LookUP's branding). The two stills on the right set the
@@ -658,11 +647,8 @@ const ia: Branch = { t: 'HMI Concept', kids: [
     }
   });
 
-  // the demo film plays only while it's on screen
-  document.querySelectorAll<HTMLVideoElement>('[data-film]').forEach((v) => {
-    if (reduced) { v.controls = true; return; }
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 }).observe(v);
-  });
+  // reduced motion: the hero film holds on its first frame
+  if (reduced) document.querySelector<HTMLVideoElement>('.hero-shot')?.pause();
 
   // design decisions: the dashboard lifts its pieces once most of it is on screen
   document.querySelectorAll<HTMLElement>('[data-lift]').forEach((el) => {
