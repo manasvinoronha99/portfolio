@@ -225,6 +225,12 @@ const ia: Branch = { t: 'HMI Concept', kids: [
     </div>
   </section>
 
+  <!-- the cabin at dusk, edge to edge -->
+  <section id="cabin" class="film" data-cover>
+    <h2>The cabin</h2>
+    <img src={`${A}/hero-cabin.webp`} alt="The EV9 cabin at dusk, the centre screen asking what it can help with: feeling overwhelmed, staying calm, or staying awake" loading="lazy" />
+  </section>
+
   <section id="decisions" class="sec">
     <h2>Design decisions</h2>
     <div class="mosaic">
@@ -397,6 +403,10 @@ const ia: Branch = { t: 'HMI Concept', kids: [
   /* staggered entrances for the grids */
   .cols > * { opacity: 0; translate: 0 12px; transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--k) * 0.09s); }
   .cols.in > * { opacity: 1; translate: 0 0; }
+
+  /* the cabin render, edge to edge, on the dashboards' own dark */
+  .film { width: 100vw; margin: 140px 0 0 calc(50% - 50vw); background: #0a0a0c; scroll-margin-top: 0; }
+  .film img { display: block; width: 100%; height: min(100svh, 56.25vw); object-fit: cover; object-position: 60% 50%; }
 
   /* design decisions: one board of dark tiles, each one piece of the UI up close with what
      it's for (the same board as LookUP's branding). The two stills on the right set the
